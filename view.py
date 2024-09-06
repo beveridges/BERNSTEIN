@@ -172,13 +172,17 @@ class InputDialog(QDialog):
         
         btn_run_placement = QPushButton('Run')
         btn_run_placement.clicked.connect(self.btn_run_placementpressed)
-
+        
+        btn_run_placementnur = QPushButton('RunnuRgit status')
+        btn_run_placementnur.clicked.connect(self.btn_run_placementpressednur)
+        
         layout = QFormLayout(self)
         layout.addRow("Static IMU orientation file", self.first)
         # layout.addRow("Second text", self.second)
         layout.addWidget(buttonBox)
         layout.addWidget(btn_select_file)
         layout.addWidget(btn_run_placement)
+        layout.addWidget(btn_run_placementnur)
         
         buttonBox.accepted.connect(self.accept)
         buttonBox.rejected.connect(self.reject)
@@ -192,15 +196,16 @@ class InputDialog(QDialog):
         self.filename = self.paths[0].split('/')[-1]
         print(self.filename)
         self.first.setText(self.filename)
+   
 
-    
-
-
-def btn_run_placementpressed(self):
+    def btn_run_placementpressed(self):
         print("btn_run_placement pressed")
         # OpenSense_CalibrateModel.opensense_calibrate_model(self, self.paths[0])
         # time.sleep(0.5)
         opensense_orientation_tracking(self)
+        
+    def btn_run_placementpressednur(self):
+        OpenSense_CalibrateModel.opensense_calibrate_model(self, self.paths[0])
 
 
 # class MyFigureCanvas(FigureCanvas, anim.FuncAnimation):
