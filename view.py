@@ -1,0 +1,1620 @@
+from __future__ import print_function
+
+from typing import *
+import sys
+import os
+
+# -- PYQT  -----------------------
+from PyQt5.QtWidgets import *
+from PyQt5.QtCore import Qt, QThread, QTimer, pyqtSignal, QRunnable, pyqtSlot, QObject, QThreadPool
+from PyQt5.QtGui import *#QKeySequence, QIcon  ## QKeySequence encapsulates a key sequence as used by shortcuts.
+from PyQt5.QtBluetooth import *
+from PyQt5 import QtGui, QtCore, QtWidgets
+
+# -- MBIENT -----------------------
+from ctypes import c_void_p, cast, POINTER
+
+# from mbientlab.metawear import MetaWear, libmetawear, parse_value, cbindings 
+
+
+from time import sleep
+from threading import Event
+from sys import argv
+import math
+
+
+# import mbient_stream as mbStream
+# import mbient_led as mbLed
+# from mbient_stream import State
+
+# from mbientlab.warble import * 
+
+
+# -- GUI -----------------------
+from  mainWindowGUITemplate import Ui_MainWindow
+from matplotlib.backends.backend_qt5agg import FigureCanvas
+import matplotlib.figure as mpl_fig
+import matplotlib.animation as anim
+
+
+from datetime import datetime
+import time
+
+# -- DATA HANDLING --------------
+import csv
+import pandas as pd
+
+# -- MATH -----------------------
+import numpy as np
+from math import pi # para opensim
+
+# -- OPENSIM -----------------------
+import opensim as osim
+
+# -- CUSTOM ---------------------
+from models import Camera
+import OpenSense_CalibrateModel
+import set_up_gui as gui
+
+# -- OSC ---------------------
+# from pythonosc.udp_client import SimpleUDPClient
+
+# -- REPORT GENERATION -------
+from docx import Document
+from docx.shared import Inches
+from docx.shared import Pt, Cm
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.oxml import OxmlElement
+
+
+# from mbientlab.metawear import MetaWear, libmetawear, parse_value
+# from mbientlab.metawear.cbindings import *
+from time import sleep
+from threading import Event
+
+import platform
+import sys
+
+# The openSIM/OpenSense stuff
+from OpenSense_CalibrateModel import opensense_calibrate_model
+
+
+# BMC version
+VERSIONNUMBER = "0.1"
+VERSIONNAME = "BERNSTEIN"
+BUILDNUMBER = "0.1"
+
+
+'''
+    pyuic5 -x file.ui -o file.py
+'''
+
+class WorkerSignals(QObject):
+    '''
+    Defines the signals available from a running worker thread.
+
+    Supported signals are:
+
+    finished
+        No data
+    
+    error
+        `tuple` (exctype, value, traceback.format_exc() )
+    
+    result
+        `object` data returned from processing, anything
+
+    progress
+        `int` indicating % progress 
+
+    '''
+    finished = pyqtSignal()
+    error = pyqtSignal(tuple)
+    result = pyqtSignal(object)
+    progress = pyqtSignal(int)
+    
+class Worker(QRunnable):
+    '''
+    Worker thread
+
+    Inherits from QRunnable to handler worker thread setup, signals and wrap-up.
+
+    :param callback: The function callback to run on this worker thread. Supplied args and 
+                     kwargs will be passed through to the runner.
+    :type callback: function
+    :param args: Arguments to pass to the callback function
+    :param kwargs: Keywords to pass to the callback function
+
+    '''
+
+    def __init__(self, fn, *args, **kwargs):
+        super(Worker, self).__init__()
+        # Store constructor arguments (re-used for processing)
+        self.fn = fn
+        self.args = args
+        self.kwargs = kwargs
+        self.signals = WorkerSignals()
+        
+        # Add the callback to our kwargs
+        # self.kwargs['progress_callback'] = self.signals.progress
+
+    @pyqtSlot()
+    def run(self):
+        '''
+        Initialise the runner function with passed args, kwargs.
+        '''
+
+        # Retrieve args/kwargs here; and fire processing using them
+        try:
+            result = self.fn(*self.args, **self.kwargs)
+        except:
+            traceback.print_exc()
+            exctype, value = sys.exc_info()[:2]
+            self.signals.error.emit((exctype, value, traceback.format_exc()))
+        else:
+            self.signals.result.emit(result)  # Return the result of the processing
+        finally:
+            self.signals.finished.emit()  # Done
+
+
+
+# DEFINE INPUT DIALOG CLASS
+class InputDialog(QDialog):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+
+        self.first = QLineEdit(self)
+        # self.second = QLineEdit(self)
+        buttonBox = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel, self);
+        btn_select_file = QPushButton('Select static file')
+        btn_select_file.clicked.connect(self.btn_select_file_pressed)
+        
+        btn_run_placement = QPushButton('Run')
+        btn_run_placement.clicked.connect(self.btn_run_placement_pressed)
+
+        layout = QFormLayout(self)
+        layout.addRow("Static IMU orientation file", self.first)
+        # layout.addRow("Second text", self.second)
+        layout.addWidget(buttonBox)
+        layout.addWidget(btn_select_file)
+        layout.addWidget(btn_run_placement)
+        
+        buttonBox.accepted.connect(self.accept)
+        buttonBox.rejected.connect(self.reject)
+
+    def getInputs(self):
+        return (self.first.text())
+    
+    def btn_select_file_pressed(self):
+        print("btn_select_file pressed")
+        self.paths = QFileDialog.getOpenFileNames(self, "Open", "./data", "*.sto" )[0]
+        self.filename = self.paths[0].split('/')[-1]
+        print(self.filename)
+        self.first.setText(self.filename)
+
+    def btn_run_placement_pressed(self):
+        print("btn_run_placement pressed")
+        OpenSense_CalibrateModel.opensense_calibrate_model(self, self.paths[0])
+
+
+# class MyFigureCanvas(FigureCanvas, anim.FuncAnimation):
+    # '''
+    # This is the FigureCanvas in which the live plot is drawn.
+
+    # '''
+    # def __init__(self, x_len:int, y_range:List, interval:int) -> None:
+        # '''
+        # :param x_len:       The nr of data points shown in one plot.
+        # :param y_range:     Range on y-axis.
+        # :param interval:    Get a new datapoint every .. milliseconds.
+
+        # '''
+        # FigureCanvas.__init__(self, mpl_fig.Figure())
+        # # Range settings
+        # self._x_len_ = x_len
+        # self._y_range_ = y_range
+
+        # # Store two lists _x_ and _y_
+        # x = list(range(0, x_len))
+        # y = [0] * x_len
+        
+        # # Store a figure and ax
+        # self._ax_  = self.figure.subplots()
+        # self._ax_.set_ylim(ymin=self._y_range_[0], ymax=self._y_range_[1])
+        # self._line_, = self._ax_.plot(x, y)
+        # self._ax_.spines['top'].set_visible(False)
+        # self._ax_.spines['bottom'].set_visible(False)
+        # self._ax_.spines['right'].set_visible(False)
+        # self._ax_.get_xaxis().set_visible(False)
+
+        # # Call superclass constructors
+        # anim.FuncAnimation.__init__(self, self.figure, self._update_canvas_, fargs=(y,), interval=interval, blit=True)
+        # return
+
+    # def _update_canvas_(self, i, y) -> None:
+        # '''
+        # This function gets called regularly by the timer.
+
+        # '''
+        # y.append(round(get_next_datapoint(), 2))     # Add new datapoint
+        # # if ApplicationWindow.MBIENT_DEVICE:
+            # # y.append(round(self.Mbstates.ax[0], 2))     # Add new datapoint
+        # # else:
+            # # y.append(round(get_next_datapoint(), 2))  
+        # y = y[-self._x_len_:]                        # Truncate list _y_
+        # self._line_.set_ydata(y)
+        # return self._line_,
+
+
+# def get_next_datapoint():
+    # #print("Get data point")
+    # # return ApplicationWindow.SocketFloat
+
+    # #return float(12.0)
+    # return 100*ApplicationWindow.MbientFloat
+
+#---#---#---#---#---#---#---#---#---#---#---#---#---#---#---#---#---#---#---#--
+# from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg
+from matplotlib.figure import Figure
+from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg, NavigationToolbar2QT as NavigationToolbar
+
+
+class MplCanvas(FigureCanvasQTAgg):
+
+    def __init__(self, parent=None, width=5, height=4, dpi=100):
+        fig = Figure(figsize=(width, height), dpi=dpi)
+        self.axes = fig.add_subplot(111)
+        super(MplCanvas, self).__init__(fig)
+
+
+
+class ApplicationWindow(QtWidgets.QMainWindow):
+    
+    # Variable to graph line M5 IMU output
+    SocketFloat = 0
+    # MbientFloat = 0
+    # client = SimpleUDPClient("127.0.0.1", 3001)
+    
+    
+          
+    def __init__(self):
+        super(ApplicationWindow, self).__init__()
+        
+  
+        # Set up Multithread Pool
+        self.threadpool = QThreadPool()
+        print("Multithreading with maximum %d threads" % self.threadpool.maxThreadCount())
+        
+        # Set up ui stuff from import
+        self.ui = Ui_MainWindow()
+        self.ui.setupUi(self)
+        
+        self.workingTitleText = "BERSTEIN" 
+        self.setWindowTitle(self.workingTitleText)
+        
+        
+          
+        
+        
+        
+        
+        # sc = MplCanvas(self, width=5, height=4, dpi=100)
+
+        # # Create our pandas DataFrame with some simple
+        # # data and headers.
+        # df = pd.DataFrame([
+        #    [0, 10], [5, 15], [2, 20], [15, 25], [4, 10],
+        # ], columns=['A', 'B'])
+
+        # # plot the pandas DataFrame, passing in the
+        # # matplotlib Canvas axes.
+        # df.plot(ax=sc.axes)
+
+        # # self.setCentralWidget(sc)
+        # # self.ui.form_btm_graph.setLayout(sc)
+        # # self.show()
+        
+        
+        self.lyt = QtWidgets.QVBoxLayout()
+        self.lytt = QtWidgets.QVBoxLayout()
+        self.ui.form_btm_graph.setLayout(self.lyt)
+             
+        
+        #2. Place the matplotlib figure
+        self.myFigTop = MplCanvas(width=5, height=4, dpi=100)
+        # self.myFigTop.axes.plot([0,1,2,3,4], [10,1,20,3,40])
+        
+        
+        # Create toolbar, passing canvas as first parament, parent (self, the MainWindow) as second.
+        toolbar = NavigationToolbar(self.myFigTop, self)
+        
+        layout = QtWidgets.QVBoxLayout()
+        self.lyt.addWidget(toolbar)
+        self.lyt.addWidget(self.myFigTop)
+
+        # self, parent=None, width=5, height=4, dpi=100
+        
+        #3. Show
+        self.show()
+        
+        
+        
+        
+        
+        # self.setWindowIcon(QIcon('./artwork/icon/bmc_logo_small.png'))  
+      
+        # File path variable
+        self.file_path = None
+        
+        # EAF Object variable
+        self.eaf_object = None
+        
+        # EAF analysis list
+        self.eaf_analysis_list = None
+
+        # Custom GUI setup
+        gui.setup(self)
+
+        # self.participant_name = ""
+        # self.watch_number = ""
+        # self.watch_address = ""
+        # self.watch_name = ""
+
+        # Enter participant ID text field
+        # self.ui.lne_participantID.textChanged.connect(self.assign_participantID)
+        
+        # Set folder for saving data
+        if not os.path.isdir('./data/'):
+                os. mkdir('./data/')
+                print("/data/ directory does not exist. Creating it ... ")
+        self.fullFilePath = './data/'
+        #self.sessionSaveName = ''
+        
+        # Set Recording data
+        # self.REC_BT = False
+        # self.REC_VIDEO = False
+        # self.ui.btn_start_record.setEnabled(False)
+        # self.BT_DEVICE_CONNECTED = False
+        # self.VIDEO_DEVICE_CONNECTED = False
+        # self.MBIENT_DEVICE = False
+      
+        # Set up test plots
+        ########################## https://stackoverflow.com/questions/53157230/embed-a-matplotlib-plot-in-a-pyqt5-gui
+        
+        # self.lyt = QtWidgets.QVBoxLayout()
+        # self.lytt = QtWidgets.QVBoxLayout()
+        # self.ui.form_btm_graph.setLayout(self.lyt)
+        
+        # #2. Place the matplotlib figure
+        # self.myFigTop = MyFigureCanvas(x_len=200, y_range=[-200, 200], interval=200)
+        # self.lyt.addWidget(self.myFigTop)
+
+        # #3. Show
+        # self.show()
+        
+        # return
+    
+    
+    # def start_device(self):
+        # print("start device")
+ 
+    # def open_file(self, file_extension, output_text): #, output_text
+        # # global file_path
+        # self.file_path
+        # path = QFileDialog.getOpenFileName(self, "Open", "./", "*" + file_extension)[0]
+        # if path:
+            # output_text.setPlainText(open(path).read())
+            # self.file_path = path
+        # return self.file_path # I DON'T THINK THIS IS GOOD PRACTICE
+    
+    # def save(self, file_type):
+        # if self.file_path is None:
+            # self.save_as(file_type)
+        # else:
+            # with open(self.file_path + "." + file_type, "w") as f:
+                # f.write(self.ui.txt_debugText.toPlainText())
+            # self.ui.txt_debugText.document().setModified(False)
+
+    # def save_as(self, file_type):
+        # # global file_path
+        # path = QFileDialog.getSaveFileName(self, "Save As")[0]
+        # if path:
+           # self.file_path = path
+           # self.save(file_type)           
+   
+    def load_dot_csv(self):
+        # TODO -> VECTORIZE
+        
+        # SANITY CHECK - DELETE
+        print("load dot csv")
+        
+        # self.file_path
+        
+        # Prompt user for paths
+        paths = QFileDialog.getOpenFileNames(self, "Open", "./data", "*.csv" )[0]
+        
+        # Long-winded way of finding minimum number of rows
+        readFiles = []
+        for z in paths:
+            readFiles.append(len(pd.read_csv(z,skiprows=11)));
+            minRows = min(readFiles)
+            print("combined data frame shape", minRows)
+        
+        self.ui.txt_debugText.insertPlainText("\r" + "Loaded files:" )
+        
+        for i in paths:   
+            # Retrieve filename
+            filename = i.split('/')[-1].replace(" ","_")
+            print(i.split('/')[-1])
+            print(filename)
+            self.ui.txt_debugText.insertPlainText("\r" + filename )
+        
+            ## MAKING EVERYTHING GLOBAL --- FIX ---
+            self.paths = paths
+            self.readFiles = readFiles
+            self.minRows = minRows
+            self.minRecordingLengthSecs = math.floor((minRows/60.00))
+            print("min rec len", self.minRecordingLengthSecs)
+            
+    def load_metawear_csv(self):  
+        print("load metawear csv")
+        
+        # Prompt user for paths
+        paths = QFileDialog.getOpenFileNames(self, "Open", "C:\\Users\\Scott\\Dropbox\\__PROJECTS__\\metawear_openSIM", "*.csv" )[0]
+        
+        # Long-winded way of finding minimum number of rows
+        readFiles = []
+        for z in paths:
+            readFiles.append(len(pd.read_csv(z)));
+            minRows = min(readFiles)
+        
+        print("combined data frame shape", minRows)
+        
+        self.ui.txt_debugText.insertPlainText("\r" + "Loaded files:" )
+        
+        for i in paths:   
+            # Retrieve filename
+            filename = i.split('/')[-1].replace(" ","_")
+            print(i.split('/')[-1])
+            print(filename)
+            self.ui.txt_debugText.insertPlainText("\r" + filename )
+        
+            ## MAKING EVERYTHING GLOBAL --- FIX ---
+            self.pathsMW = paths
+            self.readFilesMW = readFiles
+            self.minRowsMW = minRows
+            self.minRecordingLengthSecsMW = math.floor((minRows/60.00))
+            print("min rec lenMW", self.minRecordingLengthSecsMW)
+     
+        
+    def create_opensim(self, file_type):
+        print("create opensim")
+                
+        ## FIX THIS. It is incorrect.
+        paths = self.paths
+        minRows = self.minRows
+        minRecordingLengthSecs = self.minRecordingLengthSecs
+        
+        save_path = QFileDialog.getSaveFileName(self, "Export","","Storage Files (*.sto)")[0]
+        
+        if save_path:
+            
+            # Initialize the values
+            column_names = ["time"]
+            total_data = []
+            
+            # Find file names        
+            for i in paths:   
+                     
+                # Retrieve filename
+                filename = i.split('/')[-1].replace(" ","_")
+                print(i.split('/')[-1])
+                print(filename)
+                self.ui.txt_debugText.insertPlainText("\r" + filename )
+                
+                df = pd.read_csv(i,header=10)
+                data = df.loc[0:minRows][['Quat_W', 'Quat_X', 'Quat_Y', 'Quat_Z']]
+             
+                total_data.append(data)    
+                print(data.head)
+                # paths(i).split('_')[0]
+                
+                # Extract data rate
+                df1 = pd.read_csv(i, nrows=9,skiprows = 1,on_bad_lines='skip')
+                fs = df1.iloc[[3],[1]].to_string()[-4:-2]
+                print(fs)
+                
+                original_imu_name =df1.columns[1].replace(" ","_").lower()
+                print(" --- original name from csv:", original_imu_name)
+                           
+                match original_imu_name:
+                    case "ante_brazo_derec" | "ante_brazo_derecho":
+                        new_imu_name = 'radius_r_imu'   
+                        column_names.append(new_imu_name)
+                        # print("radius_r_imu")
+                    case "ante_brazo_izq" | "ante_brazo_izquierdo":
+                        new_imu_name = 'radius_l_imu'
+                        column_names.append(new_imu_name)
+                        # print("radius_l_imu")
+                    case "brazo_derec" | "brazo_derecho":
+                        new_imu_name = 'humerus_r_imu'
+                        column_names.append(new_imu_name)
+                        # print("humerus_r_imu")
+                    case "brazo_izq" | "brazo_izquierdo":
+                        new_imu_name = 'humerus_l_imu'
+                        column_names.append(new_imu_name)
+                        # print("humerus_l_imu")
+                    case "pecho":
+                        new_imu_name = 'torso_imu'
+                        column_names.append(new_imu_name)
+                        # print("torso_imu")
+                    case     _:
+                        new_ime_name =  '__error__'
+                        print("__error__")
+                            
+                                     
+                        
+                print(" --- new name for .sto file", new_imu_name)
+                print(column_names)
+                
+            
+            combined_df = pd.concat(total_data, axis=1) 
+            print("combined data frame shape", combined_df.shape)  
+                    
+            # Create time vector - this is a bit of a bodge at the moment
+            tmp_time = np.arange(0, minRows, 0.0167)
+            time = tmp_time[0:minRows]
+            timedf = pd.DataFrame(time, columns=['time'])
+            DF = pd.concat([timedf,combined_df],axis=1)
+                 
+           
+            # Write file
+            fnmae  = open(save_path, "w")
+            fnmae.write("DataRate=60.00\n")
+            fnmae.write("DataType=Quaternion\n")
+            fnmae.write("version=3\n")
+            fnmae.write("OpenSimVersion=4.5\n")
+            fnmae.write("endheader\n")
+            separator = "\t"
+            column_names = separator.join(column_names)
+            fnmae.write(column_names)
+            fnmae.write("\n")
+            for i in range (len(DF) - 1):
+                fnmae.write(str(DF.iloc[i,0]))
+                fnmae.write("\t")
+                fnmae.write(str(DF.iloc[i,1]))
+                fnmae.write(",")
+                fnmae.write(str(DF.iloc[i,2]))
+                fnmae.write(",")
+                fnmae.write(str(DF.iloc[i,3]))   
+                fnmae.write(",")
+                fnmae.write(str(DF.iloc[i,4]))
+                fnmae.write("\t")
+                fnmae.write(str(DF.iloc[i,5]))
+                fnmae.write(",")
+                fnmae.write(str(DF.iloc[i,6]))   
+                fnmae.write(",")
+                fnmae.write(str(DF.iloc[i,7]))
+                fnmae.write(",")
+                fnmae.write(str(DF.iloc[i,8]))
+                fnmae.write("\t")
+                fnmae.write(str(DF.iloc[i,9])) 
+                fnmae.write(",")
+                fnmae.write(str(DF.iloc[i,10]))
+                fnmae.write(",")
+                fnmae.write(str(DF.iloc[i,11]))
+                fnmae.write(",")
+                fnmae.write(str(DF.iloc[i,12])) 
+                fnmae.write("\t")
+                # fnmae.write(str(DF.iloc[i,13])) 
+                # fnmae.write(",")
+                # fnmae.write(str(DF.iloc[i,14]))
+                # fnmae.write(",")
+                # fnmae.write(str(DF.iloc[i,15]))
+                # fnmae.write(",")
+                # fnmae.write(str(DF.iloc[i,16])) 
+                # fnmae.write("\t")
+                # fnmae.write(str(DF.iloc[i,17])) 
+                # fnmae.write(",")
+                # fnmae.write(str(DF.iloc[i,18]))
+                # fnmae.write(",")
+                # fnmae.write(str(DF.iloc[i,19]))
+                # fnmae.write(",")
+                # fnmae.write(str(DF.iloc[i,20])) 
+                fnmae.write("\n")
+            
+            fnmae.close()       
+            self.populate_plotting_dropdown(DF)            
+ 
+    def create_metawear(self, file_type):
+        
+        print("create metawear")
+                
+        ## FIX THIS. It is incorrect.
+        paths = self.pathsMW
+        minRows = self.minRowsMW
+        minRecordingLengthSecs = self.minRecordingLengthSecsMW
+        
+        save_path = QFileDialog.getSaveFileName(self, "Export","","Storage Files (*.sto)")[0]
+        
+        if save_path:
+                
+            # Initialize values
+            column_names = ["time"]
+            total_data = []
+           
+            # Find file names        
+            for i in paths:   
+                     
+                # Retrieve filename
+                filename = i.split('/')[-1].replace(" ","_")
+                print(i.split('/')[-1])
+                print(filename)
+                self.ui.txt_debugText.insertPlainText("\r" + filename )
+            
+                # Long-winded way of finding minimum number of rows
+                readFilesSize = []
+          
+                df = pd.read_csv(i,header=None)
+                data = df.iloc[1:minRows-1,3:7].reset_index()
+                data = data.drop('index', axis=1)
+                 
+                total_data.append(data)    
+                    
+                # THE SAMPLING FREQUENCY IF FIXED AT 100Hz HERE
+                fs = 100   
+                  
+                # original_imu_name = df1.columns[1].replace(" ","_")
+                oimuname = i.split('/')[len(i.split('/'))-1]
+                original_imu_name = oimuname.split('_')[1].replace("-","_")
+                print(" --- original name from csv:", original_imu_name)
+                               
+                match original_imu_name:
+                        case "ante_brazo_derec" | "ante_brazo_derecho":
+                            new_imu_name = 'radius_r_imu'   
+                            column_names.append(new_imu_name)
+                            # print("radius_r_imu")
+                        case "ante_brazo_izq" | "ante_brazo_izquierda":
+                            new_imu_name = 'radius_l_imu'
+                            column_names.append(new_imu_name)
+                            # print("radius_l_imu")
+                        case "brazo_derec" | "brazo_derecho":
+                            new_imu_name = 'humerus_r_imu'
+                            column_names.append(new_imu_name)
+                            # print("humerus_r_imu")
+                        case "brazo_izq" | "brazo_izquierda":
+                            new_imu_name = 'humerus_l_imu'
+                            column_names.append(new_imu_name)
+                            # print("humerus_l_imu")
+                        case "pecho":
+                            new_imu_name = 'torso_imu'
+                            column_names.append(new_imu_name)
+                            # print("torso_imu")
+                        case     _:
+                            new_ime_name =  '__error__'
+                            print("__error__")
+                                        
+                    # print(" --- new name for .sto file", new_imu_name)
+                    # print(column_names)
+                    
+            combined_df = pd.concat(total_data, axis=1) 
+            print(combined_df.shape)  
+                
+            # Create time vector - this is a bit of a bodge at the moment
+            time = np.arange(0, 0 + (minRows/100)*(minRows/100), 0.01)[:len(combined_df)] # Remember the sampleing frequency is fixed
+            # time = tmp_time[0:minRows]
+            timedf = pd.DataFrame(time, columns=['time'])
+            DF = pd.concat([timedf,combined_df],axis=1)
+                        
+            # Write file
+            fnmae  = open(save_path, "w")
+            fnmae.write("DataRate=100.00\n")
+            fnmae.write("DataType=Quaternion\n")
+            fnmae.write("version=3\n")
+            fnmae.write("OpenSimVersion=4.5\n")
+            fnmae.write("endheader\n")
+            separator = "\t"
+            column_names = separator.join(column_names)
+            fnmae.write(column_names)
+            fnmae.write("\n")
+            for i in range (len(DF)):
+                fnmae.write(str(DF.iloc[i,0]))
+                fnmae.write("\t")
+                fnmae.write(str(DF.iloc[i,1]))
+                fnmae.write(",")
+                fnmae.write(str(DF.iloc[i,2]))
+                fnmae.write(",")
+                fnmae.write(str(DF.iloc[i,3]))   
+                fnmae.write(",")
+                fnmae.write(str(DF.iloc[i,4]))
+                fnmae.write("\t")
+                fnmae.write(str(DF.iloc[i,5]))
+                fnmae.write(",")
+                fnmae.write(str(DF.iloc[i,6]))   
+                fnmae.write(",")
+                fnmae.write(str(DF.iloc[i,7]))
+                fnmae.write(",")
+                fnmae.write(str(DF.iloc[i,8]))
+                fnmae.write("\t")
+                fnmae.write(str(DF.iloc[i,9])) 
+                fnmae.write(",")
+                fnmae.write(str(DF.iloc[i,10]))
+                fnmae.write(",")
+                fnmae.write(str(DF.iloc[i,11]))
+                fnmae.write(",")
+                fnmae.write(str(DF.iloc[i,12])) 
+                fnmae.write("\n")
+            
+            fnmae.close()
+    
+    def populate_plotting_dropdown(self, dataframe):
+        
+        print("populate ok")
+ 
+    def import_dot_mot(self):
+        path = QFileDialog.getOpenFileNames(self, "Open", "C:\\Users\\Scott\Dropbox\\Model90_1_snapshots", "*.mot" )[0]
+        
+        # Read mot 
+        self.imported_MOT = pd.read_csv(path[0],skiprows=6,sep='\t')
+                               
+        column_names = list(self.imported_MOT.columns.values)
+        self.ui.cbx_imported_mot.addItems(column_names)
+     
+       
+    def import_metawear_mot(self):
+        path = QFileDialog.getOpenFileName(self, "Open", "C:\\Users\\Scott\\Dropbox\\__PROJECTS__\\metawear_openSIM", "*.mot" )[0]
+        print(path)
+
+    def plot_mot(self):
+        print(type(self.ui.cbx_imported_mot.currentText()))
+        df = self.imported_MOT[[self.ui.cbx_imported_mot.currentText()]]
+        print(df)
+        df.plot(ax=self.myFigTop.axes)
+        
+        self.myFigTop.axes.cla()
+        
+        self.myFigTop.axes.set_ylabel('Degrados')
+        
+        # self.myFigTop.axes.plot([0,1,2,3,4], [10,15,20,30,40])
+        df.plot(ax=self.myFigTop.axes)
+        
+        self.myFigTop.axes.axes.grid(True)
+        self.myFigTop.draw()
+        
+        
+        
+        # toolbar = NavigationToolbar(self.myFigTop, self)
+        
+        # layout = QtWidgets.QVBoxLayout()
+        # self.lyt.addWidget(toolbar)
+        
+        
+        # self.lyt = QtWidgets.QVBoxLayout()
+        # self.lytt = QtWidgets.QVBoxLayout()
+        # self.ui.form_btm_graph.setLayout(self.lyt)
+        
+        # self.lyt.addWidget(self.myFigTop)
+        # self.show()
+        
+        
+        # self.lyt = QtWidgets.QVBoxLayout()
+        # self.lytt = QtWidgets.QVBoxLayout()
+        # self.ui.form_btm_graph.setLayout(self.lyt)
+        
+
+        
+        
+        # #2. Place the matplotlib figure
+        # self.myFigTop = MplCanvas(width=5, height=4, dpi=100)
+        # self.myFigTop.axes.plot([0,1,2,3,4], [10,1,20,3,40])
+        
+        
+        # # Create toolbar, passing canvas as first parament, parent (self, the MainWindow) as second.
+        # toolbar = NavigationToolbar(self.myFigTop, self)
+        
+        # layout = QtWidgets.QVBoxLayout()
+        # self.lyt.addWidget(toolbar)
+        # self.lyt.addWidget(self.myFigTop)
+
+        # # self, parent=None, width=5, height=4, dpi=100
+        
+        # #3. Show
+        # self.show()
+        
+        
+    
+    def imu_placer(self):
+        print("imuplacer")
+        
+        dialog = InputDialog()
+        dialog.setWindowTitle("IMU Placer Tool")
+        dialog.resize(400,200)
+        dialog.exec()
+  
+    def testIMUplacer(self):
+        print("test IMU PLACER!")
+
+  
+
+
+          
+    def generate_report(self):
+        
+        save_path = QFileDialog.getSaveFileName(self, "Create report","","Word document (*.docx)")[0]
+        
+        if save_path:
+            # Create a new Document
+            self.doc = Document()
+            
+            # Call function to add table to header
+            self.add_table_to_header(self.doc)
+            
+            # Add content to the main body of the document (optional)
+            self.header_paragraph.add_paragraph("Versión <fecha aqui>")
+            
+            # Set font for document
+            self.set_font(self.doc, font_name='Arial', font_size=11)
+            
+            # Call function to set font for header
+            self.set_header_font(self.doc.sections[0].header, font_name='Arial', font_size=14)
+                        
+            # Save the document
+            # doc.save('document_with_header_table.docx')
+            
+            print("Document created successfully!")
+            # document = Document()
+            # section = document.sections[0]
+            # header = section.header
+            # table = header.add_table(rows=1, cols=3, width=Inches(2))
+            # cell = table.cell(0, 1)
+            # cell.text = "BMC BIOMECÁNICA Y CIA LTDA"
+            # cell = table.cell(0, 2)
+            # cell.text = "Titulo de proyecto"
+            # cell = table.cell(0, 3)
+            # cell.text = "CODIGO"
+            # header.paragraphs[0].text = "foo"
+            
+            # document.add_heading('encabezado 1', 0)
+            # document.add_heading('encabezado 2', 0)
+            
+            self.doc.save(save_path)
+            
+            
+            # self.doc.save('C:/Users/Scott/Dropbox/__PROJECTS__/bmc_analyze/Python/bc_analyze_app/document_with_custom_header_font_updated.docx')
+            
+    def add_table_to_header(self, document):
+        # Get the default header for all sections
+        default_header = document.sections[0].header
+    
+        # Add a paragraph to the header
+        self.header_paragraph = default_header.paragraphs[0] if default_header.paragraphs else default_header.add_paragraph()
+        self.header_paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    
+        # Create a 1 x 3 table
+        table = document.add_table(rows=1, cols=3)
+        
+        # Apply a table style
+        table.style = 'Table Grid'
+        
+        # Set cell width and height
+        table.autofit = False  # Disable autofit to set custom cell widths
+        # for row in table.rows:
+        #     for cell in row.cells:
+        #         cell.width = Cm(6.7)  # Set width of cells
+        #         cell.height = Cm(0.93)  # Set height of cells
+     
+                # Set font properties for each cell
+                # for paragraph in cell.paragraphs:
+                    
+                #     for run in paragraph.runs:
+                #         print("foo" )
+                #         run.font.size = Pt(10)  # Set font size
+                #         run.font.name = 'Arial'  # Set font name
+        
+        # Populate the table with some data
+        hdr_cells = table.rows[0].cells
+        hdr_cells[0].text = 'BERSTEIN'
+        hdr_cells[1].text = 'Titiulo de projecto'
+        hdr_cells[2].text = 'Codigo de proyecto'
+        
+        
+        hdr_cells[0].width = Cm(6.7)
+        hdr_cells[1].width = Cm(6.25)
+        hdr_cells[2].width = Cm(3.03)
+    
+        # Insert the table into the header paragraph
+        table_xml = table._tbl
+        header_paragraph._p.addnext(table_xml)
+    
+        # Set the table to be centered within the header
+        # tblPr = table_xml.get_or_add_tblPr()
+        # tblPr.jc.val = 'center'        
+    
+    def set_font(self, doc, font_name='Arial', font_size=10):
+        # Set font for all paragraphs in the document
+        for paragraph in doc.paragraphs:
+            for run in paragraph.runs:
+                run.font.name = font_name
+                run.font.size = Pt(font_size)
+                
+    def set_header_font(self, header, font_name='Arial', font_size=8):
+        for paragraph in header.paragraphs:
+            for run in paragraph.runs:
+                run.font.name = font_name
+                run.font.size = Pt(font_size)
+    
+  
+    def show_about_dialog(self):
+        text = "<center>" \
+        "<h1></h1>" \
+        "&#8291;" \
+        "<img src= ./artwork/Icon/bmc_logo.png>" \
+        "</left>" \
+        "<p>Build number:   " + BUILDNUMBER+ "<br/>"\
+        "Version number:   " +VERSIONNUMBER+ "<br/>" \
+        "Version name:   " +VERSIONNAME+ "<br/>" \
+        "</p>"
+        QMessageBox.about(self, self.workingTitleText, text) 
+
+    # def import_elaf(self):
+        # self.eaf_file_path = self.open_file('.eaf', self.ui.txt_debugText_analyze) 
+        # eafobject = pympi.Elan.Eaf(self.eaf_file_path) 
+        # self.eaf_object = eafobject
+   
+    # def import_elan_project(self):
+        # self.eaf_file_path = self.open_file('.eaf')
+        # # eafobject = pympi.Elan.Eaf(r"C:\Users\Scott\Desktop\IHPC\010-04002.eaf")
+        # self.eaf_object = pympi.Elan.Eaf(self.eaf_file_path)
+        # linkedEafFiles = self.eaf_object.get_linked_files()
+        # print(linkedEafFiles)
+        # self.ui.txt_debugText_analyze.setPlainText(' '.join([str(elem) for elem in linkedEafFiles]))
+ 
+    # def analyze_eaf(self):
+        # try:
+            # eafobject_tier_names = self.eaf_object.get_tier_names() #dict_keys type
+            # eafobject_full_time = self.eaf_object.get_full_time_interval()
+            # self.ui.txt_debugText_analyze.clear()
+            # self.ui.txt_debugText_analyze.insertPlainText(self.file_path + "\r" + "\r")
+            # self.eaf_analysis_list = []
+            
+            # for tiers in eafobject_tier_names:
+                # analysis_output_string = tiers + " count:   " + str(len(self.eaf_object.get_annotation_data_between_times(tiers,eafobject_full_time[0], eafobject_full_time[1])))
+                # print(analysis_output_string)
+                # self.eaf_analysis_list.append(analysis_output_string)
+                # self.ui.txt_debugText_analyze.insertPlainText(analysis_output_string + "\r")
+                
+            # eaf_bite_times = np.asarray(self.eaf_object.get_annotation_data_between_times('Bite',eafobject_full_time[0], eafobject_full_time[1]))    
+            # eaf_swallow_times = np.asarray(self.eaf_object.get_annotation_data_between_times('Swallow',eafobject_full_time[0], eafobject_full_time[1]))
+            # eaf_total_meal_duration = np.int_(eaf_swallow_times[-1,1]) - np.int_(eaf_bite_times[0,1]) 
+            # eaf_inter_bite_interval =np.mean(np.diff(np.int_(eaf_bite_times[:,0])))
+            
+            # print("First bite time (ms):  " + eaf_bite_times[0,1])
+            # print("Final swallow time (ms):  " + eaf_swallow_times[-1,1])
+            # print("Total meal duration (ms):  " + str(eaf_total_meal_duration))
+            # print(eaf_bite_times)
+            # print(eaf_bite_times[:,0])
+            # print(np.diff(np.int_(eaf_bite_times[:,0])))
+            # print(np.mean(np.diff(np.int_(eaf_bite_times[:,0]))))
+            
+            # self.ui.txt_debugText_analyze.insertPlainText("\r" + "Total meal duration (first bite -> final swallow):   " + str("{:.2f}".format((np.float(eaf_total_meal_duration/60000)))) + " minutes" + "/" + str(np.float(eaf_total_meal_duration/1000)) + " seconds")
+            # self.ui.txt_debugText_analyze.insertPlainText("\r" + "Mean inter-bite interval:   " + str("{:.2f}".format(eaf_inter_bite_interval/1000) + " seconds"))
+        # except:
+            # print("No elan file loaded")
+
+    # def import_imu(self):
+        # self.imu_file_path = self.open_file('.csv') 
+        # self.ui.txt_debugText_analyze.clear()
+        
+        # start_imu_import = Worker(self.load_imu, imu_file_path = self.imu_file_path) 
+        # start_imu_import.signals.result.connect(self.imu_loaded_output) 
+        # self.threadpool.start(start_imu_import) 
+        
+    # def progress_animation(self):
+        # print("LOADING")
+     
+    # def load_imu(self, imu_file_path): 
+        # imu_data = np.genfromtxt(self.imu_file_path, delimiter=",")
+        # return imu_data
+        
+    # def imu_loaded_output(self, s):
+        # self.ui.txt_debugText_analyze.insertPlainText(str(s.shape[0]) + "  rows" + "\n" +str(s.shape[1]) + "  columns" )
+        # s.transpose
+        # self.ui.txt_debugText_analyze.insertPlainText("\nSuccessfully transposed")
+        # self.ui.txt_debugText_analyze.insertPlainText("\nSuccessfully loaded")
+       
+
+#### PROCESSING ############
+
+    # def start_the_AI(self):
+    #     self.ui.txt_debugText_analyze.clear()
+    #     self.ui.txt_debugText_analyze.insertPlainText("The AI has started")
+        
+         
+#### VIDEO #############
+        
+    # def start_video(self):
+        # print("Starting video(1) - View Script")
+        # print("Connecting to video (1)") 
+        # # self.record_video = Camera(0)
+        # # self.record_video.start_video()
+        # # try:
+            # # self.record_video = Camera(self.VIDEO_DEVICE_IDX) # I think this is supposed to live inside the thread
+            # # start_video_worker = Worker(self.record_video.start_video) # Create a thread for the video
+            # # self.threadpool.start(start_video_worker) # Start a thread for the video
+            
+        # self.record_video = Camera()
+        # start_video_worker = Worker(self.record_video.start_video) # Create a thread for the video
+        # self.threadpool.start(start_video_worker) # Start a thread for the video
+        # self.record_video.image_data.connect(self.display_video_frame)
+        # self.VIDEO_DEVICE_CONNECTED = True
+        # self.data_recording_check()
+        # self.ui.btn_connectToVideoDevice.setEnabled(False)
+
+        # except:
+            # self.VIDEO_DEVICE_IDX = 0
+            # self.record_video = Camera(self.VIDEO_DEVICE_IDX) # I think this is supposed to live inside the thread
+            # print('Warning: No video device was selected. Choose video device')
+
+  
+    # def stop_video(self):
+        
+        # self.record_video.stop_video()
+        '''
+        try:
+            print("Stoping video(1) - View Script")
+            self.record_video.stop_video()
+            self.VIDEO_DEVICE_CONNECTED = False
+            self.REC_VIDEO = False
+            self.data_recording_check()
+            self.ui.btn_connectToVideoDevice.setEnabled(True)
+            self.ui.btn_disconnectFromVideoDevice.setEnabled(True)  
+        except:
+            print("No video device connected")
+        '''
+        
+    # def display_video_frame(self, pixmap_image: QPixmap):
+        # self.ui.img_label_measure.setPixmap(pixmap_image)
+    
+    # def assign_video_device_index(self):
+        # self.VIDEO_DEVICE_IDX = int(self.ui.cbx_videoSelectedDevices.currentText())
+        # print(self.VIDEO_DEVICE_IDX)
+        
+        
+#### BLUETOOTH #############
+# M5Stick C         
+    # def m5connect_bluetooth(self, progress_callback):
+        # if self.watch_address != "":
+            # self.init_bt_data()
+            # self.socket = QBluetoothSocket(QBluetoothServiceInfo.RfcommProtocol)
+            # print(self.socket)
+            # self.socket.connectToService(QBluetoothAddress(self.watch_address), QBluetoothUuid(self.watch_address)) 
+    
+            # #if not os.path.isdir('.././data/'):
+             # #   os.mkdir('.././data/')
+              # #  print("/data/ directory does not exist. Creating it ... ")
+            # #self.fullFilePath = '.././data/'
+            # self.sessionSaveName = datetime.now().strftime("%m_%d_%Y_%H_%M_%S") 
+            
+            
+            # # self.socket.error.connect(self.connect_bluetooth_error)
+                        
+            # self.socket.readyRead.connect(self.readSocket)
+            # self.socket.stateChanged.connect(self.monitor_socket_state)
+            # self.socket.error.connect(self.showDialogBT)
+    
+            
+            # self.t0 = time.time()
+            # print(datetime.now()) 
+            # self.ui.btn_m5connectToBluetoothDevice.setEnabled(False)
+            # self.BT_DEVICE_CONNECTED = True
+            # self.data_recording_check()
+        # else:
+            # self.showDialogSelectBTDevice()
+            # self.update_bluetooth_display()
+
+    # def monitor_socket_state(self, state):
+        # print("State:" + str(state))
+        # print("socket state changed")
+        # if (state == self.socket.SocketState.UnconnectedState):
+            # self.t1 = time.time()
+            # total = self.t1-self.t0
+            # print(total)
+            # print(datetime.now())
+            # self.ui.btn_m5connectToBluetoothDevice.setEnabled(True)
+            
+    # def connect_bluetooth_error(self, socket_error):
+        # print("Bluetooth connection error")
+        # print(socket_error)
+           
+    # def m5disconnect_bluetooth(self): 
+        # try:
+            # self.socket.disconnectFromService()
+            # self.ui.btn_m5connectToBluetoothDevice.setEnabled(True)
+            # self.ui.btn_m5connectToBluetoothDevice.setEnabled(True)
+            # if self.REC_BT:
+                # self.write_btdata_csv()
+            # self.clear_bt_data()
+            # self.BT_DEVICE_CONNECTED = False
+            # self.REC_BT = False
+            # self.data_recording_check()
+                
+        # except:
+            # print("No BT device connected")
+        
+    # def readSocket(self):
+
+        # try:
+            # # ApplicationWindow.SocketFloat = float(self.socket.read(1024).decode())
+            # # print(datetime.now().strftime("%m/%d/%Y, %H:%M:%S") + "," + self.socket.read(512).decode())
+            # self.data = self.socket.read(512).decode()
+            # #print(self.data)
+            # self.decode_bluetooth_data()
+            
+        # except:
+            # ApplicationWindow.SocketFloat = 0.0
+    
+    # def decode_bluetooth_data(self):
+        # spStr = self.data.split("\r\n")
+        # for i in range(0,len(spStr)):
+            # measurementInstance = spStr[i].split(",")
+            
+            # ApplicationWindow.SocketFloat = float(measurementInstance[4])
+            
+            # if self.REC_BT:
+                # if len(measurementInstance)== 6: # 6 is the number of values we expect for 3 (acc) and 3 (gyro)
+    
+                    # self.timeStamp.append(datetime.now().strftime("%m_%d_%Y_%H:%M:%S.%f"))
+    
+                    # self.ax.append(float(measurementInstance[0]))
+                    # self.ay.append(float(measurementInstance[1]))
+                    # self.az.append(float(measurementInstance[2]))
+                    # self.gx.append(float(measurementInstance[3]))
+                    # self.gy.append(float(measurementInstance[4]))
+                    # self.gz.append(float(measurementInstance[5]))
+                    # print(len(self.ax))
+                # else:
+                    # print("Incomplete accelerometer frame")
+
+
+# # Mbient_MMR
+    # def Mbconnect_bluetooth(self):
+        # print("Connecting to MBient")
+        # #Sanity Check
+        # print(self.watch_address)
+      
+        # try:
+                
+            # self.Mbstates = connect_to_device(self.watch_address)
+            
+            
+            # for s in self.Mbstates:
+                # mbLed.flash_led(s.device)
+            # configure_devices(self.Mbstates)
+            # # self.initialize_osc()
+            
+            # start_Mbient_worker = Worker(start_devices,states = self.Mbstates) 
+            # self.threadpool.start(start_Mbient_worker) 
+            # #start_devices(self.Mbstates)
+            # for s in self.Mbstates:
+                # s.plotV.connect(receive_plot_data)
+                # s.plotV.connect(transmit_osc)
+            
+            # self.ui.btn_MbconnectToBluetoothDevice.setEnabled(False)
+            # self.ui.btn_MbdisconnectFromBluetoothDevice.setEnabled(True)
+            # self.MBIENT_DEVICE = True
+            # self.BT_DEVICE_CONNECTED = True
+            # self.data_recording_check()
+
+
+        # except:
+            # self.showDialogCannotConnectMb()
+            # print("Cannot connect. Please try again")
+    
+    
+    # def Mbdisconnect_bluetooth(self):
+        # # This takes a while.  Add delay or wait.
+        # print("Disconnect MBient")
+        # release_devices(self.Mbstates)
+        # self.ui.btn_MbconnectToBluetoothDevice.setEnabled(True)
+        # self.ui.btn_MbdisconnectFromBluetoothDevice.setEnabled(False)
+        # if self.REC_BT:
+            # self.write_btdata_csv()
+        # self.REC_BT = False
+        # self.BT_DEVICE_CONNECTED = False
+        # self.MBIENT_DEVICE = False
+        # self.data_recording_check()
+        # # Give us an indication of the number of MBient samples captured   
+        # for s in self.Mbstates:
+            # print("---Total IMU samples RECORDED---", len(s.ax))
+            
+ 
+    # def write_btdata_csv(self):
+        # print("Writing IMU CSV file")
+        # with open(self.fullFilePath + self.participant_name +"_"+ self.sessionSaveName + ".csv", 'w', newline='') as fp:
+            # self.writer = csv.writer(fp, delimiter=',')
+            # if self.MBIENT_DEVICE:
+                # for s in self.Mbstates:
+                    # s.ax.insert(0,'ax')
+                    # s.ay.insert(0,'ay')
+                    # s.az.insert(0,'az')
+                    # s.gx.insert(0,'gx')
+                    # s.gy.insert(0,'gy')
+                    # s.gz.insert(0,'gz')
+                    # s.timeStamp.insert(0,'time')
+                    # s.sampleStamp.insert(0,'sample')
+                    # self.writer.writerow(s.ax)
+                    # self.writer.writerow(s.ay)
+                    # self.writer.writerow(s.az)
+                    # self.writer.writerow(s.gx)
+                    # self.writer.writerow(s.gy)
+                    # self.writer.writerow(s.gz)
+                    # self.writer.writerow(s.timeStamp)
+                    # self.writer.writerow(s.sampleStamp)
+            # else:                        
+                # self.writer.writerow(self.ax)
+                # self.writer.writerow(self.ay)
+                # self.writer.writerow(self.az)
+                # self.writer.writerow(self.gx)
+                # self.writer.writerow(self.gy)
+                # self.writer.writerow(self.gz)
+                # self.writer.writerow(self.timeStamp)
+            # fp.close()
+        
+            
+    # def init_bt_data(self):
+        # self.ax = ["ax"]
+        # self.ay = ["ay"]
+        # self.az = ["az"]
+        # self.gx = ["gx"]
+        # self.gy = ["gy"]
+        # self.gz = ["gz"]
+        # self.timeStamp=["time"]
+    
+
+    
+    # def clear_bt_data(self):
+        # print("Reseting accelerometer arrays")
+        # self.ax.clear()
+        # self.ay.clear()
+        # self.az.clear()
+        # self.gx.clear()
+        # self.gy.clear()
+        # self.gz.clear()
+        # self.timeStamp.clear()
+
+    # def discover_bluetooth(self):
+        # # self.ui.btn_searchBluetoothDevices.setEnabled(False)
+        # self.agent = QBluetoothDeviceDiscoveryAgent(self) # Create an instance of the agent
+        # self.agent.deviceDiscovered.connect(self.display_bluetooth_devices_progress)
+        # self.agent.finished.connect(self.display_bluetooth_devices)
+        # self.agent.setLowEnergyDiscoveryTimeout(1000)
+        # self.agent.start()
+        
+    # def display_bluetooth_devices_progress(self, *args, **kwargs):
+        # print ("Searching for bluetooth devices ...", args,  kwargs)
+        
+    # def display_bluetooth_devices(self, *args, **kwargs): 
+        # print ("DISPLAY DEVICES FINISHED", args,  kwargs)
+        # print(type(self.agent.discoveredDevices()))
+        # list_of_devices_list = []
+        # for var in self.agent.discoveredDevices():
+            # list_of_devices_list.append(var.name() + '   ' + var.address().toString())
+        # print(list_of_devices_list)
+        # self.ui.cbx_bluetoothDevices.clear()
+        # self.ui.cbx_bluetoothDevices.addItems(list_of_devices_list)
+        # self.ui.btn_searchBluetoothDevices.setEnabled(True)
+   
+    # def initialize_bluetooth_selected_devices(self):
+        # print("initialized")
+        
+    # def initialize_osc(self):
+        # self.ip = "127.0.0.1"
+        # self.port = 3001
+        # self.client = SimpleUDPClient(self.ip, self.port)
+        # print("OSC successfully initialized\n")
+        
+    
+ # #### RECORD data  #############  
+ 
+    # def start_recording_data(self):
+        # if self.REC_BT == True or self.REC_VIDEO == True: # something is recording
+            # self.stop_video()
+            # # print("Recording(1)...")
+            # self.ui.btn_start_record.setText("RECORD")
+            # self.m5disconnect_bluetooth()
+            # if self.MBIENT_DEVICE:
+                # self.Mbdisconnect_bluetooth()
+                # for s in self.Mbstates:
+                    # s.RECORD_MBIENT = False
+                   
+        # elif self.participant_name != "": #There is a name in the box. # Nothing is recording
+            # print("Recording(2)...")
+            # if (not self.BT_DEVICE_CONNECTED or not self.MBIENT_DEVICE) and self.VIDEO_DEVICE_CONNECTED:
+                # self.showDialogRECSingleStream(0) #Dialog "You are only recording video"
+            # if not self.VIDEO_DEVICE_CONNECTED and (self.BT_DEVICE_CONNECTED or self.MBIENT_DEVICE):
+                # self.showDialogRECSingleStream(1) #Dialog "You are only recording bluetooth"
+                
+            # elif self.VIDEO_DEVICE_CONNECTED and (self.BT_DEVICE_CONNECTED or self.MBIENT_DEVICE):
+                # self.REC_BT = True
+                # self.REC_VIDEO = True
+                # for s in self.Mbstates:
+                    # s.RECORD_MBIENT = True
+                   
+            # if self.REC_VIDEO or self.REC_BT:    
+                # print("Recording...")
+                # self.sessionSaveName = datetime.now().strftime("%m_%d_%Y_%H_%M_%S")
+                
+                # if self.VIDEO_DEVICE_CONNECTED:
+                    # fileName = self.fullFilePath + self.participant_name +"_"+ self.sessionSaveName 
+                    # self.record_video.start_recording(fileName)
+                    # self.ui.btn_disconnectFromVideoDevice.setEnabled(False)
+                # if self.BT_DEVICE_CONNECTED:
+                    # self.ui.btn_m5disconnectFromBluetoothDevice.setEnabled(False)
+                    # self.ui.btn_MbdisconnectFromBluetoothDevice.setEnabled(False)
+                # self.ui.btn_start_record.setText("STOP RECORDING")
+           
+
+        # else:
+            # self.showDialogParticipantNameREC()
+            # self.update_bluetooth_display()
+            
+    # def data_recording_check(self):       
+        # if not self.BT_DEVICE_CONNECTED and not self.VIDEO_DEVICE_CONNECTED: # Nothing connected
+            # self.ui.btn_start_record.setEnabled(False)
+            
+        # if self.VIDEO_DEVICE_CONNECTED or self.BT_DEVICE_CONNECTED or self.MBIENT_DEVICE: # Something connected
+            # self.ui.btn_start_record.setEnabled(True)
+    
+     
+        
+ # #### GUI FILE HANDLING FEEDBACK  #############  
+ 
+    # def assign_participantID(self):
+        # if self.ui.lne_participantID.text() != '': 
+            # self.participant_name = self.ui.lne_participantID.text()
+            # self.update_bluetooth_display()
+    
+    # def m5assign_bluetooth_device_details(self):
+        # self.watch_number = self.ui.cbx_m5bluetoothSelectedDevices.currentText().split(',')[0]
+        # self.watch_address = self.ui.cbx_m5bluetoothSelectedDevices.currentText().split(',')[1]
+        # self.watch_name = self.ui.cbx_m5bluetoothSelectedDevices.currentText().split(',')[2]
+        # self.update_bluetooth_display()
+        
+    # def Mbassign_bluetooth_device_details(self):
+        # self.watch_number = self.ui.cbx_MbbluetoothSelectedDevices.currentText().split(',')[0]
+        # self.watch_address = self.ui.cbx_MbbluetoothSelectedDevices.currentText().split(',')[1]
+        # self.watch_name = self.ui.cbx_MbbluetoothSelectedDevices.currentText().split(',')[2]
+        # self.update_bluetooth_display()
+    
+    # def update_bluetooth_display(self):
+        # self.ui.txt_debugText.clear()
+        # self.ui.txt_debugText.insertPlainText("\r" + "Participant ID: " + self.participant_name + "\r")     
+        # self.ui.txt_debugText.insertPlainText("Time stamp: " + datetime.now().strftime("%m/%d/%Y, %H:%M:%S") + "\r")     
+        # self.ui.txt_debugText.insertPlainText("Watch number: " + self.watch_number + "\r")
+        # self.ui.txt_debugText.insertPlainText("Watch address: " + self.watch_address + "\r")
+        # self.ui.txt_debugText.insertPlainText("Watch name: " + self.watch_name + "\r")
+       
+        # if ((self.ui.cbx_m5bluetoothSelectedDevices.currentIndex() != -1) and (self.participant_name != "")):
+            # self.ui.btn_m5connectToBluetoothDevice.setEnabled(True)
+             
+# #### UI Dialog boxes #############      
+
+    # def showDialogBT(self,error):
+        # self.write_btdata_csv()
+        # self.clear_bt_data()
+        # msgBox = QMessageBox()
+        # msgBox.setIcon(QMessageBox.Critical)
+        # msgBox.setText("No accelerometer data received. Please check device battery")
+        # msgBox.setWindowTitle("Battery Low")
+        # msgBox.setStandardButtons(QMessageBox.Ok)
+        # returnValue = msgBox.exec()
+        # if returnValue == QMessageBox.Ok:
+            # self.REC_BT = False
+            # self.BT_DEVICE_CONNECTED = False
+            # self.data_recording_check()
+            # print('OK clicked. BT disconnected')
+            
+    # def showDialogParticipantNameREC(self):
+        # msgBox = QMessageBox()
+        # msgBox.setIcon(QMessageBox.Warning)
+        # msgBox.setText("You need to enter a Participant ID to record data")
+        # msgBox.setWindowTitle("Participant ID")
+        # msgBox.setStandardButtons(QMessageBox.Ok)
+        # returnValue = msgBox.exec()
+        # if returnValue == QMessageBox.Ok:
+            # print('OK clicked. Participand ID missing')
+         
+    # def showDialogRECSingleStream(self, code):
+        # msgBox = QMessageBox()
+        # msgBox.setIcon(QMessageBox.Warning)
+        # if code == 0:
+            # messageText = "You are only recording video data"
+        # elif code == 1:
+            # messageText = "You are only recording Bluetooth data"
+        # msgBox.setText(messageText)
+        # msgBox.setInformativeText("Do you want to proceed?");
+        # msgBox.setWindowTitle("Record Data")
+        # msgBox.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
+        # returnValue = msgBox.exec()
+        # if returnValue == QMessageBox.Yes and code == 1:
+            # self.REC_BT = True
+            # for s in self.Mbstates:
+                # s.RECORD_MBIENT = True
+        # if returnValue == QMessageBox.No and code == 1:
+            # self.REC_BT = False
+            # for s in self.Mbstates:
+                # s.RECORD_MBIENT = False
+        # if returnValue == QMessageBox.Yes and code == 0:
+            # self.REC_VIDEO = True
+        # if returnValue == QMessageBox.No and code == 0:
+            # self.REC_VIDEO = False
+            
+    # def showDialogSelectBTDevice(self):
+        # msgBox = QMessageBox()
+        # msgBox.setIcon(QMessageBox.Warning)
+        # msgBox.setText("Please select one watch from the list")
+        # msgBox.setWindowTitle("Bluetooth Device")
+        # msgBox.setStandardButtons(QMessageBox.Ok)
+        # returnValue = msgBox.exec()
+        # if returnValue == QMessageBox.Ok:
+            # print('OK clicked. Select BT device')
+            
+    # def showDialogCannotConnectMb(self):
+        # msgBox = QMessageBox()
+        # msgBox.setIcon(QMessageBox.Warning)
+        # msgBox.setText("Cannot connect to " + self.watch_name + "\n" + "Please try again")
+        # msgBox.setWindowTitle("Bluetooth Device")
+        # msgBox.setStandardButtons(QMessageBox.Ok)
+        # returnValue = msgBox.exec()
+        # if returnValue == QMessageBox.Ok:
+            # print('OK clicked. Please try again to connect')
+               
+# #### ELAN PROCESSING #############  
+        
+    # def export_data(self, file_type):
+        # fullFilePath = './data/'
+        # SessionSaveName = datetime.now().strftime("%m_%d_%Y_%H_%M_%S") 
+        # print(file_type)
+        # if (file_type == 'mat'):
+            # Trajectories = {'Count': 'count',
+                            # 'Labels': 'labels',     
+                            # 'Data': 'data'}
+
+            # Annotations = {'Count': 'count', 
+                           # 'Labels': 'labels', 
+                           # 'Data': 'data',
+                           # 'Frequencies': 'frequencies'}
+          
+            # topLevel = {'File': fullFilePath, 
+                        # 'Timestamp': 'timestamp', 
+                        # 'StartFrame': 'startframe', 
+                        # 'Frames': 'frames',
+                        # 'FrameRate': 'framerate',
+                        # 'Trajectories': Trajectories,
+                        # 'Annotations': Annotations}
+          
+            # sio.savemat(fullFilePath + SessionSaveName + '.mat', {"SessionSaveName": topLevel})
+            
+        # elif (file_type == 'csv'):
+            # with open(fullFilePath + SessionSaveName + ".csv", 'w', newline='') as file:
+                # writer = csv.writer(file, delimiter=' ')
+                # writer.writerows(self.eaf_analysis_list)
+                # # https://docs.python.org/3/library/csv.html#csv.DictWriter
+        
+        # elif (file_type == 'eaf'):
+            # self.eaf_object = pympi.Elan.Eaf()
+            # self.eaf_object.add_tier("ChewViewTestTier")
+            # self.eaf_object.add_annotation("ChewViewTestTier", 1, 10000,"TestAnnotation")
+            # self.eaf_object.remove_linked_files()   
+            # # self.eaf_object.to_file(self.eaf_file_path.replace('.eaf', '_fto.eaf'))
+            # # self.eaf_object.to_file(fullFilePath + SessionSaveName + '.eaf')
+            # self.eaf_object.to_file(r"C:\Users\Scott\Documents\GIT_PROJECTS\EatingBehaviours\eating_behaviours\Python\test.eaf")
+        # else:
+            # print("EXPORT WITH NOTHING")
+              
+#### APP CLEANUP #############        
+    def cleanUp(self):
+       
+        try:
+            self.socket.disconnectFromService()
+        except:
+            print("No bluetooth connected.      Closing...")
+
+        try:
+            self.record_video.close_camera()            
+        except:
+            print("No video device connected.  Closing...")
+
+        try:
+            if (os.path.exists(self.fullFilePath + self.participant_name +"_"+ self.sessionSaveName + ".csv")):
+                print("IMU data was saved.  Closing...")
+            else:
+                try:
+                    self.write_btdata_csv()
+                    if (len(self.ax)>1): # There is something to save - not just an empty file.
+                        self.write_btdata_csv()
+                        self.record_video.close_camera()
+                except:
+                    print("No IMU data to save.  Closing...")
+        except:
+            print("No IMU data.  Closing...")       
+        
+        try:
+            if (os.path.exists(self.fullFilePath + self.participant_name +"_"+ self.sessionSaveName + "_videoWallTS.csv") or 
+            os.path.exists(self.fullFilePath + self.participant_name +"_"+ self.sessionSaveName + "_videoElapTS.csv") or 
+            os.path.exists(self.fullFilePath + self.participant_name +"_"+ self.sessionSaveName + "_videoLogfile.csv")):
+                print("Wallclock, elapsed, and log file data saved")
+            else:
+                try:
+                    if (len(self.record_video.videoTimestampsElapsed)>1):
+                        self.record_video.write_vTimestamps_csv()
+                        
+                except:
+                    print("No timestamp data to save.  Closing...")
+                    
+        except:
+            print("No timestamp data.  Closing...")
+
+##### MBIENT STUFF       
+
+# def connect_to_device(device_mac_address):
+
+    # states = []
+    # d = MetaWear("device_mac_address")
+    # d.connect()
+    # print("Connected to " + d.address)
+    # states.append(State(d))
+    # return states
+
+# def receive_plot_data(p: float):
+    # ApplicationWindow.MbientFloat = p
+    # # print('Received plot data: '+ str(ApplicationWindow.MbientFloat))
+    # return  ApplicationWindow.MbientFloat
+
+# def transmit_osc(p: float):
+    # ApplicationWindow.client.send_message("/some/address", p)
+    
+
+# def configure_devices(states):
+    # for s in states:
+        # print("Configuring %s" % (s.device.address))
+        # s.setup()
+        
+# def start_devices(states):
+    # print("started")
+    # for s in states:
+        
+        # s.start()        
+        # print("connected")
+
+# def release_devices(states):
+    # print("Devices released")
+    # events = []
+    # for s in states:
+        # e = Event()
+        # events.append(e)
+
+        # s.device.on_disconnect = lambda s: e.set()
+        # libmetawear.mbl_mw_debug_reset(s.device.board)
+
+    # for e in events:
+        # e.wait()
+        
+
+                
+
+def main():
+    app = QtWidgets.QApplication(sys.argv)
+    application = ApplicationWindow()
+    app.aboutToQuit.connect(application.cleanUp)
+    pixmap = QPixmap("./artwork/splash.png")
+    splash = QSplashScreen(pixmap)
+    splash.show()
+    time.sleep(0.2)
+    application.show()
+    splash.close()
+    sys.exit(app.exec_())
+
+if __name__ == "__main__":
+    main()
+   
