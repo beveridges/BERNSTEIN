@@ -80,6 +80,7 @@ from OpenSense_CalibrateModel import opensense_calibrate_model
 from OpenSense_OrientationTracking import opensense_orientation_tracking
 
 
+
 # BMC version
 VERSIONNUMBER = "0.1"
 VERSIONNAME = "BERNSTEIN"
@@ -201,11 +202,15 @@ class InputDialog(QDialog):
     def btn_run_placementpressed(self):
         print("btn_run_placement pressed")
         # OpenSense_CalibrateModel.opensense_calibrate_model(self, self.paths[0])
-        # time.sleep(0.5)
+            # time.sleep(0.5)
         opensense_orientation_tracking(self)
         
     def btn_run_placementpressednur(self):
-        OpenSense_CalibrateModel.opensense_calibrate_model(self, self.paths[0])
+        print("btn_run_placementnur pressed")
+              
+       
+        # print(self.paths[0])
+        opensense_calibrate_model(self)
 
 
 # class MyFigureCanvas(FigureCanvas, anim.FuncAnimation):
@@ -837,11 +842,31 @@ class ApplicationWindow(QtWidgets.QMainWindow):
     def imu_placer(self):
         print("imuplacer")
         
+        
+        # start_imu_import = Worker(self.load_imu, imu_file_path = self.imu_file_path) 
+        # start_imu_import.signals.result.connect(self.imu_loaded_output) 
+        # self.threadpool.start(start_imu_import) 
+
+        # start_imu_calibration = Worker(self.start_imu_calib) 
+        # start_imu_calibration.signals.result.connect(self.finish_imu_calib) 
+        # self.threadpool.start(start_imu_calibration) 
+        
+
+        
+        
         dialog = InputDialog()
         dialog.setWindowTitle("IMU Placer Tool")
         dialog.resize(400,200)
         dialog.exec()
   
+    def start_imu_calib(self):
+        print("started calibration")
+        opensense_calibrate_model(self)
+
+  
+    def finish_imu_calib(self):
+        print("finish calibration")
+    
     def imu_ik(self):
         print("test IMU IK!")
         
@@ -963,7 +988,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         text = "<center>" \
         "<h1></h1>" \
         "&#8291;" \
-        "<center><img src= ./artwork/Icon/bernstein_headphones.jpg></center>" \
+        "<center><img src= ./artwork/dialogs/bernstein_headphones.jpg></center>" \
         "</center>" \
         "<p>Build number:   " + BUILDNUMBER+ "<br/>"\
         "Version number:   " +VERSIONNUMBER+ "<br/>" \
@@ -1622,10 +1647,10 @@ def main():
     app = QtWidgets.QApplication(sys.argv)
     application = ApplicationWindow()
     app.aboutToQuit.connect(application.cleanUp)
-    pixmap = QPixmap("./artwork/splash.png")
-    splash = QSplashScreen(pixmap)
-    splash.show()
-    time.sleep(0.2)
+    # pixmap = QPixmap("./artwork/splash.png")
+    # splash = QSplashScreen(pixmap)
+    # splash.show()
+    # time.sleep(0.2)
     application.show()
     splash.close()
     sys.exit(app.exec_())

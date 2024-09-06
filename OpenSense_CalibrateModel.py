@@ -20,18 +20,25 @@
 # permissions and limitations under the License.                          #
 # ----------------------------------------------------------------------- #
 
-# Import OpenSim libraries
+# # Import OpenSim libraries
 import opensim as osim
 from math import pi
 
-def opensense_calibrate_model(self, orientations_file_name):
+
+#THIS ISED TO BE A SCRIPT and NOT a METHOD
+
+def opensense_calibrate_model(self):
+ 
     # Set variables to use
-    modelFileName = './opensim/Rajagopal_2015.osim';          # The path to an input model
-    orientationsFileName = orientations_file_name;   # The path to orientation data for calibration 
+    # modelFileName = './opensim/Rajagopal_2015.osim';          # The path to an input model
+    modelFileName = 'C:/Users/Scott/Dropbox/Model90_1_snapshots/Rajagopal2015_opensense_upper_R_unlocked_inc_pose90.osim';          # The path to an input model
+    # orientationsFileName = orientations_file_name;   # The path to orientation data for calibration 
+    orientationsFileName = 'C:/Users/Scott/Dropbox/Model90_1_snapshots/quieto_pose_90.sto';   # The path to orientation data for calibration 
+    # orientationsFileName = './tests/tw0_arm_quieto_latest.sto';   # The path to orientation data for calibration 
     sensor_to_opensim_rotations = osim.Vec3(-pi/2, 0, 0);# The rotation of IMU data to the OpenSim world frame
     baseIMUName = 'torso_imu';                     # The base IMU is the IMU on the base body of the model that dictates the heading (forward) direction of the model.
     baseIMUHeading = 'z';                           # The Coordinate Axis of the base IMU that points in the heading direction. 
-    visulizeCalibration = True;                     # Boolean to Visualize the Output model
+    visulizeCalibration = False;                     # Boolean to Visualize the Output model
     
     # Instantiate an IMUPlacer object
     imuPlacer = osim.IMUPlacer();
@@ -45,12 +52,14 @@ def opensense_calibrate_model(self, orientations_file_name):
     
     # Run the IMUPlacer
     imuPlacer.run(visulizeCalibration);
-    
-    # Get the model with the calibrated IMU
+       
+    # # Get the model with the calibrated IMU
     model = imuPlacer.getCalibratedModel();
     
-    # Get filename for save
+    # # Get filename for save
     modelFileName = modelFileName[0].split('/')[-1]    
     
-    # Print the calibrated model to file.
-    model.printToXML('./opensim/calibrated_' +' rrrrRajagopal_2015.osim')
+    # # Print the calibrated model to file.
+    model.printToXML('Rajagopa_2015.osim')
+   
+    # imuPlacer.__swig_destroy__;
