@@ -106,6 +106,7 @@ def setup(self):
         
         
         self.tools_menu.imuPlacer_action.triggered.connect(self.imu_placer)
+        self.tools_menu.imuIK_action.triggered.connect(self.imu_ik)
             
         
 
@@ -243,6 +244,9 @@ def setup(self):
         # Plotting dropdown callbacks
         # self.ui.cbx_imported_mot.addItems(m5_manual_list_of_devices_list)
         self.ui.cbx_imported_mot.currentTextChanged.connect(self.plot_mot)
+        
+        
+        self.ui.btn_BTN2.clicked.connect(self.just_a_test)
         
         
         # Bluetooth Device Buttons

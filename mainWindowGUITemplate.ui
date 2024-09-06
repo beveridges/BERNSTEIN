@@ -71,7 +71,7 @@
     <property name="title">
      <string/>
     </property>
-    <widget class="QPushButton" name="btn_disconnectFromVideoDevice">
+    <widget class="QPushButton" name="btn_BTN2">
      <property name="geometry">
       <rect>
        <x>20</x>

@@ -77,6 +77,7 @@ import sys
 
 # The openSIM/OpenSense stuff
 from OpenSense_CalibrateModel import opensense_calibrate_model
+from OpenSense_OrientationTracking import opensense_orientation_tracking
 
 
 # BMC version
@@ -170,7 +171,7 @@ class InputDialog(QDialog):
         btn_select_file.clicked.connect(self.btn_select_file_pressed)
         
         btn_run_placement = QPushButton('Run')
-        btn_run_placement.clicked.connect(self.btn_run_placement_pressed)
+        btn_run_placement.clicked.connect(self.btn_run_placementpressed)
 
         layout = QFormLayout(self)
         layout.addRow("Static IMU orientation file", self.first)
@@ -192,9 +193,14 @@ class InputDialog(QDialog):
         print(self.filename)
         self.first.setText(self.filename)
 
-    def btn_run_placement_pressed(self):
+    
+
+
+def btn_run_placementpressed(self):
         print("btn_run_placement pressed")
-        OpenSense_CalibrateModel.opensense_calibrate_model(self, self.paths[0])
+        # OpenSense_CalibrateModel.opensense_calibrate_model(self, self.paths[0])
+        # time.sleep(0.5)
+        opensense_orientation_tracking(self)
 
 
 # class MyFigureCanvas(FigureCanvas, anim.FuncAnimation):
@@ -831,8 +837,12 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         dialog.resize(400,200)
         dialog.exec()
   
-    def testIMUplacer(self):
-        print("test IMU PLACER!")
+    def imu_ik(self):
+        print("test IMU IK!")
+        
+    def just_a_test(self):
+        print("foo!")
+        print("foo!")
 
   
 
@@ -948,8 +958,8 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         text = "<center>" \
         "<h1></h1>" \
         "&#8291;" \
-        "<img src= ./artwork/Icon/bmc_logo.png>" \
-        "</left>" \
+        "<center><img src= ./artwork/Icon/bernstein_headphones.jpg></center>" \
+        "</center>" \
         "<p>Build number:   " + BUILDNUMBER+ "<br/>"\
         "Version number:   " +VERSIONNUMBER+ "<br/>" \
         "Version name:   " +VERSIONNAME+ "<br/>" \

@@ -18,7 +18,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or         #
 # implied. See the License for the specific language governing            #
 # permissions and limitations under the License.                          #
-# ----------------------------------------------------------------------- #
+# ----------------------------------------------------------------------- 
 
 # Example code to perform orienation tracking with OpenSense. This
 # script uses the OpenSense library functions and is part of the OpenSense
@@ -27,27 +27,29 @@
 # Import OpenSim Libraries
 import opensim as osim
 from math import pi
-# Set variables to use
-modelFileName = 'calibrated_Rajagopal_2015.osim';                # The path to an input model
-orientationsFileName = 'MT_012005D6_009-001_orientations.sto';   # The path to orientation data for calibration 
-sensor_to_opensim_rotation = osim.Vec3(-pi/2, 0, 0); # The rotation of IMU data to the OpenSim world frame
-visualizeTracking = True;  # Boolean to Visualize the tracking simulation
-startTime = 1;          # Start time (in seconds) of the tracking simulation. 
-endTime = 10;              # End time (in seconds) of the tracking simulation.
-resultsDirectory = 'IKResults';
 
-# Instantiate an InverseKinematicsTool
-imuIK = osim.IMUInverseKinematicsTool();
- 
-# Set tool properties
-imuIK.set_model_file(modelFileName);
-imuIK.set_orientations_file(orientationsFileName);
-imuIK.set_sensor_to_opensim_rotations(sensor_to_opensim_rotation)
-imuIK.set_results_directory(resultsDirectory)
-
-# Set time range in seconds
-imuIK.set_time_range(0, startTime); 
-imuIK.set_time_range(1, endTime);   
-
-# Run IK
-imuIK.run(visualizeTracking);
+def opensense_orientation_tracking(self):
+    # Set variables to use
+    modelFileName = 'calibrated_Rajagopal_2015.osim';                # The path to an input model
+    orientationsFileName = 'boo.sto';   # The path to orientation data for calibration 
+    sensor_to_opensim_rotation = osim.Vec3(-pi/2, 0, 0); # The rotation of IMU data to the OpenSim world frame
+    visualizeTracking = True;  # Boolean to Visualize the tracking simulation
+    startTime = 1;          # Start time (in seconds) of the tracking simulation. 
+    endTime = 10;              # End time (in seconds) of the tracking simulation.
+    resultsDirectory = 'IKResults';
+    
+    # Instantiate an InverseKinematicsTool
+    imuIK = osim.IMUInverseKinematicsTool();
+     
+    # Set tool properties
+    imuIK.set_model_file(modelFileName);
+    imuIK.set_orientations_file(orientationsFileName);
+    imuIK.set_sensor_to_opensim_rotations(sensor_to_opensim_rotation)
+    imuIK.set_results_directory(resultsDirectory)
+    
+    # Set time range in seconds
+    imuIK.set_time_range(0, startTime); 
+    imuIK.set_time_range(1, endTime);   
+    
+    # Run IK
+    imuIK.run(visualizeTracking);
