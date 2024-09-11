@@ -165,31 +165,117 @@ class InputDialog(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
 
-        self.first = QLineEdit(self)
-        # self.second = QLineEdit(self)
-        buttonBox = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel, self);
-        btn_select_file = QPushButton('Select static file')
-        btn_select_file.clicked.connect(self.btn_select_file_pressed)
+        # self.file_open_display = QLineEdit(self)
+           
         
-        btn_run_placement = QPushButton('Run')
-        btn_run_placement.clicked.connect(self.btn_run_placementpressed)
         
-        btn_run_placementnur = QPushButton('RunnuRgit status')
-        btn_run_placementnur.clicked.connect(self.btn_run_placementpressednur)
         
-        layout = QFormLayout(self)
-        layout.addRow("Static IMU orientation file", self.first)
-        # layout.addRow("Second text", self.second)
-        layout.addWidget(buttonBox)
-        layout.addWidget(btn_select_file)
-        layout.addWidget(btn_run_placement)
-        layout.addWidget(btn_run_placementnur)
         
-        buttonBox.accepted.connect(self.accept)
-        buttonBox.rejected.connect(self.reject)
+        # # self.second = QLineEdit(self)
+        # # buttonBox = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel, self);
+        # btn_select_file = QPushButton('Select static file')
+        # btn_select_file.clicked.connect(self.btn_select_file_pressed)
+        
+        # btn_run_placement = QPushButton('Run')
+        # btn_run_placement.clicked.connect(self.btn_run_placementpressed)
+        
+        # btn_run_placementnur = QPushButton('RunnuRgit status')
+        # btn_run_placementnur.clicked.connect(self.btn_run_placementpressednur)
+        
+        # layout = QFormLayout(self)
+        
+        # layout.addRow("Static IMU orientation file", self.file_open_display)
+        # # layout.addRow("Second text", self.second)
+        # layout.addWidget()
+        # layout.addWidget(btn_select_file)
+        # layout.addWidget(btn_run_placement)
+        # layout.addWidget(btn_run_placementnur)
+        
+        # #Main group box
+        # self.main_group_box = QGroupBox()
+        # self.main_group_box.setStyleSheet("QGroupBox{font-size: 10px}")
+        # self.main_group_box.setTitle("Chan #")
+        # self.main_group_box.setLayout(layout)
+        
+        # buttonBox.accepted.connect(self.accept)
+        # buttonBox.rejected.connect(self.reject)
+        
+        
+        
+        # #Main group box
+        self.imu_orientation = QGroupBox()
+        # self.main_group_box.setStyleSheet("QGroupBox{font-size: 10px}")
+        self.imu_orientation.setTitle("IMU Orientation Data and Transformation")
+        # self.imu_orientation.setLayout(self.layout)
+        
+        self.imu_placement = QGroupBox()
+        # self.main_group_box.setStyleSheet("QGroupBox{font-size: 10px}")
+        self.imu_placement.setTitle("IMU Placement and Heading Correction -- Optional")
+        # self.imu_placement.setLayout(self.layout)
+        
+        
+        
+        # self.box_top = QHBoxLayout()
+        # self.box_top.addWidget(self.voltage_label)
+        # self.box_top.addWidget(self.voltage_text)
+        # self.box_top.addWidget(self.voltage_butt)
+        
+        
+        # self.box_top.addWidget(self.voltage_label2) 
+        
 
-    def getInputs(self):
-        return (self.first.text())
+        self.layout = QVBoxLayout()
+        self.layout.addWidget(self.gb_1)
+        self.layout.addWidget(self.gb_2)
+        self.layout.addWidget(self.gb_3)
+        
+        #Set the main layout
+        self.setWindowTitle("IMU Placer")
+        self.setLayout(self.layout)
+       
+              
+
+        
+        # self.voltage_text = QLineEdit()
+        # # self.voltage_text.setReadOnly(True)
+        # self.voltage_label = QLabel("Orientation file at placement pose")
+        # self.voltage_butt = QPushButton();
+        # self.voltage_label.setStyleSheet("QLabel {color : black}")
+        # self.voltage_butt.setStyleSheet("border-image : url(./artwork/icons/folder.png); border-width: 0px;") 
+        # self.voltage_label2 = QLabel("Spaced fixed Euler angles (XYZ order) from DOT IMU space to OpenSIM space")
+        
+        # #Layouts
+        # #voltage layout
+        # self.box_top = QHBoxLayout()
+        # self.box_top.addWidget(self.voltage_label)
+        # self.box_top.addWidget(self.voltage_text)
+        # self.box_top.addWidget(self.voltage_butt)
+        # self.box_top.addWidget(self.voltage_label2) 
+        
+        # self.voltage_butt.clicked.connect(self.btn_select_file_pressed)
+        
+        
+        
+        # #Main Layout
+        # self.box_bottom = QHBoxLayout()
+        # # self.main_layout.addLayout(self.non_led_layout)
+        # # self.box_bottom.addLayout(self.box_top)
+        
+                
+
+
+
+        
+
+
+
+
+
+
+
+
+    # def getInputs(self):
+    #     return (self.first.text())
     
     def btn_select_file_pressed(self):
         print("btn_select_file pressed")
@@ -207,10 +293,12 @@ class InputDialog(QDialog):
         
     def btn_run_placementpressednur(self):
         print("btn_run_placementnur pressed")
-              
-       
+                 
         # print(self.paths[0])
         opensense_calibrate_model(self)
+        
+    def just_a_test(self):
+        print("this one")
 
 
 # class MyFigureCanvas(FigureCanvas, anim.FuncAnimation):
@@ -305,8 +393,9 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         self.ui = Ui_MainWindow()
         self.ui.setupUi(self)
         
-        self.workingTitleText = "BERSTEIN" 
+        self.workingTitleText = VERSIONNAME
         self.setWindowTitle(self.workingTitleText)
+        self.setWindowIcon(QtGui.QIcon('./artwork/icons/tool-hammer-64.png'))
         
         
           
@@ -363,10 +452,10 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         self.file_path = None
         
         # EAF Object variable
-        self.eaf_object = None
+        # self.eaf_object = None
         
         # EAF analysis list
-        self.eaf_analysis_list = None
+        # self.eaf_analysis_list = None
 
         # Custom GUI setup
         gui.setup(self)
@@ -1652,7 +1741,7 @@ def main():
     # splash.show()
     # time.sleep(0.2)
     application.show()
-    splash.close()
+    # splash.close()
     sys.exit(app.exec_())
 
 if __name__ == "__main__":
