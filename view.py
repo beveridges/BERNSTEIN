@@ -247,6 +247,7 @@ class InputDialog(QDialog):
         self.placement1_label = QLabel("Align IMU (name, axis)")
         self.placement1_combo_name = QComboBox()
         self.placement1_combo_axis = QComboBox()
+        self.placement1_combo_axis.addItems(["x", "y", "z", "-x", "-y", "-z"])
         #------------------------------------------------------------------------------
         
         #------------------------------------------------------------------------------
@@ -366,11 +367,13 @@ class InputDialog(QDialog):
     def run(self):
         print("btn_run_placementnur pressed")
         # print(self.paths[0])
-        opensense_calibrate_model(self,  self.model_name_path, self.orientation_file_path) 
+        # opensense_calibrate_model(self,  self.model_name_path, self.orientation_file_path) 
+        ApplicationWindow.read_sto_header()
         
     def just_a_test(self):
         print("this one")
         print(math.radians(90))
+
         
         
 
@@ -473,8 +476,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         self.setWindowIcon(QtGui.QIcon('./artwork/icons/tool-hammer-64.png'))
         
         
-          
-        
+
         
         
         
@@ -602,6 +604,11 @@ class ApplicationWindow(QtWidgets.QMainWindow):
            # self.file_path = path
            # self.save(file_type)           
    
+    @staticmethod  
+    def read_sto_header():
+        print("read_sto_header")
+        pass
+
     def load_dot_csv(self):
         # TODO -> VECTORIZE
         
@@ -937,6 +944,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         print("populate ok")
  
     def import_dot_mot(self):
+        # This import .mot file in for plotting
         path = QFileDialog.getOpenFileNames(self, "Open", "C:\\Users\\Scott\Dropbox\\Model90_1_snapshots", "*.mot" )[0]
         
         # Read mot 
@@ -944,9 +952,9 @@ class ApplicationWindow(QtWidgets.QMainWindow):
                                
         column_names = list(self.imported_MOT.columns.values)
         self.ui.cbx_imported_mot.addItems(column_names)
-     
-       
+            
     def import_metawear_mot(self):
+        # This import .mot file in for plotting
         path = QFileDialog.getOpenFileName(self, "Open", "C:\\Users\\Scott\\Dropbox\\__PROJECTS__\\metawear_openSIM", "*.mot" )[0]
         print(path)
 
