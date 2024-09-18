@@ -164,141 +164,216 @@ class Worker(QRunnable):
 class InputDialog(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
-
-        # self.file_open_display = QLineEdit(self)
-           
+        
+        self.model_name_path = None
+        self.orientation_file_path = None
         
         
-        
-        
-        # # self.second = QLineEdit(self)
-        # # buttonBox = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel, self);
-        # btn_select_file = QPushButton('Select static file')
-        # btn_select_file.clicked.connect(self.btn_select_file_pressed)
-        
-        # btn_run_placement = QPushButton('Run')
-        # btn_run_placement.clicked.connect(self.btn_run_placementpressed)
-        
-        # btn_run_placementnur = QPushButton('RunnuRgit status')
-        # btn_run_placementnur.clicked.connect(self.btn_run_placementpressednur)
-        
-        # layout = QFormLayout(self)
-        
-        # layout.addRow("Static IMU orientation file", self.file_open_display)
-        # # layout.addRow("Second text", self.second)
-        # layout.addWidget()
-        # layout.addWidget(btn_select_file)
-        # layout.addWidget(btn_run_placement)
-        # layout.addWidget(btn_run_placementnur)
-        
-        # #Main group box
-        # self.main_group_box = QGroupBox()
-        # self.main_group_box.setStyleSheet("QGroupBox{font-size: 10px}")
-        # self.main_group_box.setTitle("Chan #")
-        # self.main_group_box.setLayout(layout)
-        
-        # buttonBox.accepted.connect(self.accept)
-        # buttonBox.rejected.connect(self.reject)
-        
-        
-        
-        # #Main group box
-        self.imu_orientation = QGroupBox()
-        # self.main_group_box.setStyleSheet("QGroupBox{font-size: 10px}")
-        self.imu_orientation.setTitle("IMU Orientation Data and Transformation")
-        # self.imu_orientation.setLayout(self.layout)
-        
-        self.imu_placement = QGroupBox()
-        # self.main_group_box.setStyleSheet("QGroupBox{font-size: 10px}")
-        self.imu_placement.setTitle("IMU Placement and Heading Correction -- Optional")
-        # self.imu_placement.setLayout(self.layout)
-        
-        
-        
-        # self.box_top = QHBoxLayout()
-        # self.box_top.addWidget(self.voltage_label)
-        # self.box_top.addWidget(self.voltage_text)
-        # self.box_top.addWidget(self.voltage_butt)
-        
-        
-        # self.box_top.addWidget(self.voltage_label2) 
-        
-
-        self.layout = QVBoxLayout()
-        self.layout.addWidget(self.gb_1)
-        self.layout.addWidget(self.gb_2)
-        self.layout.addWidget(self.gb_3)
-        
-        #Set the main layout
-        self.setWindowTitle("IMU Placer")
-        self.setLayout(self.layout)
-       
-              
-
-        
-        # self.voltage_text = QLineEdit()
-        # # self.voltage_text.setReadOnly(True)
-        # self.voltage_label = QLabel("Orientation file at placement pose")
-        # self.voltage_butt = QPushButton();
-        # self.voltage_label.setStyleSheet("QLabel {color : black}")
-        # self.voltage_butt.setStyleSheet("border-image : url(./artwork/icons/folder.png); border-width: 0px;") 
-        # self.voltage_label2 = QLabel("Spaced fixed Euler angles (XYZ order) from DOT IMU space to OpenSIM space")
-        
-        # #Layouts
-        # #voltage layout
-        # self.box_top = QHBoxLayout()
-        # self.box_top.addWidget(self.voltage_label)
-        # self.box_top.addWidget(self.voltage_text)
-        # self.box_top.addWidget(self.voltage_butt)
-        # self.box_top.addWidget(self.voltage_label2) 
-        
-        # self.voltage_butt.clicked.connect(self.btn_select_file_pressed)
-        
-        
-        
-        # #Main Layout
-        # self.box_bottom = QHBoxLayout()
-        # # self.main_layout.addLayout(self.non_led_layout)
-        # # self.box_bottom.addLayout(self.box_top)
-        
+        self.setWindowIcon(QtGui.QIcon('./artwork/icons/dot.png'))
                 
+        self.model_label = QLabel("Model")
+        self.model_input = QLineEdit()
+        self.model_input_button = QPushButton()
+        self.model_input_button.setStyleSheet("border-image : url(./artwork/icons/folder.png);padding:0; margin:0; border:none;") # width: 20px;height: 20px;
+        self.model_input_button.setFixedSize(20,15) 
+        
+        self.model_input_button.clicked.connect(lambda: self.btn_select_file_pressed("*.osim"))
+        
+        
+        self.choose_model_file_layout_0 = QHBoxLayout()
+        self.choose_model_file_layout_0.addWidget(self.model_label)
+        self.choose_model_file_layout_0.addWidget(self.model_input)
+        self.choose_model_file_layout_0.addWidget(self.model_input_button)
+        
+        self.main_group_box0 = QGroupBox()
+        # self.main_group_box.setStyleSheet("QGroupBox{font-size: 12px}")
+        self.main_group_box0.setTitle("Model File")
+        self.main_group_box0.setLayout(self.choose_model_file_layout_0)
+           
+    
+        #------------------------------------------------------------------------------
+        # STEP1 create required widgets
+        self.orient_text = QLineEdit()
+        self.orient_text.setReadOnly(True)
+        self.orient_label = QLabel("Orientation file at placement pose")
+        self.orient_label.setStyleSheet("QLabel {color : black}")
+        self.orient_button = QPushButton()
+        self.orient_button.setStyleSheet("border-image : url(./artwork/icons/folder.png);padding:0; margin:0; border:none;") # width: 20px;height: 20px;
+        self.orient_button.setFixedSize(20,15) 
+        self.orient_button.clicked.connect(lambda: self.btn_select_file_pressed('*.sto'))
+        
+        # STEP2 add widgets to a layout
+        self.orient_first_line_layout = QHBoxLayout()
+        self.orient_first_line_layout.addWidget(self.orient_label)
+        self.orient_first_line_layout.addWidget(self.orient_text)
+        self.orient_first_line_layout.addWidget(self.orient_button)
+        #------------------------------------------------------------------------------
+        
+        
+        #------------------------------------------------------------------------------
+        self.orient2_label = QLabel("Spaced fixed Euler angles (XYZ) order from DOT IMU Space to openSIM Space")
+        
+        
+        self.orient_second_line_layout = QHBoxLayout()
+        self.orient_second_line_layout.addWidget(self.orient2_label)
+        #------------------------------------------------------------------------------
+        
+        
+        #------------------------------------------------------------------------------
+        self.orient3_label = QLabel("Rotations X, Y, Z (degrees)")
+        self.orient3_combo_X = QComboBox()
+        self.orient3_combo_Y = QComboBox()
+        self.orient3_combo_Z = QComboBox()
+        self.orient3_combo_X.addItems(["-270", "-180", "-90", "0", "90", "180", "270", "360"])
+        self.orient3_combo_Y.addItems(["-270", "-180", "-90", "0", "90", "180", "270", "360"])
+        self.orient3_combo_Z.addItems(["-270", "-180", "-90", "0", "90", "180", "270", "360"])
+        
+        self.orient3_combo_X.currentTextChanged.connect( self.text_changed )
+        self.orient3_combo_Y.currentTextChanged.connect( self.text_changed )
+        self.orient3_combo_Z.currentTextChanged.connect( self.text_changed )
+        
+        self.orient3_combo_X.setCurrentText("-90") 
+        self.orient3_combo_Y.setCurrentText("0") 
+        self.orient3_combo_Z.setCurrentText("0") 
+
+                        
+        self.orient_third_line_layout = QHBoxLayout()
+        self.orient_third_line_layout.addWidget(self.orient3_label)
+        self.orient_third_line_layout.addWidget(self.orient3_combo_X)
+        self.orient_third_line_layout.addWidget(self.orient3_combo_Y)
+        self.orient_third_line_layout.addWidget(self.orient3_combo_Z)
 
 
+        self.placement1_label = QLabel("Align IMU (name, axis)")
+        self.placement1_combo_name = QComboBox()
+        self.placement1_combo_axis = QComboBox()
+        #------------------------------------------------------------------------------
+        
+        #------------------------------------------------------------------------------
+        self.placement_first_line =  QHBoxLayout()
+        self.placement_first_line.addWidget(self.placement1_label)                                         
+        self.placement_first_line.addWidget(self.placement1_combo_name)                                         
+        self.placement_first_line.addWidget(self.placement1_combo_axis)                                         
 
         
+        self.runbutt_button_run = QPushButton("Run")
+        self.runbutt_button_close = QPushButton("Close")
+        self.runbutt_button_save = QPushButton("Save")
+        
+        self.runbutt_button_run.setStyleSheet("padding:0; margin:0; border:1px solid;") # width: 20px;height: 20px;
+        self.runbutt_button_close.setStyleSheet("padding:0; margin:0; border:1px solid")
+        self.runbutt_button_save.setStyleSheet("padding:0; margin:0; border:1px solid")
+        
+        self.runbutt_button_run.setFixedSize(120,20) 
+        self.runbutt_button_close.setFixedSize(120,20) 
+        self.runbutt_button_save.setFixedSize(120,20) 
+        
+        self.runbutt_button_run.clicked.connect(self.run) 
+        self.runbutt_button_close.clicked.connect(self.close) 
+        self.runbutt_button_save.clicked.connect(self.save) 
+        #------------------------------------------------------------------------------
+    
+        self.runbutt_first_line =  QHBoxLayout()
+        self.runbutt_first_line.addWidget(self.runbutt_button_run)                                         
+        self.runbutt_first_line.addWidget(self.runbutt_button_close)                                         
+        self.runbutt_first_line.addWidget(self.runbutt_button_save)   
+                                      
+        #------------------------------------------------------------------------------
+
+        self.main_layout = QVBoxLayout()
+        self.main_layout.addLayout(self.orient_first_line_layout)
+        self.main_layout.addLayout(self.orient_second_line_layout)
+        self.main_layout.addLayout(self.orient_third_line_layout)
+       
+        #Main group box
+        self.main_group_box = QGroupBox()
+        # self.main_group_box.setStyleSheet("QGroupBox{font-size: 12px}")
+        self.main_group_box.setTitle("IMU Orientation Data && Transformation")
+        self.main_group_box.setLayout(self.main_layout)
+
+            
+
+        self.main_layout2 = QVBoxLayout()
+        self.main_layout2.addLayout(self.placement_first_line)
+    
+        self.main_layout3 = QVBoxLayout()
+        self.main_layout3.addLayout(self.runbutt_first_line)
 
 
 
+        self.main_group_box2 = QGroupBox()
+        # self.main_group_box.setStyleSheet("QGroupBox{font-size: 12px}")
+        self.main_group_box2.setTitle("IMU Placement/Heading Correction (Optional)")
+        self.main_group_box2.setLayout(self.main_layout2)
 
 
 
+        self.main_group_box3 = QGroupBox()
+        self.main_group_box3.setStyleSheet("padding:0; margin:0; border:none;") # width: 20px;height: 20px;
+        self.main_group_box3.setLayout(self.main_layout3)
+  
 
+
+        #Outer main layout to accomodate the group box
+        self.outer_main_layout = QVBoxLayout()
+        self.outer_main_layout.addWidget(self.main_group_box0)
+        self.outer_main_layout.addWidget(self.main_group_box)
+        self.outer_main_layout.addWidget(self.main_group_box2)
+        self.outer_main_layout.addWidget(self.main_group_box3)
+        
+        
+        self.setLayout(self.outer_main_layout)
+
+        layout = QHBoxLayout()
+
+        widget = QWidget()
+        widget.setLayout(layout)
+    
+    def text_changed(self, s): # s is a str
+        print(s)
 
     # def getInputs(self):
     #     return (self.first.text())
     
-    def btn_select_file_pressed(self):
-        print("btn_select_file pressed")
-        self.paths = QFileDialog.getOpenFileNames(self, "Open", "./data", "*.sto" )[0]
+    def btn_select_file_pressed(self, file_extension):
+        self.paths = QFileDialog.getOpenFileNames(self, "Open", "C:/Users/Scott/Dropbox/Model90_1_snapshots/", file_extension )[0]
         self.filename = self.paths[0].split('/')[-1]
-        print(self.filename)
-        self.first.setText(self.filename)
+        # Sanity check
+        print(self.paths[0])
+        
+        if file_extension == "*.osim":
+            # Name in open dialog
+            self.model_input.setText(self.paths[0])
+            # Set model path
+            self.model_name_path = self.paths[0]
+        else:
+            self.orient_text.setText(self.paths[0])
+            self.orientation_file_path = self.paths[0]
+        
+        # return self.filename
+        
    
 
-    def btn_run_placementpressed(self):
+    def save(self):
         print("btn_run_placement pressed")
+        print(self.model)
+        self.model.printToXML('bawr1.osim')
         # OpenSense_CalibrateModel.opensense_calibrate_model(self, self.paths[0])
             # time.sleep(0.5)
-        opensense_orientation_tracking(self)
+        # opensense_orientation_tracking(self)
         
-    def btn_run_placementpressednur(self):
+        
+    def run(self):
         print("btn_run_placementnur pressed")
-                 
         # print(self.paths[0])
-        opensense_calibrate_model(self)
+        opensense_calibrate_model(self,  self.model_name_path, self.orientation_file_path) 
         
     def just_a_test(self):
         print("this one")
+        print(math.radians(90))
+        
+        
+
 
 
 # class MyFigureCanvas(FigureCanvas, anim.FuncAnimation):
@@ -593,6 +668,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
      
         
     def create_opensim(self, file_type):
+        
         print("create opensim")
                 
         ## FIX THIS. It is incorrect.
@@ -734,6 +810,10 @@ class ApplicationWindow(QtWidgets.QMainWindow):
     def create_metawear(self, file_type):
         
         print("create metawear")
+        
+        
+        
+        
                 
         ## FIX THIS. It is incorrect.
         paths = self.pathsMW
@@ -929,23 +1009,10 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         
     
     def imu_placer(self):
-        print("imuplacer")
-        
-        
-        # start_imu_import = Worker(self.load_imu, imu_file_path = self.imu_file_path) 
-        # start_imu_import.signals.result.connect(self.imu_loaded_output) 
-        # self.threadpool.start(start_imu_import) 
-
-        # start_imu_calibration = Worker(self.start_imu_calib) 
-        # start_imu_calibration.signals.result.connect(self.finish_imu_calib) 
-        # self.threadpool.start(start_imu_calibration) 
-        
-
-        
         
         dialog = InputDialog()
         dialog.setWindowTitle("IMU Placer Tool")
-        dialog.resize(400,200)
+        dialog.resize(400,230)
         dialog.exec()
   
     def start_imu_calib(self):
@@ -962,11 +1029,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
     def just_a_test(self):
         print("foo!")
         print("foo!")
-
-  
-
-
-          
+                  
     def generate_report(self):
         
         save_path = QFileDialog.getSaveFileName(self, "Create report","","Word document (*.docx)")[0]

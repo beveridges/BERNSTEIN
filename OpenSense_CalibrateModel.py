@@ -27,14 +27,20 @@ from math import pi
 
 #THIS ISED TO BE A SCRIPT and NOT a METHOD
 
-def opensense_calibrate_model(self):
+def opensense_calibrate_model(self, model_file_name, orientation_file_name):
  
     # Set variables to use
     # modelFileName = './opensim/Rajagopal_2015.osim';          # The path to an input model
-    modelFileName = 'C:/Users/Scott/Dropbox/Model90_1_snapshots/Rajagopal2015_opensense_upper_R_unlocked_inc_pose90.osim';          # The path to an input model
+    # modelFileName = 'C:/Users/Scott/Dropbox/Model90_1_snapshots/Rajagopal2015_opensense_upper_R_unlocked_inc_pose90.osim';          # The path to an input model
     # orientationsFileName = orientations_file_name;   # The path to orientation data for calibration 
-    orientationsFileName = 'C:/Users/Scott/Dropbox/Model90_1_snapshots/quieto_pose_90.sto';   # The path to orientation data for calibration 
+    # orientationsFileName = 'C:/Users/Scott/Dropbox/Model90_1_snapshots/quieto_pose_90.sto';   # The path to orientation data for calibration 
     # orientationsFileName = './tests/tw0_arm_quieto_latest.sto';   # The path to orientation data for calibration 
+    
+        
+    mFn = model_file_name;
+    oFn = orientation_file_name;
+    
+    
     sensor_to_opensim_rotations = osim.Vec3(-pi/2, 0, 0);# The rotation of IMU data to the OpenSim world frame
     baseIMUName = 'torso_imu';                     # The base IMU is the IMU on the base body of the model that dictates the heading (forward) direction of the model.
     baseIMUHeading = 'z';                           # The Coordinate Axis of the base IMU that points in the heading direction. 
@@ -44,8 +50,8 @@ def opensense_calibrate_model(self):
     imuPlacer = osim.IMUPlacer();
     
     # Set properties for the IMUPlacer
-    imuPlacer.set_model_file(modelFileName);
-    imuPlacer.set_orientation_file_for_calibration(orientationsFileName);
+    imuPlacer.set_model_file(mFn);
+    imuPlacer.set_orientation_file_for_calibration(oFn);
     imuPlacer.set_sensor_to_opensim_rotations(sensor_to_opensim_rotations);
     imuPlacer.set_base_imu_label(baseIMUName);
     imuPlacer.set_base_heading_axis(baseIMUHeading);
@@ -57,9 +63,12 @@ def opensense_calibrate_model(self):
     model = imuPlacer.getCalibratedModel();
     
     # # Get filename for save
-    modelFileName = modelFileName[0].split('/')[-1]    
+    mFn = mFn[0].split('/')[-1]    
+    
+    self.model = model;
+    
     
     # # Print the calibrated model to file.
-    model.printToXML('Rajagopa_2015.osim')
+    # model.printToXML('foo1.osim')
    
     # imuPlacer.__swig_destroy__;
