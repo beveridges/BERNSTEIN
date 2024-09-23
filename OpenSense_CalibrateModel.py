@@ -22,12 +22,12 @@
 
 # # Import OpenSim libraries
 import opensim as osim
-from math import pi
+import math 
 
 
 #THIS ISED TO BE A SCRIPT and NOT a METHOD
 
-def opensense_calibrate_model(self, model_file_name, orientation_file_name):
+def opensense_calibrate_model(self, model_file_name, orientation_file_name, *args):
  
     # Set variables to use
     # modelFileName = './opensim/Rajagopal_2015.osim';          # The path to an input model
@@ -36,15 +36,30 @@ def opensense_calibrate_model(self, model_file_name, orientation_file_name):
     # orientationsFileName = 'C:/Users/Scott/Dropbox/Model90_1_snapshots/quieto_pose_90.sto';   # The path to orientation data for calibration 
     # orientationsFileName = './tests/tw0_arm_quieto_latest.sto';   # The path to orientation data for calibration 
     
+    if args[0] == None:
+        sTosr =osim.Vec3(-math.pi/2, 0, 0);
         
+    if args[1] == None:
+        bIMUn = 'torso_imu';
+    
+    if args[2] == None:
+        bIMUh = 'z';
+        
+    
+    
     mFn = model_file_name;
     oFn = orientation_file_name;
+    sTosr = args[0];
+    bIMUn = args[1];
+    bIMUh = args[2];
     
-    
-    sensor_to_opensim_rotations = osim.Vec3(-pi/2, 0, 0);# The rotation of IMU data to the OpenSim world frame
-    baseIMUName = 'torso_imu';                     # The base IMU is the IMU on the base body of the model that dictates the heading (forward) direction of the model.
-    baseIMUHeading = 'z';                           # The Coordinate Axis of the base IMU that points in the heading direction. 
-    visulizeCalibration = False;                     # Boolean to Visualize the Output model
+    # sTosr
+    # print('BOO' + sTosr[0])
+    # This orientation is the default
+    sensor_to_opensim_rotations = osim.Vec3(-math.pi/2, 0, 0);# The rotation of IMU data to the OpenSim world frame
+    # baseIMUName = 'torso_imu';                     # The base IMU is the IMU on the base body of the model that dictates the heading (forward) direction of the model.
+    # baseIMUHeading = 'z';                           # The Coordinate Axis of the base IMU that points in the heading direction. 
+    visulizeCalibration = True;                     # Boolean to Visualize the Output model
     
     # Instantiate an IMUPlacer object
     imuPlacer = osim.IMUPlacer();
@@ -53,11 +68,11 @@ def opensense_calibrate_model(self, model_file_name, orientation_file_name):
     imuPlacer.set_model_file(mFn);
     imuPlacer.set_orientation_file_for_calibration(oFn);
     imuPlacer.set_sensor_to_opensim_rotations(sensor_to_opensim_rotations);
-    imuPlacer.set_base_imu_label(baseIMUName);
-    imuPlacer.set_base_heading_axis(baseIMUHeading);
+    imuPlacer.set_base_imu_label(bIMUn);
+    imuPlacer.set_base_heading_axis(bIMUh);
     
     # Run the IMUPlacer
-    imuPlacer.run(visulizeCalibration);
+    imuPlacer.run(visulizeCalibration); 
        
     # # Get the model with the calibrated IMU
     model = imuPlacer.getCalibratedModel();

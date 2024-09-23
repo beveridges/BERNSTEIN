@@ -342,6 +342,7 @@ class InputDialog(QDialog):
         # Sanity check
         print(self.paths[0])
         
+        # Here we're just reflecting the choice in the relevant text box
         if file_extension == "*.osim":
             # Name in open dialog
             self.model_input.setText(self.paths[0])
@@ -350,7 +351,9 @@ class InputDialog(QDialog):
         else:
             self.orient_text.setText(self.paths[0])
             self.orientation_file_path = self.paths[0]
-        
+            # this should return a list that we can use to populate the 
+            self.placement1_combo_name.addItems(ApplicationWindow.read_sto_header(self.paths[0]))
+            
         # return self.filename
         
    
@@ -364,17 +367,18 @@ class InputDialog(QDialog):
         # opensense_orientation_tracking(self)
         
         
-    def run(self):
+    def run(self):  
         print("btn_run_placementnur pressed")
-        # print(self.paths[0])
-        # opensense_calibrate_model(self,  self.model_name_path, self.orientation_file_path) 
-        ApplicationWindow.read_sto_header()
+        print(self.placement1_combo_axis.currentText())
+        print(self.placement1_combo_name.currentText())
+        opensense_calibrate_model(self,  self.model_name_path, self.orientation_file_path, [self.orient3_combo_X.currentText, self.orient3_combo_Y.currentText, self.orient3_combo_Z.currentText], self.placement1_combo_name.currentText(), self.placement1_combo_axis.currentText()) 
+        # ApplicationWindow.read_sto_header()
         
     def just_a_test(self):
         print("this one")
         print(math.radians(90))
 
-        
+                                                                                                            
         
 
 
@@ -605,10 +609,10 @@ class ApplicationWindow(QtWidgets.QMainWindow):
            # self.save(file_type)           
    
     @staticmethod  
-    def read_sto_header():
-        print("read_sto_header")
-        pass
-
+    def read_sto_header(path_to_sto):
+        hr = pd.read_csv(path_to_sto, nrows=1, header = 5,sep = '\t')
+        return hr.drop('time', axis=1)
+        
     def load_dot_csv(self):
         # TODO -> VECTORIZE
         
@@ -1430,7 +1434,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
  
     # def write_btdata_csv(self):
         # print("Writing IMU CSV file")
-        # with open(self.fullFilePath + self.participant_name +"_"+ self.sessionSaveName + ".csv", 'w', newline='') as fp:
+        # with open(self.fullFilePath + self.participant_name +"_"+ self.session    Name + ".csv", 'w', newline='') as fp:
             # self.writer = csv.writer(fp, delimiter=',')
             # if self.MBIENT_DEVICE:
                 # for s in self.Mbstates:
