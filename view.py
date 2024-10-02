@@ -261,7 +261,7 @@ class InputDialog(QDialog):
         self.runbutt_button_close = QPushButton("Close")
         self.runbutt_button_save = QPushButton("Save")
         
-        self.runbutt_button_run.setStyleSheet("padding:0; margin:0; border:1px solid;") # width: 20px;height: 20px;
+        self.runbutt_button_run.setStyleSheet("padding:0; margin:0; border:1px solid;disabled {background-color: green}") # width: 20px;height: 20px;
         self.runbutt_button_close.setStyleSheet("padding:0; margin:0; border:1px solid")
         self.runbutt_button_save.setStyleSheet("padding:0; margin:0; border:1px solid")
         
@@ -313,8 +313,6 @@ class InputDialog(QDialog):
         self.main_group_box3.setStyleSheet("padding:0; margin:0; border:none;") # width: 20px;height: 20px;
         self.main_group_box3.setLayout(self.main_layout3)
   
-
-
         #Outer main layout to accomodate the group box
         self.outer_main_layout = QVBoxLayout()
         self.outer_main_layout.addWidget(self.main_group_box0)
@@ -359,24 +357,18 @@ class InputDialog(QDialog):
    
 
     def save(self):
-        print("btn_run_placement pressed")
-        print(self.model)
-        self.model.printToXML('bawr1.osim')
-        # OpenSense_CalibrateModel.opensense_calibrate_model(self, self.paths[0])
-            # time.sleep(0.5)
-        # opensense_orientation_tracking(self)
-        
-        
-    def run(self):  
-        print("btn_run_placementnur pressed")
-        print(self.placement1_combo_axis.currentText())
-        print(self.placement1_combo_name.currentText())
-        opensense_calibrate_model(self,  self.model_name_path, self.orientation_file_path, [self.orient3_combo_X.currentText, self.orient3_combo_Y.currentText, self.orient3_combo_Z.currentText], self.placement1_combo_name.currentText(), self.placement1_combo_axis.currentText()) 
-        # ApplicationWindow.read_sto_header()
-        
-    def just_a_test(self):
-        print("this one")
-        print(math.radians(90))
+        save_path = QFileDialog.getSaveFileName(self, "Save osim","","opensim (*.osim)")[0]
+        self.model.printToXML(save_path)
+           
+    def run(self): 
+        # self.runbutt_button_run.setEnabled(False)
+        # print("start")
+        self.model = opensense_calibrate_model(self,  self.model_name_path, self.orientation_file_path, [self.orient3_combo_X.currentText(), self.orient3_combo_Y.currentText(), self.orient3_combo_Z.currentText()], self.placement1_combo_name.currentText(), self.placement1_combo_axis.currentText()) 
+        # self.runbutt_button_run.setEnabled(True)
+        # print("end")
+    # def just_a_test(self):
+    #     print("this one")
+    #     print(math.radians(90))
 
                                                                                                             
         
@@ -771,61 +763,27 @@ class ApplicationWindow(QtWidgets.QMainWindow):
             column_names = separator.join(column_names)
             fnmae.write(column_names)
             fnmae.write("\n")
-            for i in range (len(DF) - 1):
-                fnmae.write(str(DF.iloc[i,0]))
-                fnmae.write("\t")
-                fnmae.write(str(DF.iloc[i,1]))
-                fnmae.write(",")
-                fnmae.write(str(DF.iloc[i,2]))
-                fnmae.write(",")
-                fnmae.write(str(DF.iloc[i,3]))   
-                fnmae.write(",")
-                fnmae.write(str(DF.iloc[i,4]))
-                fnmae.write("\t")
-                fnmae.write(str(DF.iloc[i,5]))
-                fnmae.write(",")
-                fnmae.write(str(DF.iloc[i,6]))   
-                fnmae.write(",")
-                fnmae.write(str(DF.iloc[i,7]))
-                fnmae.write(",")
-                fnmae.write(str(DF.iloc[i,8]))
-                fnmae.write("\t")
-                fnmae.write(str(DF.iloc[i,9])) 
-                fnmae.write(",")
-                fnmae.write(str(DF.iloc[i,10]))
-                fnmae.write(",")
-                fnmae.write(str(DF.iloc[i,11]))
-                fnmae.write(",")
-                fnmae.write(str(DF.iloc[i,12])) 
-                fnmae.write("\t")
-                # fnmae.write(str(DF.iloc[i,13])) 
-                # fnmae.write(",")
-                # fnmae.write(str(DF.iloc[i,14]))
-                # fnmae.write(",")
-                # fnmae.write(str(DF.iloc[i,15]))
-                # fnmae.write(",")
-                # fnmae.write(str(DF.iloc[i,16])) 
-                # fnmae.write("\t")
-                # fnmae.write(str(DF.iloc[i,17])) 
-                # fnmae.write(",")
-                # fnmae.write(str(DF.iloc[i,18]))
-                # fnmae.write(",")
-                # fnmae.write(str(DF.iloc[i,19]))
-                # fnmae.write(",")
-                # fnmae.write(str(DF.iloc[i,20])) 
-                fnmae.write("\n")
             
-            fnmae.close()       
-            self.populate_plotting_dropdown(DF)            
+        # For each row minus 1
+        for i in range (len(DF) - 1):
+            for z in range (0, (len(paths)*4) + 1):
+                if z % 4 == 0 and z < len(paths)*4:
+                    fnmae.write(str(DF.iloc[i,z]) + "\t")
+                elif z == len(paths*4):
+                    fnmae.write(str(DF.iloc[i,z]) + "")
+                else:
+                    fnmae.write(str(DF.iloc[i,z]) + ",")
+            # fnmae.seek(-1, os.SEEK_END)
+            # fnmae.truncate()
+            fnmae.write("\n")
+                
+        fnmae.close()       
+        self.populate_plotting_dropdown(DF)            
  
     def create_metawear(self, file_type):
         
         print("create metawear")
         
-        
-        
-        
-                
         ## FIX THIS. It is incorrect.
         paths = self.pathsMW
         minRows = self.minRowsMW
@@ -1029,7 +987,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
   
     def start_imu_calib(self):
         print("started calibration")
-        opensense_calibrate_model(self)
+        # opensense_calibrate_model(self)
 
   
     def finish_imu_calib(self):

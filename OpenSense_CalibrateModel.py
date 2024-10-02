@@ -36,30 +36,36 @@ def opensense_calibrate_model(self, model_file_name, orientation_file_name, *arg
     # orientationsFileName = 'C:/Users/Scott/Dropbox/Model90_1_snapshots/quieto_pose_90.sto';   # The path to orientation data for calibration 
     # orientationsFileName = './tests/tw0_arm_quieto_latest.sto';   # The path to orientation data for calibration 
     
-    if args[0] == None:
-        sTosr =osim.Vec3(-math.pi/2, 0, 0);
+    if args[0] == None:    
+        sTosr = osim.Vec3(math.radians(int(args[0][0])),math.radians(int(args[0][1])),math.radians(int(args[0][2])));
+    else:
+        sTosr = osim.Vec3(-math.pi/2, 0, 0);       
         
     if args[1] == None:
         bIMUn = 'torso_imu';
+    else:
+        bIMUn = args[1];
     
     if args[2] == None:
         bIMUh = 'z';
-        
+    else:
+        bIMUh = args[2];
+       
     
     
     mFn = model_file_name;
     oFn = orientation_file_name;
-    sTosr = args[0];
-    bIMUn = args[1];
-    bIMUh = args[2];
+    # sTosr = args[0];
+    # bIMUn = args[1];
+    # bIMUh = args[2];
     
-    # sTosr
-    # print('BOO' + sTosr[0])
+
+    # nnn  = osim.Vec3(math.radians(int(sTosr[0])),math.radians(int(sTosr[1])),math.radians(int(sTosr[2])))
     # This orientation is the default
-    sensor_to_opensim_rotations = osim.Vec3(-math.pi/2, 0, 0);# The rotation of IMU data to the OpenSim world frame
+    # sensor_to_opensim_rotations = osim.Vec3(-math.pi/2, 0, 0);# The rotation of IMU data to the OpenSim world frame
     # baseIMUName = 'torso_imu';                     # The base IMU is the IMU on the base body of the model that dictates the heading (forward) direction of the model.
     # baseIMUHeading = 'z';                           # The Coordinate Axis of the base IMU that points in the heading direction. 
-    visulizeCalibration = True;                     # Boolean to Visualize the Output model
+    visulizeCalibration = False;                     # Boolean to Visualize the Output model
     
     # Instantiate an IMUPlacer object
     imuPlacer = osim.IMUPlacer();
@@ -67,7 +73,7 @@ def opensense_calibrate_model(self, model_file_name, orientation_file_name, *arg
     # Set properties for the IMUPlacer
     imuPlacer.set_model_file(mFn);
     imuPlacer.set_orientation_file_for_calibration(oFn);
-    imuPlacer.set_sensor_to_opensim_rotations(sensor_to_opensim_rotations);
+    imuPlacer.set_sensor_to_opensim_rotations(sTosr);
     imuPlacer.set_base_imu_label(bIMUn);
     imuPlacer.set_base_heading_axis(bIMUh);
     
@@ -80,10 +86,10 @@ def opensense_calibrate_model(self, model_file_name, orientation_file_name, *arg
     # # Get filename for save
     mFn = mFn[0].split('/')[-1]    
     
-    self.model = model;
+    return model;
     
     
     # # Print the calibrated model to file.
     # model.printToXML('foo1.osim')
    
-    # imuPlacer.__swig_destroy__;
+    imuPlacer.__swig_destroy__;
