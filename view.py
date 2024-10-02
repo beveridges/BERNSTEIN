@@ -417,7 +417,10 @@ class InputDialog(QDialog):
         # anim.FuncAnimation.__init__(self, self.figure, self._update_canvas_, fargs=(y,), interval=interval, blit=True)
         # return
 
-    # def _update_canvas_(self, i, y) -> None:
+        # BOO!
+
+
+        # def _update_canvas_(self, i, y) -> None:
         # '''
         # This function gets called regularly by the timer.
 
@@ -731,7 +734,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
                     case "brazo_derec" | "brazo_derecho":
                         new_imu_name = 'humerus_r_imu'
                         column_names.append(new_imu_name)
-                        # print("humerus_r_imu")
+                        # print("humerus_r_0imu")
                     case "brazo_izq" | "brazo_izquierdo":
                         new_imu_name = 'humerus_l_imu'
                         column_names.append(new_imu_name)
