@@ -52,50 +52,53 @@ def setup(self):
         self.exportMETAWEAR_action = QAction("&Export to openMETAWEAR")
         self.generateReport_action = QAction("&Generate report") 
         self.importDOTmot_action = QAction("&Import DOT sto") 
-        self.importMETAWEARmot_action = QAction("&Import METAWEAR sto") 
+        # self.importMETAWEARmot_action = QAction("&Import METAWEAR sto") 
                
         
         #---------------------------------------------------------------
         self.tools_menu.excelProcessing_action = QAction("&Add EXCEL expression")
         self.tools_menu.imuPlacer_action = QAction("&IMU Placer")
         self.tools_menu.imuIK_action = QAction("&IMU Inverse Kinematics")
+        self.tools_menu.imuPlacer_imuIK_action = QAction("&IMU Placer && Inverse Kinematics")
+        
                 
         
         
         # ADD action
         self.file_menu.addAction(self.load_DOT_csv_action)
-        self.file_menu.addAction(self.load_Metawear_csv_action)
+       # self.file_menu.addAction(self.load_Metawear_csv_action)
         self.file_menu.addAction(self.exportSIM_action)
-        self.file_menu.addAction(self.exportMETAWEAR_action)
+       # self.file_menu.addAction(self.exportMETAWEAR_action)
         #---------------------------------------------------------------
-        self.file_menu.addSeparator()
-        self.file_menu.addAction(self.generateReport_action)
+        #self.file_menu.addSeparator()
+        #self.file_menu.addAction(self.generateReport_action)
         #---------------------------------------------------------------
         self.file_menu.addSeparator()   
         self.file_menu.addAction(self.importDOTmot_action)
-        self.file_menu.addAction(self.importMETAWEARmot_action)
+        #self.file_menu.addAction(self.importMETAWEARmot_action)
         
        
         
         ## tools menu ##
-        self.tools_menu.addAction(self.tools_menu.excelProcessing_action)
+        #self.tools_menu.addAction(self.tools_menu.excelProcessing_action)
         self.tools_menu.addAction(self.tools_menu.imuPlacer_action)
         self.tools_menu.addAction(self.tools_menu.imuIK_action)
+        self.tools_menu.addAction(self.tools_menu.imuPlacer_imuIK_action)
      
 
         # SHORTCUT
         self.load_DOT_csv_action.setShortcut(QKeySequence("Ctrl+L"))
-        self.load_Metawear_csv_action.setShortcut(QKeySequence("Ctrl+M"))
+        # self.load_Metawear_csv_action.setShortcut(QKeySequence("Ctrl+M"))
         self.exportSIM_action.setShortcut(QKeySequence("Ctrl+E"))
         self.generateReport_action.setShortcut(QKeySequence("Ctrl+G"))
         
         # CALLBACK for the menu element        
         self.load_DOT_csv_action.triggered.connect(self.load_dot_csv)
-        self.load_Metawear_csv_action.triggered.connect(self.load_metawear_csv)
+        # self.load_Metawear_csv_action.triggered.connect(self.load_metawear_csv)
         self.exportSIM_action.triggered.connect(self.create_opensim)
-        self.exportMETAWEAR_action.triggered.connect(self.create_metawear)
+        # self.exportMETAWEAR_action.triggered.connect(self.create_metawear)
         
-        self.importMETAWEARmot_action.triggered.connect(self.import_metawear_mot)
+        # self.importMETAWEARmot_action.triggered.connect(self.import_metawear_mot)
         self.importDOTmot_action.triggered.connect(self.import_dot_mot)
         
         
@@ -107,6 +110,7 @@ def setup(self):
         
         self.tools_menu.imuPlacer_action.triggered.connect(self.imu_placer)
         self.tools_menu.imuIK_action.triggered.connect(self.imu_ik)
+        self.tools_menu.imuPlacer_imuIK_action.triggered.connect(self.imu_placer_imu_ik)
             
         
 
@@ -207,12 +211,12 @@ def setup(self):
         
         
         ## --- EDIT MENU ---
-        self.edit_menu = self.menuBar().addMenu("&Edit")       
-        self.preferencesAction = QAction("&Preferences")
+        #self.edit_menu = self.menuBar().addMenu("&Edit")       
+        #self.preferencesAction = QAction("&Preferences")
         
         # --- EDIT MENU ELEMENTS ---
-        self.edit_menu.addAction(self.preferencesAction)
-        self.preferencesAction.setDisabled(True)
+        #self.edit_menu.addAction(self.preferencesAction)
+        #self.preferencesAction.setDisabled(True)
         
         # --- EDIT MENU CALLBACKS ---
         # self.preferencesAction.triggered.connect(self.open_file)
@@ -226,13 +230,13 @@ def setup(self):
         self.help_menu = self.menuBar().addMenu("&Help")
         
         self.aboutAction = QAction("&About")
-        self.helpContentsAction = QAction("&Help Contents")
+        # self.helpContentsAction = QAction("&Help Contents")
         
         # --- HELP MENU ELEMENTS ---
-        self.helpContentsAction.setShortcut(QKeySequence("Ctrl+H"))
-        self.help_menu.addAction(self.helpContentsAction)
-        self.helpContentsAction.setDisabled(True)
-        self.help_menu.addSeparator()
+        # self.helpContentsAction.setShortcut(QKeySequence("Ctrl+H"))
+        # self.help_menu.addAction(self.helpContentsAction)
+        # self.helpContentsAction.setDisabled(True)
+        # self.help_menu.addSeparator()
         # ---------------------------------------------------------
         self.aboutAction.setShortcut(QKeySequence("Ctrl+A"))
         self.help_menu.addAction(self.aboutAction)
@@ -311,5 +315,5 @@ def setup(self):
         # self.exportSessionDataAsCSVAction.triggered.connect(lambda: self.export_data("csv"))
         
         
-        self.edit_menu.menuAction().setVisible(True)
+        #self.edit_menu.menuAction().setVisible(True)
         self.help_menu.menuAction().setVisible(True)
