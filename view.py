@@ -144,6 +144,14 @@ class Worker(QRunnable):
         finally:
             self.signals.finished.emit()  # Done
 
+
+class myworker(QtCore.QObject):
+    finished = QtCore.pyqtSignal()
+
+    def run(self):
+        sleep(0.5)
+        self.finished.emit()
+
 # DEFINE INPUT DIALOG CLASS
 class InputDialog(QDialog):
     def __init__(self, parent=None):
@@ -197,8 +205,6 @@ class InputDialog(QDialog):
         
         #------------------------------------------------------------------------------
         self.orient2_label = QLabel("Spaced fixed Euler angles (XYZ) order from DOT IMU Space to openSIM Space")
-        
-        
         self.orient_second_line_layout = QHBoxLayout()
         self.orient_second_line_layout.addWidget(self.orient2_label)
         #------------------------------------------------------------------------------
@@ -246,7 +252,10 @@ class InputDialog(QDialog):
         self.runbutt_button_close = QPushButton("Close")
         self.runbutt_button_save = QPushButton("Save")
         
-        self.runbutt_button_run.setStyleSheet("padding:0; margin:0; border:1px solid;disabled {background-color: green}") # width: 20px;height: 20px;
+        # self.runbutt_button_run.setCheckable(True) 
+        # self.runbutt_button_run.toggle()
+        
+        self.runbutt_button_run.setStyleSheet("padding:0; margin:0; border:1px solid") # width: 20px;height: 20px;
         self.runbutt_button_close.setStyleSheet("padding:0; margin:0; border:1px solid")
         self.runbutt_button_save.setStyleSheet("padding:0; margin:0; border:1px solid")
         
@@ -254,7 +263,15 @@ class InputDialog(QDialog):
         self.runbutt_button_close.setFixedSize(120,20) 
         self.runbutt_button_save.setFixedSize(120,20) 
         
-        self.runbutt_button_run.clicked.connect(self.run) 
+        
+        self.runbutt_button_run.clicked.connect(self.run_calibrate)
+        self.thread = QtCore.QThread(self)
+        self.worker = myworker()
+        self.worker.moveToThread(self.thread)
+        
+        self.thread.started.connect(self.worker.run)
+        self.worker.finished.connect(self.calibrate_complete)
+       
         self.runbutt_button_close.clicked.connect(self.close) 
         self.runbutt_button_save.clicked.connect(self.save) 
         #------------------------------------------------------------------------------
@@ -315,6 +332,15 @@ class InputDialog(QDialog):
         widget = QWidget()
         widget.setLayout(layout)
     
+    
+    def calibrate_complete(self):
+        self.thread.quit()
+        self.thread.wait()
+        self.runbutt_button_run.setEnabled(True)
+        print("calibrate complete")
+        
+    
+    
     def text_changed(self, s): # s is a str
         print(s)
 
@@ -340,30 +366,26 @@ class InputDialog(QDialog):
             self.placement1_combo_name.addItems(ApplicationWindow.read_sto_header(self.paths[0]))
             
         # return self.filename
-        
-   
+    
 
     def save(self):
         save_path = QFileDialog.getSaveFileName(self, "Save osim","","opensim (*.osim)")[0]
         self.model.printToXML(save_path)
            
-    def run(self): 
-        # self.runbutt_button_run.setEnabled(False)
-        # print("start")
+    def run_calibrate(self): 
+        self.runbutt_button_run.setEnabled(False)
+        self.thread.start()
         self.model = opensense_calibrate_model(self,  self.model_name_path, self.orientation_file_path, [self.orient3_combo_X.currentText(), self.orient3_combo_Y.currentText(), self.orient3_combo_Z.currentText()], self.placement1_combo_name.currentText(), self.placement1_combo_axis.currentText()) 
-        # self.runbutt_button_run.setEnabled(True)
-        # print("end")
-    # def just_a_test(self):
-    #     print("this one")
-
+        
 #=================================================================================                                                                                                           
        
 class InputDialogIK(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
         
-        self.model_name_path = None
-        self.orientation_file_path = None
+        self.model_name_file_path = None
+        self.iktrial_orientation_file_path = None
+        self.output_data_file_path = None
         
         
         self.setWindowIcon(QtGui.QIcon('./artwork/icons/dot.png'))
@@ -424,38 +446,45 @@ class InputDialogIK(QDialog):
         self.iktrial_data_input_button.setFixedSize(20,15)
         self.iktrial_data_input_button.clicked.connect(lambda: self.btn_select_file_pressed("*.sto"))
         
-        self.iktrial_data_input_button2 = QPushButton()
-        self.iktrial_data_input_button2.setFixedSize(110,25)
-        self.iktrial_data_input_button2.setText('Weights...')
-        self.iktrial_data_checkbox = QCheckBox()
-        self.iktrial_data_checkbox.setText('Report orientation errors')
+        # TO BE ADDED AT A LATER DATE
+        # self.iktrial_data_input_button2 = QPushButton()
+        # self.iktrial_data_input_button2.setFixedSize(110,25)
+        # self.iktrial_data_input_button2.setText('Weights...')
+        # self.iktrial_data_checkbox = QCheckBox()
+        # self.iktrial_data_checkbox.setText('Report orientation errors')
         
         self.iktrial_label_time_range = QLabel("Time range")
         self.iktrial_input_from = QLineEdit("-1")
         self.iktrial_label_to = QLabel("to")
         self.iktrial_input_to = QLineEdit("-1")
+        self.iktrial_max_length = QLabel("Max Length:       ")
+        
         
         self.output_label = QLabel("Motion file")  
         self.output_data_input = QLineEdit()
         self.output_data_input_button = QPushButton()
         self.output_data_input_button.setStyleSheet("border-image : url(./artwork/icons/folder.png);padding:0; margin:0; border:none;") # width: 20px;height: 20px;
         self.output_data_input_button.setFixedSize(20,15)
-        self.output_data_input_button.clicked.connect(lambda: self.btn_select_file_pressed("*.sto"))
+        self.output_data_input_button.clicked.connect(lambda: self.btn_create_file_pressed("*.mot"))
+        # self.output_label = QLabel("0")
+        # self.output_label = QLabel("Motion file") 
         
         self.iktrial_first_line_layout = QHBoxLayout()
         self.iktrial_first_line_layout.addWidget(self.iktrial_data_input)
         self.iktrial_first_line_layout.addWidget(self.iktrial_data_input_button)
         
-        self.iktrial_second_line_layout = QHBoxLayout()
-        self.iktrial_second_line_layout.addWidget(self.iktrial_data_input_button2)
-        self.iktrial_second_line_layout.addStretch()
-        self.iktrial_second_line_layout.addWidget(self.iktrial_data_checkbox)
+        # TO BE ADDED AT A LATER DATE
+        # self.iktrial_second_line_layout = QHBoxLayout()
+        # self.iktrial_second_line_layout.addWidget(self.iktrial_data_input_button2)
+        # self.iktrial_second_line_layout.addStretch()
+        # self.iktrial_second_line_layout.addWidget(self.iktrial_data_checkbox)
         
         self.iktrial_third_line_layout = QHBoxLayout()
         self.iktrial_third_line_layout.addWidget(self.iktrial_label_time_range)
         self.iktrial_third_line_layout.addWidget(self.iktrial_input_from)
         self.iktrial_third_line_layout.addWidget(self.iktrial_label_to)
         self.iktrial_third_line_layout.addWidget(self.iktrial_input_to)
+        self.iktrial_third_line_layout.addWidget(self.iktrial_max_length)
         
         self.output_first_line_layout = QHBoxLayout()
         self.output_first_line_layout.addWidget(self.output_label)
@@ -492,7 +521,8 @@ class InputDialogIK(QDialog):
         self.choose_model_file_layout_1 = QVBoxLayout()
         self.choose_model_file_layout_1.addLayout(self.iktrial_zero_line_layout)
         self.choose_model_file_layout_1.addLayout(self.iktrial_first_line_layout)
-        self.choose_model_file_layout_1.addLayout(self.iktrial_second_line_layout)
+        # TO BE ADDED AT A LATER DATE
+        # self.choose_model_file_layout_1.addLayout(self.iktrial_second_line_layout)
         self.choose_model_file_layout_1.addLayout(self.iktrial_third_line_layout)
         
         
@@ -523,20 +553,20 @@ class InputDialogIK(QDialog):
     
         #------------------------------------------------------------------------------
         # STEP1 create required widgets
-        self.orient_text = QLineEdit()
-        self.orient_text.setReadOnly(True)
-        self.orient_label = QLabel("Orientation file at placement pose")
-        self.orient_label.setStyleSheet("QLabel {color : black}")
-        self.orient_button = QPushButton()
-        self.orient_button.setStyleSheet("border-image : url(./artwork/icons/folder.png);padding:0; margin:0; border:none;") # width: 20px;height: 20px;
-        self.orient_button.setFixedSize(20,15) 
-        self.orient_button.clicked.connect(lambda: self.btn_select_file_pressed('*.sto'))
+        # self.orient_input_text = QLineEdit()
+        # self.orient_input_text.setReadOnly(True)
+        # self.orient_label = QLabel("Orientation file at placement pose")
+        # self.orient_label.setStyleSheet("QLabel {color : black}")
+        # self.orient_button = QPushButton()
+        # self.orient_button.setStyleSheet("border-image : url(./artwork/icons/folder.png);padding:0; margin:0; border:none;") # width: 20px;height: 20px;
+        # self.orient_button.setFixedSize(20,15) 
+        # self.orient_button.clicked.connect(lambda: self.btn_select_file_pressed('*.sto'))
         
-        # STEP2 add widgets to a layout                                                                                                                                                                                                                                                                                      layout
-        self.orient_first_line_layout = QHBoxLayout()
-        self.orient_first_line_layout.addWidget(self.orient_label)
-        self.orient_first_line_layout.addWidget(self.orient_text)
-        self.orient_first_line_layout.addWidget(self.orient_button)
+        # # STEP2 add widgets to a layout                                                                                                                                                                                                                                                                                      layout
+        # self.orient_first_line_layout = QHBoxLayout()
+        # self.orient_first_line_layout.addWidget(self.orient_label)
+        # self.orient_first_line_layout.addWidget(self.orient_input_text)
+        # self.orient_first_line_layout.addWidget(self.orient_button)
         #------------------------------------------------------------------------------
         
         
@@ -589,7 +619,7 @@ class InputDialogIK(QDialog):
         self.runbutt_button_close = QPushButton("Close")
         self.runbutt_button_save = QPushButton("Save")
         
-        self.runbutt_button_run.setStyleSheet("padding:0; margin:0; border:1px solid;disabled {background-color: green}") # width: 20px;height: 20px;
+        self.runbutt_button_run.setStyleSheet("padding:0; margin:0; border:1px solid") # width: 20px;height: 20px;
         self.runbutt_button_close.setStyleSheet("padding:0; margin:0; border:1px solid")
         self.runbutt_button_save.setStyleSheet("padding:0; margin:0; border:1px solid")
         
@@ -597,7 +627,7 @@ class InputDialogIK(QDialog):
         self.runbutt_button_close.setFixedSize(120,20) 
         self.runbutt_button_save.setFixedSize(120,20) 
         
-        self.runbutt_button_run.clicked.connect(self.run) 
+        self.runbutt_button_run.clicked.connect(self.runIK) 
         self.runbutt_button_close.clicked.connect(self.close) 
         self.runbutt_button_save.clicked.connect(self.save) 
         #------------------------------------------------------------------------------
@@ -610,7 +640,6 @@ class InputDialogIK(QDialog):
         #------------------------------------------------------------------------------
 
         self.main_layout = QVBoxLayout()
-        # self.main_layout.addLayout(self.transform_first_line_layout)
         self.main_layout.addLayout(self.transform_first_line_layout)
         # self.main_layout.addLayout(self.orient_second_line_layout)
         # self.main_layout.addLayout(self.orient_third_line_layout)
@@ -647,6 +676,7 @@ class InputDialogIK(QDialog):
         self.outer_main_layout.addWidget(self.main_group_box0)
         self.outer_main_layout.addWidget(self.main_group_box1)
         self.outer_main_layout.addWidget(self.main_group_box2)
+        self.outer_main_layout.addWidget(self.main_group_box3)
 
         
         
@@ -671,29 +701,38 @@ class InputDialogIK(QDialog):
         
         # Here we're just reflecting the choice in the relevant text box
         if file_extension == "*.osim":
-            # Name in open dialog
-            self.model_input.setText(self.paths[0])
-            # Set model path
-            self.model_name_path = self.paths[0]
-        else:
-            self.orient_text.setText(self.paths[0])
-            self.orientation_file_path = self.paths[0]
-            # this should return a list that we can use to populate the 
-            self.placement1_combo_name.addItems(ApplicationWindow.read_sto_header(self.paths[0]))
-            
+            self.input_model_text_input.setText(self.paths[0])
+            self.model_name_file_path = self.paths[0]
+        if file_extension == "*.sto":
+            self.iktrial_data_input.setText(self.paths[0])
+            self.iktrial_orientation_file_path = self.paths[0]
+        # else:
+        #     self.output_data_input.setText(self.paths[0])
+        #     self.output_data_file_path = self.paths[0]
+           
         # return self.filename
-        
-   
+    def btn_create_file_pressed(self, file_extension):
+        self.paths = QFileDialog.getSaveFileName(self, "Open", "C:/Users/Scott/Dropbox/Model90_1_snapshots/", file_extension )[0]
+        self.filename = self.paths[0].split('/')[-1]
+        self.output_data_file_path = self.paths
+        self.output_data_input.setText(self.paths)
 
     def save(self):
         save_path = QFileDialog.getSaveFileName(self, "Save osim","","opensim (*.osim)")[0]
         self.model.printToXML(save_path)
            
-    def run(self): 
+    def runIK(self): 
+        print(self.model_name_file_path)
+        print(self.iktrial_orientation_file_path)
+        print(str(self.iktrial_input_from.text()))
+        print(str(self.iktrial_input_to.text()))
+        print(self.output_data_file_path)
+        
+        
         # self.runbutt_button_run.setEnabled(False)
-        # print("start")
-        self.model = opensense_calibrate_model(self,  self.model_name_path, self.orientation_file_path, [self.orient3_combo_X.currentText(), self.orient3_combo_Y.currentText(), self.orient3_combo_Z.currentText()], self.placement1_combo_name.currentText(), self.placement1_combo_axis.currentText()) 
-
+        self.model = opensense_calibrate_model(self, self.model_name_file_path, self.iktrial_orientation_file_path, [self.orient3_combo_X.currentText(), self.orient3_combo_Y.currentText(), self.orient3_combo_Z.currentText()], str(self.iktrial_input_from.text()), str(self.iktrial_input_to.text()),self.output_data_file_path) 
+        # print("stop")
+        
 
 # class MyFigureCanvas(FigureCanvas, anim.FuncAnimation):
     # '''

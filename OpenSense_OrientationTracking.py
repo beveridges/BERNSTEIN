@@ -28,14 +28,22 @@
 import opensim as osim
 from math import pi
 
-def opensense_orientation_tracking(self):
+def opensense_orientation_tracking(self, model_file_name, orienation_file_name, rotations, range_from, range_to, output_model_file_name):
     # Set variables to use
-    modelFileName = 'calibrated_Rajagopal_2015.osim';                # The path to an input model
-    orientationsFileName = 'boo.sto';   # The path to orientation data for calibration 
+    # modelFileName = 'calibrated_Rajagopal_2015.osim';                # The path to an input model
+    # orientationsFileName = 'boo.sto';   # The path to orientation data for calibration 
+    # sensor_to_opensim_rotation = osim.Vec3(-pi/2, 0, 0); # The rotation of IMU data to the OpenSim world frame
+    # visualizeTracking = True;  # Boolean to Visualize the tracking simulation
+    # startTime = 1;          # Start time (in seconds) of the tracking simulation. 
+    # endTime = 10;              # End time (in seconds) of the tracking simulation.
+    # resultsDirectory = 'IKResults';
+    
+    modelFileName = model_file_name;                # The path to an input model
+    orientationsFileName = orienation_file_name;   # The path to orientation data for calibration 
     sensor_to_opensim_rotation = osim.Vec3(-pi/2, 0, 0); # The rotation of IMU data to the OpenSim world frame
-    visualizeTracking = True;  # Boolean to Visualize the tracking simulation
+    # visualizeTracking = True;  # Boolean to Visualize the tracking simulation
     startTime = 1;          # Start time (in seconds) of the tracking simulation. 
-    endTime = 10;              # End time (in seconds) of the tracking simulation.
+    endTime = 5;              # End time (in seconds) of the tracking simulation.
     resultsDirectory = 'IKResults';
     
     # Instantiate an InverseKinematicsTool
