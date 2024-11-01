@@ -150,7 +150,7 @@ class myworker(QtCore.QObject):
 
     def run(self):
         
-        sleep(2)
+        # sleep(2)
         self.finished.emit()
 
 # DEFINE INPUT DIALOG CLASS
@@ -269,7 +269,7 @@ class InputDialog(QDialog):
       
         # self.thread = QtCore.QThread(self)
         self.worker_calibrate = Worker(self.run_calibrate)
-        ApplicationWindow.threadpool.start(self.worker_calibrate)
+        # ApplicationWindow.threadpool.start(self.worker_calibrate)
         # self.worker.moveToThread(self.thread)
         # self.thread.started.connect(self.worker.run)
         # self.worker.finished.connect(self.calibrate_complete)
@@ -751,6 +751,7 @@ class InputDialogIK(QDialog):
     def runIK(self): 
         self.runbutt_button_run_IK.setEnabled(False)
         self.thread.start()   
+        self.thread.start()   
         self.model = opensense_orientation_tracking(self, self.model_name_file_path, self.iktrial_orientation_file_path, [self.orient3_combo_X.currentText(), self.orient3_combo_Y.currentText(), self.orient3_combo_Z.currentText()], str(self.iktrial_input_from.text()), str(self.iktrial_input_to.text()),self.output_data_file_path, self.iktrial_visualize_checkbox.isChecked()) 
         
 # class MyFigureCanvas(FigureCanvas, anim.FuncAnimation):
@@ -836,6 +837,8 @@ class ApplicationWindow(QtWidgets.QMainWindow):
     def __init__(self):
         super(ApplicationWindow, self).__init__()
         
+        # Bring window to front
+        self.activateWindow()      
   
         # Set up Multithread Pool
         self.threadpool = QThreadPool()
@@ -845,9 +848,11 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         self.ui = Ui_MainWindow()
         self.ui.setupUi(self)
         
+        
+        
         self.workingTitleText = VERSIONNAME
         self.setWindowTitle(self.workingTitleText)
-        self.setWindowIcon(QtGui.QIcon('./artwork/icons/bmc_logo_splash-01.png'))
+        self.setWindowIcon(QtGui.QIcon('./artwork/icons/B_trans.png'))
         
         
 
