@@ -131,7 +131,7 @@ class Worker(QRunnable):
         '''
         Initialise the runner function with passed args, kwargs.
         '''
-
+        
         # Retrieve args/kwargs here; and fire processing using them
         try:
             result = self.fn(*self.args, **self.kwargs)
@@ -149,7 +149,8 @@ class myworker(QtCore.QObject):
     finished = QtCore.pyqtSignal()
 
     def run(self):
-        sleep(0.5)
+        
+        sleep(2)
         self.finished.emit()
 
 # DEFINE INPUT DIALOG CLASS
@@ -265,13 +266,15 @@ class InputDialog(QDialog):
         
         
         self.runbutt_button_run.clicked.connect(self.run_calibrate)
-        self.thread = QtCore.QThread(self)
-        self.worker = myworker()
-        self.worker.moveToThread(self.thread)
+      
+        # self.thread = QtCore.QThread(self)
+        self.worker_calibrate = Worker(self.run_calibrate)
+        ApplicationWindow.threadpool.start(self.worker_calibrate)
+        # self.worker.moveToThread(self.thread)
+        # self.thread.started.connect(self.worker.run)
+        # self.worker.finished.connect(self.calibrate_complete)
+
         
-        self.thread.started.connect(self.worker.run)
-        self.worker.finished.connect(self.calibrate_complete)
-       
         self.runbutt_button_close.clicked.connect(self.close) 
         self.runbutt_button_save.clicked.connect(self.save) 
         #------------------------------------------------------------------------------
@@ -446,6 +449,9 @@ class InputDialogIK(QDialog):
         self.iktrial_data_input_button.setFixedSize(20,15)
         self.iktrial_data_input_button.clicked.connect(lambda: self.btn_select_file_pressed("*.sto"))
         
+        
+        self.iktrial_visualize_checkbox = QCheckBox("Visualize IK?")
+        
         # TO BE ADDED AT A LATER DATE
         # self.iktrial_data_input_button2 = QPushButton()
         # self.iktrial_data_input_button2.setFixedSize(110,25)
@@ -457,7 +463,7 @@ class InputDialogIK(QDialog):
         self.iktrial_input_from = QLineEdit("-1")
         self.iktrial_label_to = QLabel("to")
         self.iktrial_input_to = QLineEdit("-1")
-        self.iktrial_max_length = QLabel("Max Length:       ")
+        self.iktrial_max_length = QLabel("Max time range:")
         
         
         self.output_label = QLabel("Motion file")  
@@ -473,6 +479,12 @@ class InputDialogIK(QDialog):
         self.iktrial_first_line_layout.addWidget(self.iktrial_data_input)
         self.iktrial_first_line_layout.addWidget(self.iktrial_data_input_button)
         
+        self.iktrial_first_and_a_half_line_layout = QHBoxLayout()
+        # self.iktrial_second_line_layout.addWidget(self.iktrial_data_input_button2)
+        self.iktrial_first_and_a_half_line_layout.addWidget(self.iktrial_max_length)
+        self.iktrial_first_and_a_half_line_layout.addStretch()
+        self.iktrial_first_and_a_half_line_layout.addWidget(self.iktrial_visualize_checkbox)
+        
         # TO BE ADDED AT A LATER DATE
         # self.iktrial_second_line_layout = QHBoxLayout()
         # self.iktrial_second_line_layout.addWidget(self.iktrial_data_input_button2)
@@ -484,7 +496,7 @@ class InputDialogIK(QDialog):
         self.iktrial_third_line_layout.addWidget(self.iktrial_input_from)
         self.iktrial_third_line_layout.addWidget(self.iktrial_label_to)
         self.iktrial_third_line_layout.addWidget(self.iktrial_input_to)
-        self.iktrial_third_line_layout.addWidget(self.iktrial_max_length)
+        # self.iktrial_third_line_layout.addWidget(self.iktrial_max_length)
         
         self.output_first_line_layout = QHBoxLayout()
         self.output_first_line_layout.addWidget(self.output_label)
@@ -521,9 +533,11 @@ class InputDialogIK(QDialog):
         self.choose_model_file_layout_1 = QVBoxLayout()
         self.choose_model_file_layout_1.addLayout(self.iktrial_zero_line_layout)
         self.choose_model_file_layout_1.addLayout(self.iktrial_first_line_layout)
+
         # TO BE ADDED AT A LATER DATE
         # self.choose_model_file_layout_1.addLayout(self.iktrial_second_line_layout)
         self.choose_model_file_layout_1.addLayout(self.iktrial_third_line_layout)
+        self.choose_model_file_layout_1.addLayout(self.iktrial_first_and_a_half_line_layout)
         
         
         
@@ -615,25 +629,31 @@ class InputDialogIK(QDialog):
         self.placement_first_line.addWidget(self.placement1_combo_axis)                                         
 
         
-        self.runbutt_button_run = QPushButton("Run")
+        self.runbutt_button_run_IK = QPushButton("Run")
         self.runbutt_button_close = QPushButton("Close")
         self.runbutt_button_save = QPushButton("Save")
         
-        self.runbutt_button_run.setStyleSheet("padding:0; margin:0; border:1px solid") # width: 20px;height: 20px;
+        self.runbutt_button_run_IK.setStyleSheet("padding:0; margin:0; border:1px solid") # width: 20px;height: 20px;
         self.runbutt_button_close.setStyleSheet("padding:0; margin:0; border:1px solid")
         self.runbutt_button_save.setStyleSheet("padding:0; margin:0; border:1px solid")
         
-        self.runbutt_button_run.setFixedSize(120,20) 
+        self.runbutt_button_run_IK.setFixedSize(120,20) 
         self.runbutt_button_close.setFixedSize(120,20) 
         self.runbutt_button_save.setFixedSize(120,20) 
         
-        self.runbutt_button_run.clicked.connect(self.runIK) 
+        self.runbutt_button_run_IK.clicked.connect(self.runIK) 
+        self.thread = QtCore.QThread(self)
+        self.worker = myworker()
+        self.worker.moveToThread(self.thread)
+        self.thread.started.connect(self.worker.run)
+        self.worker.finished.connect(self.ik_complete)
+        
         self.runbutt_button_close.clicked.connect(self.close) 
         self.runbutt_button_save.clicked.connect(self.save) 
         #------------------------------------------------------------------------------
     
         self.runbutt_first_line =  QHBoxLayout()
-        self.runbutt_first_line.addWidget(self.runbutt_button_run)                                         
+        self.runbutt_first_line.addWidget(self.runbutt_button_run_IK)                                         
         self.runbutt_first_line.addWidget(self.runbutt_button_close)                                         
         self.runbutt_first_line.addWidget(self.runbutt_button_save)   
                                       
@@ -686,6 +706,13 @@ class InputDialogIK(QDialog):
 
         widget = QWidget()
         widget.setLayout(layout)
+        
+    def ik_complete(self):
+        self.thread.quit()
+        self.thread.wait()
+        self.runbutt_button_run_IK.setEnabled(True)
+        print("ik complete")
+        
     
     def text_changed(self, s): # s is a str
         print(s)
@@ -722,18 +749,10 @@ class InputDialogIK(QDialog):
         self.model.printToXML(save_path)
            
     def runIK(self): 
-        print(self.model_name_file_path)
-        print(self.iktrial_orientation_file_path)
-        print(str(self.iktrial_input_from.text()))
-        print(str(self.iktrial_input_to.text()))
-        print(self.output_data_file_path)
+        self.runbutt_button_run_IK.setEnabled(False)
+        self.thread.start()   
+        self.model = opensense_orientation_tracking(self, self.model_name_file_path, self.iktrial_orientation_file_path, [self.orient3_combo_X.currentText(), self.orient3_combo_Y.currentText(), self.orient3_combo_Z.currentText()], str(self.iktrial_input_from.text()), str(self.iktrial_input_to.text()),self.output_data_file_path, self.iktrial_visualize_checkbox.isChecked()) 
         
-        
-        # self.runbutt_button_run.setEnabled(False)
-        self.model = opensense_calibrate_model(self, self.model_name_file_path, self.iktrial_orientation_file_path, [self.orient3_combo_X.currentText(), self.orient3_combo_Y.currentText(), self.orient3_combo_Z.currentText()], str(self.iktrial_input_from.text()), str(self.iktrial_input_to.text()),self.output_data_file_path) 
-        # print("stop")
-        
-
 # class MyFigureCanvas(FigureCanvas, anim.FuncAnimation):
     # '''
     # This is the FigureCanvas in which the live plot is drawn.

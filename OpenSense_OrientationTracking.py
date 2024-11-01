@@ -26,9 +26,10 @@
 
 # Import OpenSim Libraries
 import opensim as osim
-from math import pi
+from math import radians
+import pandas as pd
 
-def opensense_orientation_tracking(self, model_file_name, orienation_file_name, rotations, range_from, range_to, output_model_file_name):
+def opensense_orientation_tracking(self, model_file_name, orienation_file_name, rotations, range_from, range_to, output_model_file_name, visualize_flag):
     # Set variables to use
     # modelFileName = 'calibrated_Rajagopal_2015.osim';                # The path to an input model
     # orientationsFileName = 'boo.sto';   # The path to orientation data for calibration 
@@ -38,26 +39,41 @@ def opensense_orientation_tracking(self, model_file_name, orienation_file_name, 
     # endTime = 10;              # End time (in seconds) of the tracking simulation.
     # resultsDirectory = 'IKResults';
     
+    # print(model_file_name)
+    # print(orienation_file_name)
+    # print(rotations)
+    # print(range_from)
+    # print(range_to)
+    # print(output_model_file_name)
+    
+    
     modelFileName = model_file_name;                # The path to an input model
     orientationsFileName = orienation_file_name;   # The path to orientation data for calibration 
-    sensor_to_opensim_rotation = osim.Vec3(-pi/2, 0, 0); # The rotation of IMU data to the OpenSim world frame
-    # visualizeTracking = True;  # Boolean to Visualize the tracking simulation
-    startTime = 1;          # Start time (in seconds) of the tracking simulation. 
-    endTime = 5;              # End time (in seconds) of the tracking simulation.
+    sensorToOpensimRotation = osim.Vec3(radians(int(rotations[0])), radians(int(rotations[1])), radians(int(rotations[2]))); # The rotation of IMU data to the OpenSim world frame
+    visualizeTracking = visualize_flag;  # Boolean to Visualize the tracking simulation
+    startTime = range_from;          # Start time (in seconds) of the tracking simulation. 
+    endTime = range_to;              # End time (in seconds) of the tracking simulation.
     resultsDirectory = 'IKResults';
     
+    # if (startTime == '-1') and (endTime == '-1'):
+    #     print("boo")
+    #     startTime = 0;
+    #     df = pd.read_csv('C:/Users/Scott/Dropbox/Model90_1_snapshots/movimiento_90.sto',header=6,sep='\t|,',engine='python')
+    #     endTime = df.iloc[[-1],[0]].iat[0,0]
+            
     # Instantiate an InverseKinematicsTool
     imuIK = osim.IMUInverseKinematicsTool();
      
     # Set tool properties
     imuIK.set_model_file(modelFileName);
     imuIK.set_orientations_file(orientationsFileName);
-    imuIK.set_sensor_to_opensim_rotations(sensor_to_opensim_rotation)
+    imuIK.set_sensor_to_opensim_rotations(sensorToOpensimRotation)
     imuIK.set_results_directory(resultsDirectory)
     
     # Set time range in seconds
-    imuIK.set_time_range(0, startTime); 
-    imuIK.set_time_range(1, endTime);   
+    imuIK.set_time_range(0, float(startTime)); 
+    imuIK.set_time_range(1, float(endTime));   
     
     # Run IK
     imuIK.run(visualizeTracking);
+    
