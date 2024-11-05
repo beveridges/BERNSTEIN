@@ -229,7 +229,7 @@ def setup(self):
         # --- HELP MENU ---
         self.help_menu = self.menuBar().addMenu("&Help")
         
-        self.aboutAction = QAction("&About")
+        self.aboutAction = QAction("&About MOTUS")
         # self.helpContentsAction = QAction("&Help Contents")
         
         # --- HELP MENU ELEMENTS ---

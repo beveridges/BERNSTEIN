@@ -68,9 +68,9 @@ from OpenSense_OrientationTracking import opensense_orientation_tracking
 
 
 # BMC version
-VERSIONNUMBER = "00.10"
+VERSIONNUMBER = "0.1 (16) cae4ffc" # last entry from 'git rev-parse --short HEAD'
 VERSIONNAME = "MOTUS"
-BUILDNUMBER = "00.10"
+BUILDNUMBER = "0.1"
 
 
 '''
@@ -753,7 +753,64 @@ class InputDialogIK(QDialog):
         self.thread.start()   
         self.thread.start()   
         self.model = opensense_orientation_tracking(self, self.model_name_file_path, self.iktrial_orientation_file_path, [self.orient3_combo_X.currentText(), self.orient3_combo_Y.currentText(), self.orient3_combo_Z.currentText()], str(self.iktrial_input_from.text()), str(self.iktrial_input_to.text()),self.output_data_file_path, self.iktrial_visualize_checkbox.isChecked()) 
+
+
+class InputDialogALL(QDialog):
+    def __init__(self, parent=None):
+        super().__init__(parent)
         
+        # Set up some variables
+        self.model_name_path = None
+        self.orientation_file_path = None
+        
+        #Set icon        
+        self.setWindowIcon(QtGui.QIcon('./artwork/icons/dot.png'))
+        
+        ### This looks like the way to implement the threading 
+        # ApplicationWindow().threadpool.start()
+        
+        ## SET UP GUI
+        # LOAD Movella DOT csv
+        self.input_model_label = QLabel("Load Movella DOT csv")
+        self.input_model_text_input = QLineEdit()
+        self.input_model_button = QPushButton("Selectfolder ...")
+        self.input_model_button.setFixedSize(20,15)
+        self.input_model_button.setStyleSheet("""
+                                              QPushButton {
+                                              background-color: white; 
+                                              border: 1px solid black;
+                                              }
+                                              QPushButton:hover {
+                                              background-color: yellow;}
+                                              """) # width: 20px;height: 20px;
+        self.input_model_button.setFixedSize(100,30) 
+        self.input_model_button.clicked.connect(lambda: self.btn_select_file_pressed("*.csv"))
+        
+        self.select_csvs_layout = QHBoxLayout()
+        self.select_csvs_layout.addWidget(self.input_model_label)
+        self.select_csvs_layout.addWidget(self.input_model_text_input)
+        self.select_csvs_layout.addWidget(self.input_model_button)
+        
+        self.main_group_box00 = QGroupBox()
+        self.main_group_box00.setLayout(self.select_csvs_layout)
+        
+        self.outer_main_layout = QVBoxLayout()
+        self.outer_main_layout.addWidget(self.main_group_box00)
+        
+        self.setLayout(self.outer_main_layout)
+
+        layout = QHBoxLayout()
+
+        widget = QWidget()
+        widget.setLayout(layout)
+        
+        # ApplicationWindow.load_dot_csv(self)
+
+        
+
+
+
+
 # class MyFigureCanvas(FigureCanvas, anim.FuncAnimation):
     # '''
     # This is the FigureCanvas in which the live plot is drawn.
@@ -1376,7 +1433,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         # print("test IMU IK!")
         
     def imu_placer_imu_ik(self):
-        dialog = InputDialogIK()
+        dialog = InputDialogALL()
         dialog.setWindowTitle("IMU Placer & Inverse Kinematics Tool")
         dialog.resize(500,430)
         dialog.exec()
@@ -1503,18 +1560,29 @@ class ApplicationWindow(QtWidgets.QMainWindow):
     
   
     def show_about_dialog(self):
-        # text = "<center>" \
-        # "<h1></h1>" \
-        # "&#8291;" \
-        # "<center><img src= ./artwork/icons/bmc_logo_splash.png></center>" \
-        # "</center>" \
-        # "<p>Build number:   " + BUILDNUMBER+ "<br/>"\
-        # "Version number:   " +VERSIONNUMBER+ "<br/>" \
-        # "Version name:   " +VERSIONNAME+ "<br/>" \
-        # "</p>"
-        self.qmb = QMessageBox()
-        self.qmb.setIcon(QMessageBox.Warning)
-        self.qmb.setText("Where is my icon?")
+        self.qmb = QDialog()
+        self.qmb.setWindowIcon(QtGui.QIcon('./artwork/icons/B_trans.png'))
+        self.qmb.setWindowTitle("About MOTUS")
+        self.qmb.resize(400, 250)
+        self.qmb.setStyleSheet("background-color: white;")
+        
+        # Set up message box 
+        self.image_label = QLabel()
+        self.pixmap = QPixmap('./artwork/icons/about_image.png')
+        self.image_label.setPixmap(self.pixmap)
+        self.build_number_label = QLabel('Build number:  '+ BUILDNUMBER)
+        self.version_number_label = QLabel('Version number:  ' + VERSIONNUMBER)
+                
+        self.main_layout = QVBoxLayout()
+        self.main_layout.addWidget(self.image_label,alignment=Qt.AlignCenter)
+        self.main_layout.addWidget(self.build_number_label)
+        self.main_layout.addWidget(self.version_number_label)
+       
+        self.main_group_box = QGroupBox() 
+        self.main_group_box.setLayout(self.main_layout)
+        
+        self.qmb.setLayout(self.main_layout)
+      
         self.qmb.exec_()
         
             # def import_elaf(self):
@@ -2165,11 +2233,11 @@ class ApplicationWindow(QtWidgets.QMainWindow):
                 
 
 def main():
-    # pixmap = QPixmap("./artwork/icons/bmc_logo_splash.png")
-    # splash = QSplashScreen(pixmap)
-    # splash.show()
-    # time.sleep(1)
-    # splash.close()
+    pixmap = QPixmap("./artwork/icons/bmc_logo_splash.png")
+    splash = QSplashScreen(pixmap)
+    splash.show()
+    time.sleep(0.25)
+    splash.close()
     app = QtWidgets.QApplication(sys.argv)
     application = ApplicationWindow()
     app.aboutToQuit.connect(application.cleanUp)
