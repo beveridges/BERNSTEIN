@@ -250,7 +250,7 @@ def setup(self):
         self.ui.cbx_imported_mot.currentTextChanged.connect(self.plot_mot)
         
         
-        self.ui.btn_BTN2.clicked.connect(self.just_a_test)
+        
         
         
         # Bluetooth Device Buttons

@@ -1063,14 +1063,14 @@ class ApplicationWindow(QtWidgets.QMainWindow):
             minRows = min(readFiles)
             print("combined data frame shape", minRows)
         
-        self.ui.txt_debugText.insertPlainText("\r" + "Loaded files:" )
+        # self.ui.txt_debugText.insertPlainText("\r" + "Loaded files:" )
         
         for i in paths:   
             # Retrieve filename
             filename = i.split('/')[-1].replace(" ","_")
             print(i.split('/')[-1])
             print(filename)
-            self.ui.txt_debugText.insertPlainText("\r" + filename )
+            # self.ui.txt_debugText.insertPlainText("\r" + filename )
         
             ## MAKING EVERYTHING GLOBAL --- FIX ---
             self.paths = paths
@@ -1093,14 +1093,14 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         
         print("combined data frame shape", minRows)
         
-        self.ui.txt_debugText.insertPlainText("\r" + "Loaded files:" )
+        # self.ui.txt_debugText.insertPlainText("\r" + "Loaded files:" )
         
         for i in paths:   
             # Retrieve filename
             filename = i.split('/')[-1].replace(" ","_")
             print(i.split('/')[-1])
             print(filename)
-            self.ui.txt_debugText.insertPlainText("\r" + filename )
+            # self.ui.txt_debugText.insertPlainText("\r" + filename )
         
             ## MAKING EVERYTHING GLOBAL --- FIX ---
             self.pathsMW = paths
@@ -1134,7 +1134,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
                 filename = i.split('/')[-1].replace(" ","_")
                 print(i.split('/')[-1])
                 print(filename)
-                self.ui.txt_debugText.insertPlainText("\r" + filename )
+                # self.ui.txt_debugText.insertPlainText("\r" + filename )
                 
                 df = pd.read_csv(i,header=10)
                 data = df.loc[0:minRows][['Quat_W', 'Quat_X', 'Quat_Y', 'Quat_Z']]
@@ -1244,7 +1244,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
                 filename = i.split('/')[-1].replace(" ","_")
                 print(i.split('/')[-1])
                 print(filename)
-                self.ui.txt_debugText.insertPlainText("\r" + filename )
+                # self.ui.txt_debugText.insertPlainText("\r" + filename )
             
                 # Long-winded way of finding minimum number of rows
                 readFilesSize = []
@@ -2233,12 +2233,13 @@ class ApplicationWindow(QtWidgets.QMainWindow):
                 
 
 def main():
+
+    app = QtWidgets.QApplication(sys.argv)
     pixmap = QPixmap("./artwork/icons/bmc_logo_splash.png")
     splash = QSplashScreen(pixmap)
     splash.show()
     time.sleep(0.25)
     splash.close()
-    app = QtWidgets.QApplication(sys.argv)
     application = ApplicationWindow()
     app.aboutToQuit.connect(application.cleanUp)
     application.show()
