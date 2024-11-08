@@ -72,6 +72,37 @@ VERSIONNUMBER = "0.1 (16) cae4ffc" # last entry from 'git rev-parse --short HEAD
 VERSIONNAME = "MOTUS"
 BUILDNUMBER = "0.1"
 
+GLOBAL_BUTTON_STYLE = """
+                        QPushButton {
+                        border: 1px solid black;
+                        }
+                        QPushButton:hover {
+                        background-color: #e0eef9;
+                        border:1px solid #0078d4;
+                        }
+                        QPushButton:pressed{
+                        background-color: #cce4f7;
+                        border:1px solid #0078d4;
+                            }
+                        """
+GLOBAL_BUTTON_DIRECTORY_STYLE = """
+                        QPushButton {
+                        border: 1px solid black;
+                        border-image : url(./artwork/icons/folder.png);
+                        padding:0; 
+                        margin:0; 
+                        border:none;
+                        }
+                        QPushButton:hover {
+                        background-color: #e0eef9;
+                        border:none;
+                        }
+                        QPushButton:pressed{
+                        background-color: #cce4f7;
+                        border:none;
+                            }
+                        """
+
 
 '''
     pyuic5 -x file.ui -o file.py
@@ -169,7 +200,7 @@ class InputDialog(QDialog):
         self.model_label = QLabel("Model")
         self.model_input = QLineEdit()
         self.model_input_button = QPushButton()
-        self.model_input_button.setStyleSheet("border-image : url(./artwork/icons/folder.png);padding:0; margin:0; border:none;") # width: 20px;height: 20px;
+        self.model_input_button.setStyleSheet(GLOBAL_BUTTON_DIRECTORY_STYLE)
         self.model_input_button.setFixedSize(20,15) 
         self.model_input_button.clicked.connect(lambda: self.btn_select_file_pressed("*.osim"))
         #-- Add them to a layout
@@ -192,7 +223,7 @@ class InputDialog(QDialog):
         self.orient_label = QLabel("Orientation file at placement pose")
         self.orient_label.setStyleSheet("QLabel {color : black}")
         self.orient_button = QPushButton()
-        self.orient_button.setStyleSheet("border-image : url(./artwork/icons/folder.png);padding:0; margin:0; border:none;") # width: 20px;height: 20px;
+        self.orient_button.setStyleSheet(GLOBAL_BUTTON_DIRECTORY_STYLE) # width: 20px;height: 20px;
         self.orient_button.setFixedSize(20,15) 
         self.orient_button.clicked.connect(lambda: self.btn_select_file_pressed('*.sto'))
         
@@ -256,19 +287,19 @@ class InputDialog(QDialog):
         # self.runbutt_button_run.setCheckable(True) 
         # self.runbutt_button_run.toggle()
         
-        self.runbutt_button_run.setStyleSheet("padding:0; margin:0; border:1px solid") # width: 20px;height: 20px;
-        self.runbutt_button_close.setStyleSheet("padding:0; margin:0; border:1px solid")
-        self.runbutt_button_save.setStyleSheet("padding:0; margin:0; border:1px solid")
+        self.runbutt_button_run.setStyleSheet(GLOBAL_BUTTON_STYLE) # width: 20px;height: 20px;
+        self.runbutt_button_close.setStyleSheet(GLOBAL_BUTTON_STYLE)
+        self.runbutt_button_save.setStyleSheet(GLOBAL_BUTTON_STYLE)
         
-        self.runbutt_button_run.setFixedSize(120,20) 
-        self.runbutt_button_close.setFixedSize(120,20) 
-        self.runbutt_button_save.setFixedSize(120,20) 
+        self.runbutt_button_run.setFixedSize(100,25) 
+        self.runbutt_button_close.setFixedSize(100,25) 
+        self.runbutt_button_save.setFixedSize(100,25) 
         
         
         self.runbutt_button_run.clicked.connect(self.run_calibrate)
       
         # self.thread = QtCore.QThread(self)
-        self.worker_calibrate = Worker(self.run_calibrate)
+        # self.worker_calibrate = Worker(self.run_calibrate)
         # ApplicationWindow.threadpool.start(self.worker_calibrate)
         # self.worker.moveToThread(self.thread)
         # self.thread.started.connect(self.worker.run)
@@ -376,10 +407,10 @@ class InputDialog(QDialog):
         self.model.printToXML(save_path)
            
     def run_calibrate(self): 
-        self.runbutt_button_run.setEnabled(False)
-        self.thread.start()
+        # self.runbutt_button_run.setEnabled(False)
+        # self.thread.start()
         self.model = opensense_calibrate_model(self,  self.model_name_path, self.orientation_file_path, [self.orient3_combo_X.currentText(), self.orient3_combo_Y.currentText(), self.orient3_combo_Z.currentText()], self.placement1_combo_name.currentText(), self.placement1_combo_axis.currentText()) 
-        
+        print("CALIBRATED")
 #=================================================================================                                                                                                           
        
 class InputDialogIK(QDialog):
@@ -397,7 +428,7 @@ class InputDialogIK(QDialog):
         self.input_model_label = QLabel("Calibrated model")
         self.input_model_text_input = QLineEdit()
         self.input_model_button = QPushButton()
-        self.input_model_button.setStyleSheet("border-image : url(./artwork/icons/folder.png);padding:0; margin:0; border:none;") # width: 20px;height: 20px;
+        self.input_model_button.setStyleSheet(GLOBAL_BUTTON_DIRECTORY_STYLE) # width: 20px;height: 20px;
         self.input_model_button.setFixedSize(20,15) 
         self.input_model_button.clicked.connect(lambda: self.btn_select_file_pressed("*.osim"))
                 
@@ -445,7 +476,7 @@ class InputDialogIK(QDialog):
         
         self.iktrial_data_input = QLineEdit()
         self.iktrial_data_input_button = QPushButton()
-        self.iktrial_data_input_button.setStyleSheet("border-image : url(./artwork/icons/folder.png);padding:0; margin:0; border:none;") # width: 20px;height: 20px;
+        self.iktrial_data_input_button.setStyleSheet(GLOBAL_BUTTON_DIRECTORY_STYLE) # width: 20px;height: 20px;
         self.iktrial_data_input_button.setFixedSize(20,15)
         self.iktrial_data_input_button.clicked.connect(lambda: self.btn_select_file_pressed("*.sto"))
         
@@ -469,7 +500,7 @@ class InputDialogIK(QDialog):
         self.output_label = QLabel("Motion file")  
         self.output_data_input = QLineEdit()
         self.output_data_input_button = QPushButton()
-        self.output_data_input_button.setStyleSheet("border-image : url(./artwork/icons/folder.png);padding:0; margin:0; border:none;") # width: 20px;height: 20px;
+        self.output_data_input_button.setStyleSheet(GLOBAL_BUTTON_DIRECTORY_STYLE) # width: 20px;height: 20px;
         self.output_data_input_button.setFixedSize(20,15)
         self.output_data_input_button.clicked.connect(lambda: self.btn_create_file_pressed("*.mot"))
         # self.output_label = QLabel("0")
@@ -556,10 +587,10 @@ class InputDialogIK(QDialog):
         self.main_group_box1.setTitle("IK Trial")
         self.main_group_box1.setLayout(self.choose_model_file_layout_1)
       
-        self.main_group_box2 = QGroupBox()
-        # self.main_group_box.setStyleSheet("QGroupBox{font-size: 12px}")
-        self.main_group_box2.setTitle("Output")
-        self.main_group_box2.setLayout(self.output_first_line_layout)
+        # self.main_group_box2 = QGroupBox()
+        # # self.main_group_box.setStyleSheet("QGroupBox{font-size: 12px}")
+        # self.main_group_box2.setTitle("Output")
+        # self.main_group_box2.setLayout(self.output_first_line_layout)
     
     
     
@@ -633,13 +664,13 @@ class InputDialogIK(QDialog):
         self.runbutt_button_close = QPushButton("Close")
         self.runbutt_button_save = QPushButton("Save")
         
-        self.runbutt_button_run_IK.setStyleSheet("padding:0; margin:0; border:1px solid") # width: 20px;height: 20px;
-        self.runbutt_button_close.setStyleSheet("padding:0; margin:0; border:1px solid")
-        self.runbutt_button_save.setStyleSheet("padding:0; margin:0; border:1px solid")
+        self.runbutt_button_run_IK.setStyleSheet(GLOBAL_BUTTON_STYLE) # width: 20px;height: 20px;
+        self.runbutt_button_close.setStyleSheet(GLOBAL_BUTTON_STYLE)
+        self.runbutt_button_save.setStyleSheet(GLOBAL_BUTTON_STYLE)
         
-        self.runbutt_button_run_IK.setFixedSize(120,20) 
-        self.runbutt_button_close.setFixedSize(120,20) 
-        self.runbutt_button_save.setFixedSize(120,20) 
+        self.runbutt_button_run_IK.setFixedSize(100,25) 
+        self.runbutt_button_close.setFixedSize(100,25) 
+        self.runbutt_button_save.setFixedSize(100,25) 
         
         self.runbutt_button_run_IK.clicked.connect(self.runIK) 
         self.thread = QtCore.QThread(self)
@@ -695,7 +726,7 @@ class InputDialogIK(QDialog):
         self.outer_main_layout.addWidget(self.main_group_box00)
         self.outer_main_layout.addWidget(self.main_group_box0)
         self.outer_main_layout.addWidget(self.main_group_box1)
-        self.outer_main_layout.addWidget(self.main_group_box2)
+        # self.outer_main_layout.addWidget(self.main_group_box2)
         self.outer_main_layout.addWidget(self.main_group_box3)
 
         
@@ -751,7 +782,6 @@ class InputDialogIK(QDialog):
     def runIK(self): 
         self.runbutt_button_run_IK.setEnabled(False)
         self.thread.start()   
-        self.thread.start()   
         self.model = opensense_orientation_tracking(self, self.model_name_file_path, self.iktrial_orientation_file_path, [self.orient3_combo_X.currentText(), self.orient3_combo_Y.currentText(), self.orient3_combo_Z.currentText()], str(self.iktrial_input_from.text()), str(self.iktrial_input_to.text()),self.output_data_file_path, self.iktrial_visualize_checkbox.isChecked()) 
 
 
@@ -773,16 +803,9 @@ class InputDialogALL(QDialog):
         # LOAD Movella DOT csv
         self.input_model_label = QLabel("Load Movella DOT csv")
         self.input_model_text_input = QLineEdit()
-        self.input_model_button = QPushButton("Selectfolder ...")
+        self.input_model_button = QPushButton("Select folder ...")
         self.input_model_button.setFixedSize(20,15)
-        self.input_model_button.setStyleSheet("""
-                                              QPushButton {
-                                              background-color: white; 
-                                              border: 1px solid black;
-                                              }
-                                              QPushButton:hover {
-                                              background-color: yellow;}
-                                              """) # width: 20px;height: 20px;
+        self.input_model_button.setStyleSheet(GLOBAL_BUTTON_STYLE) # width: 20px;height: 20px;
         self.input_model_button.setFixedSize(100,30) 
         self.input_model_button.clicked.connect(lambda: self.btn_select_file_pressed("*.csv"))
         
@@ -806,7 +829,251 @@ class InputDialogALL(QDialog):
         
         # ApplicationWindow.load_dot_csv(self)
 
+class InputDialogCSVCONVERT(QDialog):
+    def __init__(self, parent=None):
+        super().__init__(parent)
         
+        self.setWindowIcon(QtGui.QIcon('./artwork/icons/dot.png'))
+        
+        self.input_model_button = QPushButton("Select folder ...")
+        self.input_model_button.setStyleSheet(GLOBAL_BUTTON_STYLE) # width: 20px;height: 20px;
+        self.input_model_button.setFixedSize(100,25) 
+        self.input_model_button.clicked.connect(lambda: self.btn_select_file_pressed("*.csv"))
+        
+        self.input_model_file_view = QListWidget()
+               
+        
+        self.button_column = QVBoxLayout()
+        self.button_column.addWidget(self.input_model_button) 
+        self.button_column.addStretch()
+        
+        self.main_group_box2 = QGroupBox()
+        self.main_group_box2.setStyleSheet("padding:0; margin:0; border:none")
+        self.main_group_box2.setLayout(self.button_column)
+        
+        self.select_csvs_layout = QHBoxLayout()
+        self.select_csvs_layout.addWidget(self.main_group_box2)
+        # self.select_csvs_layout.addStretch()
+        self.select_csvs_layout.addWidget(self.input_model_file_view)
+        # self.select_csvs_layout.addWidget(self.input_model_label)
+        # self.select_csvs_layout.addWidget(self.input_model_text_input)
+        
+        
+        self.main_group_box00 = QGroupBox("Select files")
+        self.main_group_box00.setLayout(self.select_csvs_layout)
+        
+        
+        ##------------------------------------------------------------
+        
+        self.runbutt_button_run = QPushButton("Run")
+        self.runbutt_button_close = QPushButton("Close")
+        self.runbutt_button_save = QPushButton("Save")
+        
+        # self.runbutt_button_run.setCheckable(True) 
+        # self.runbutt_button_run.toggle()
+        
+        self.runbutt_button_run.setStyleSheet(GLOBAL_BUTTON_STYLE) # width: 20px;height: 20px;
+        self.runbutt_button_close.setStyleSheet(GLOBAL_BUTTON_STYLE)
+        self.runbutt_button_save.setStyleSheet(GLOBAL_BUTTON_STYLE)
+        
+        self.runbutt_button_run.setFixedSize(100,25) 
+        self.runbutt_button_close.setFixedSize(100,25) 
+        self.runbutt_button_save.setFixedSize(100,25) 
+        
+        self.runbutt_button_run.clicked.connect(self.convert_cvss)
+        self.runbutt_button_close.clicked.connect(self.close)
+        self.runbutt_button_save.clicked.connect(self.create_opensim)
+      
+        # self.thread = QtCore.QThread(self)
+        
+        # ApplicationWindow.threadpool.start(self.worker_calibrate)
+        # self.worker.moveToThread(self.thread)
+        # self.thread.started.connect(self.worker.run)
+        # self.worker.finished.connect(self.calibrate_complete)
+        '''
+        self.worker_calibrate = Worker(self.run_calibrate)
+        self.runbutt_button_close.clicked.connect(self.close) 
+        self.runbutt_button_save.clicked.connect(self.save) 
+        '''
+        #------------------------------------------------------------------------------
+    
+        self.runbutt_first_line =  QHBoxLayout()
+        self.runbutt_first_line.addWidget(self.runbutt_button_run)                                         
+        self.runbutt_first_line.addWidget(self.runbutt_button_close)                                         
+        self.runbutt_first_line.addWidget(self.runbutt_button_save) 
+        
+        self.main_group_box3 = QGroupBox()
+        self.main_group_box3.setStyleSheet("padding:0; margin:0; border:none;") # width: 20px;height: 20px;
+        self.main_group_box3.setLayout(self.runbutt_first_line)
+  
+        
+        
+        self.outer_main_layout = QVBoxLayout()
+        self.outer_main_layout.addWidget(self.main_group_box00)
+        self.outer_main_layout.addWidget(self.main_group_box3)
+        
+        self.setLayout(self.outer_main_layout)
+
+        layout = QHBoxLayout()
+
+        widget = QWidget()
+        widget.setLayout(layout)
+
+    def btn_select_file_pressed(self, file_extension):
+        self.paths = QFileDialog.getOpenFileNames(self, "Open", "C:/Users/Scott/Dropbox/__PROJECTS__/BERNSTEIN/data/Still/", file_extension )[0]
+        self.filename = self.paths[0].split('/')[-1]
+        # Sanity check
+        print(self.paths[0])
+        
+        # Here we're just reflecting the choice in the relevant text box
+        if file_extension == "*.osim":
+            # Name in open dialog
+            self.model_input.setText(self.paths[0])
+            # Set model path
+            self.model_name_path = self.paths[0]
+        else:
+            print(self.paths)
+            self.input_model_file_view.clear()
+            self.input_model_file_view.addItems(self.paths)
+            # self.orient_text.setText(self.paths[0])
+            # self.orientation_file_path = self.paths[0]
+            # this should return a list that we can use to populate the 
+            # self.placement1_combo_name.addItems(ApplicationWindow.read_sto_header(self.paths[0]))
+            
+    def convert_cvss(self):
+       
+        # Long-winded way of finding minimum number of rows
+        readFiles = []
+        for z in self.paths:
+            readFiles.append(len(pd.read_csv(z,skiprows=11)));
+            minRows = min(readFiles)
+            print("combined data frame shape", minRows)
+        
+        # self.ui.txt_debugText.insertPlainText("\r" + "Loaded files:" )
+        
+        for i in self.paths:   
+            # Retrieve filename
+            filename = i.split('/')[-1].replace(" ","_")
+            print(i.split('/')[-1])
+            print(filename)
+            # self.ui.txt_debugText.insertPlainText("\r" + filename )
+        
+            ## MAKING EVERYTHING GLOBAL --- FIX ---
+            # self.paths = paths
+            self.readFiles = readFiles
+            self.minRows = minRows
+            self.minRecordingLengthSecs = math.floor((minRows/60.00))
+            print("min rec len", self.minRecordingLengthSecs)        
+    
+    def create_opensim(self, file_type):
+        
+        print("create opensim")
+                
+        ## FIX THIS. It is incorrect.
+        paths = self.paths
+        minRows = self.minRows
+        minRecordingLengthSecs = self.minRecordingLengthSecs
+        
+        save_path = QFileDialog.getSaveFileName(self, "Export","","Storage Files (*.sto)")[0]
+        
+        if save_path:
+            
+            # Initialize the values
+            column_names = ["time"]
+            total_data = []
+            
+            # Find file names        
+            for i in paths:   
+                     
+                # Retrieve filename
+                filename = i.split('/')[-1].replace(" ","_")
+                print(i.split('/')[-1])
+                print(filename)
+                # self.ui.txt_debugText.insertPlainText("\r" + filename )
+                
+                df = pd.read_csv(i,header=10)
+                data = df.loc[0:minRows][['Quat_W', 'Quat_X', 'Quat_Y', 'Quat_Z']]
+             
+                total_data.append(data)    
+                print(data.head)
+                # paths(i).split('_')[0]
+                
+                # Extract data rate
+                df1 = pd.read_csv(i, nrows=9,skiprows = 1,on_bad_lines='skip')
+                fs = df1.iloc[[3],[1]].to_string()[-4:-2]
+                print(fs)
+                
+                original_imu_name =df1.columns[1].replace(" ","_").lower()
+                print(" --- original name from csv:", original_imu_name)
+                           
+                match original_imu_name:
+                    case "ante_brazo_derec" | "ante_brazo_derecho":
+                        new_imu_name = 'radius_r_imu'   
+                        column_names.append(new_imu_name)
+                        # print("radius_r_imu")
+                    case "ante_brazo_izq" | "ante_brazo_izquierdo":
+                        new_imu_name = 'radius_l_imu'
+                        column_names.append(new_imu_name)
+                        # print("radius_l_imu")
+                    case "brazo_derec" | "brazo_derecho":
+                        new_imu_name = 'humerus_r_imu'
+                        column_names.append(new_imu_name)
+                        # print("humerus_r_imu")
+                    case "brazo_izq" | "brazo_izquierdo":
+                        new_imu_name = 'humerus_l_imu'
+                        column_names.append(new_imu_name)
+                        # print("humerus_l_imu")
+                    case "pecho":
+                        new_imu_name = 'torso_imu'
+                        column_names.append(new_imu_name)
+                        # print("torso_imu")
+                    case     _:
+                        new_ime_name =  '__error__'
+                        print("__error__")
+                            
+                                     
+                        
+                print(" --- new name for .sto file", new_imu_name)
+                print(column_names)
+                
+            
+            combined_df = pd.concat(total_data, axis=1) 
+            print("combined data frame shape", combined_df.shape)  
+                    
+            # Create time vector - this is a bit of a bodge at the moment
+            tmp_time = np.arange(0, minRows, 0.0167)
+            time = tmp_time[0:minRows]
+            timedf = pd.DataFrame(time, columns=['time'])
+            DF = pd.concat([timedf,combined_df],axis=1)
+                 
+           
+            # Write file
+            fnmae  = open(save_path, "w")
+            fnmae.write("DataRate=60.00\n")
+            fnmae.write("DataType=Quaternion\n")
+            fnmae.write("version=3\n")
+            fnmae.write("OpenSimVersion=4.5\n")
+            fnmae.write("endheader\n")
+            separator = "\t"
+            column_names = separator.join(column_names)
+            fnmae.write(column_names)
+            fnmae.write("\n")
+            
+        # For each row minus 1
+        for i in range (len(DF) - 1):
+            for z in range (0, (len(paths)*4) + 1):
+                if z % 4 == 0 and z < len(paths)*4:
+                    fnmae.write(str(DF.iloc[i,z]) + "\t")
+                elif z == len(paths*4):
+                    fnmae.write(str(DF.iloc[i,z]) + "")
+                else:
+                    fnmae.write(str(DF.iloc[i,z]) + ",")
+            # fnmae.seek(-1, os.SEEK_END)
+            # fnmae.truncate()
+            fnmae.write("\n")
+                
+        fnmae.close()       
+        self.populate_plotting_dropdown(DF) 
 
 
 
@@ -875,11 +1142,11 @@ from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg, NavigationTool
 
 class MplCanvas(FigureCanvasQTAgg):
 
-    def __init__(self, parent=None, width=5, height=4, dpi=100):
+    def __init__(self, parent=None, width=6, height=6, dpi=100):
         fig = Figure(figsize=(width, height), dpi=dpi)
-        self.axes = fig.add_subplot(111)
+        self.axes = fig.add_subplot(111)   
+        fig.tight_layout()
         super(MplCanvas, self).__init__(fig)
-
 
 
 class ApplicationWindow(QtWidgets.QMainWindow):
@@ -905,15 +1172,11 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         self.ui = Ui_MainWindow()
         self.ui.setupUi(self)
         
-        
-        
+                
         self.workingTitleText = VERSIONNAME
         self.setWindowTitle(self.workingTitleText)
         self.setWindowIcon(QtGui.QIcon('./artwork/icons/B_trans.png'))
-        
-        
-
-        
+              
         
         
         # sc = MplCanvas(self, width=5, height=4, dpi=100)
@@ -928,7 +1191,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         # # matplotlib Canvas axes.
         # df.plot(ax=sc.axes)
 
-        # # self.setCentralWidget(sc)
+        
         # # self.ui.form_btm_graph.setLayout(sc)
         # # self.show()
         
@@ -939,15 +1202,17 @@ class ApplicationWindow(QtWidgets.QMainWindow):
              
         
         #2. Place the matplotlib figure
-        self.myFigTop = MplCanvas(width=5, height=4, dpi=100)
+        self.myFigTop = MplCanvas(width=5.1, height=6, dpi=100)
+      
         # self.myFigTop.axes.plot([0,1,2,3,4], [10,1,20,3,40])
-        
+        # self.setCentralWidget(self.myFigTop)
         
         # Create toolbar, passing canvas as first parament, parent (self, the MainWindow) as second.
         toolbar = NavigationToolbar(self.myFigTop, self)
         
         layout = QtWidgets.QVBoxLayout()
         self.lyt.addWidget(toolbar)
+        self.lyt.addItem(QSpacerItem(0, 100, QSizePolicy.Maximum, QSizePolicy.Expanding  ))      
         self.lyt.addWidget(self.myFigTop)
 
         # self, parent=None, width=5, height=4, dpi=100
@@ -1354,23 +1619,41 @@ class ApplicationWindow(QtWidgets.QMainWindow):
                                
         column_names = list(self.imported_MOT.columns.values)
         self.ui.cbx_imported_mot.addItems(column_names)
+        
+        
             
     # def import_metawear_mot(self):
         # This import .mot file in for plotting
-        path = QFileDialog.getOpenFileName(self, "Open", "C:\\Users\\Scott\\Dropbox\\__PROJECTS__\\metawear_openSIM", "*.mot" )[0]
-        print(path)
+        # path = QFileDialog.getOpenFileName(self, "Open", "C:\\Users\\Scott\\Dropbox\\__PROJECTS__\\metawear_openSIM", "*.mot" )[0]
+        # print(path)
 
-    def plot_mot(self):
+
+    def plot_spinbox_changed(self):     
+        self.plot_mot()
+        
+
+    def plot_mot(self): 
         print(type(self.ui.cbx_imported_mot.currentText()))
         df = self.imported_MOT[[self.ui.cbx_imported_mot.currentText()]]
         print(df)
         df.plot(ax=self.myFigTop.axes)
         
         self.myFigTop.axes.cla()
-        
         self.myFigTop.axes.set_ylabel('Degrados')
         
-        # self.myFigTop.axes.plot([0,1,2,3,4], [10,15,20,30,40])
+        
+        self.myFigTop.axes.plot([0, 2000], [df.max()*0.9, df.max()*0.9],'r-')
+        self.myFigTop.axes.set_ylim(-50, 120)
+        
+        a, b = self.myFigTop.axes.get_ylim()
+        
+        self.ui.y_axis_max.setValue(np.int_(b))
+        self.ui.y_axis_min.setValue(np.int_(a))
+        
+            
+        print(a)
+
+        
         df.plot(ax=self.myFigTop.axes)
         
         self.myFigTop.axes.axes.grid(True)
@@ -1418,8 +1701,13 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         
         
     
+    def csv_converter(self):
+        dialog = InputDialogCSVCONVERT()
+        dialog.setWindowTitle("Movella DOT csv conversion")
+        dialog.resize(500,230)
+        dialog.exec()
+    
     def imu_placer(self):
-        
         dialog = InputDialog()
         dialog.setWindowTitle("IMU Placer Tool")
         dialog.resize(400,230)
@@ -1428,19 +1716,44 @@ class ApplicationWindow(QtWidgets.QMainWindow):
     def imu_ik(self):
         dialog = InputDialogIK()
         dialog.setWindowTitle("IMU Inverse Kinematics Tool")
-        dialog.resize(500,330)
+        dialog.resize(400,330)
         dialog.exec()
-        # print("test IMU IK!")
         
     def imu_placer_imu_ik(self):
         dialog = InputDialogALL()
         dialog.setWindowTitle("IMU Placer & Inverse Kinematics Tool")
         dialog.resize(500,430)
         dialog.exec()
+   
+    def y_axis_max_change(self):
+        # print(self.ui.y_axis_max.value())
         
-    def just_a_test(self):
-        print("foo!")
-        print("foo!")
+        # self.myFigTop.axes.cla()
+        # self.ui.y_axis_max.setValue(self.ui.y_axis_max.value())
+        # self.myFigTop.draw()
+        # self.ui.y_axis_max.setValue(self.ui.y_axis_max.value())
+        
+        print(self.myFigTop.axes.get_ylim()[0])
+        
+        self.myFigTop.axes.set_ylim(self.ui.y_axis_min.value(),self.ui.y_axis_max.value())
+        self.myFigTop.draw_idle()
+      
+        
+    def y_axis_min_change(self):
+        print(self.ui.y_axis_min.value())
+        self.myFigTop.axes.set_ylim(self.ui.y_axis_min.value(),self.ui.y_axis_max.value())
+        self.myFigTop.draw_idle()
+    
+    def x_axis_max_change(self):
+        print("foo")
+    
+    def x_axis_min_change(self):
+        print("foo")
+
+        
+    # def just_a_test(self):
+    #     print("foo!")
+    #     print("foo!")
                   
     # def start_imu_calib(self):
     #     print("started calibration")
@@ -2183,6 +2496,8 @@ class ApplicationWindow(QtWidgets.QMainWindow):
                     
         except:
             print("No timestamp data.  Closing...")
+
+
 
 ##### MBIENT STUFF       
 

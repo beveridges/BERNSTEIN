@@ -46,12 +46,12 @@ def setup(self):
         
         
         # CREATE action
-        self.load_DOT_csv_action = QAction("&Load Movella DOT csv")
-        self.load_Metawear_csv_action = QAction("&Load Metawear MMR csv")
-        self.exportSIM_action = QAction("&Export to openSIM")
-        self.exportMETAWEAR_action = QAction("&Export to openMETAWEAR")
-        self.generateReport_action = QAction("&Generate report") 
-        self.importDOTmot_action = QAction("&Import DOT sto") 
+        self.load_DOT_csv_action = QAction("&Convert Movella DOT .csv")
+        # self.load_Metawear_csv_action = QAction("&Load Metawear MMR csv")
+        # self.exportSIM_action = QAction("&Export to openSIM")
+        # self.exportMETAWEAR_action = QAction("&Export to openMETAWEAR")
+        # self.generateReport_action = QAction("&Generate report") 
+        self.importDOTmot_action = QAction("&Import DOT .mot") 
         # self.importMETAWEARmot_action = QAction("&Import METAWEAR sto") 
                
         
@@ -67,7 +67,7 @@ def setup(self):
         # ADD action
         self.file_menu.addAction(self.load_DOT_csv_action)
        # self.file_menu.addAction(self.load_Metawear_csv_action)
-        self.file_menu.addAction(self.exportSIM_action)
+        # self.file_menu.addAction(self.exportSIM_action)
        # self.file_menu.addAction(self.exportMETAWEAR_action)
         #---------------------------------------------------------------
         #self.file_menu.addSeparator()
@@ -89,20 +89,20 @@ def setup(self):
         # SHORTCUT
         self.load_DOT_csv_action.setShortcut(QKeySequence("Ctrl+L"))
         # self.load_Metawear_csv_action.setShortcut(QKeySequence("Ctrl+M"))
-        self.exportSIM_action.setShortcut(QKeySequence("Ctrl+E"))
-        self.generateReport_action.setShortcut(QKeySequence("Ctrl+G"))
+        # self.exportSIM_action.setShortcut(QKeySequence("Ctrl+E"))
+        # self.generateReport_action.setShortcut(QKeySequence("Ctrl+G"))
         
         # CALLBACK for the menu element        
-        self.load_DOT_csv_action.triggered.connect(self.load_dot_csv)
+        self.load_DOT_csv_action.triggered.connect(self.csv_converter)
         # self.load_Metawear_csv_action.triggered.connect(self.load_metawear_csv)
-        self.exportSIM_action.triggered.connect(self.create_opensim)
+        # self.exportSIM_action.triggered.connect(self.create_opensim)
         # self.exportMETAWEAR_action.triggered.connect(self.create_metawear)
         
         # self.importMETAWEARmot_action.triggered.connect(self.import_metawear_mot)
         self.importDOTmot_action.triggered.connect(self.import_dot_mot)
         
         
-        self.generateReport_action.triggered.connect(self.generate_report)
+        # self.generateReport_action.triggered.connect(self.generate_report)
         
         
         
@@ -247,10 +247,10 @@ def setup(self):
         
         # Plotting dropdown callbacks
         # self.ui.cbx_imported_mot.addItems(m5_manual_list_of_devices_list)
-        self.ui.cbx_imported_mot.currentTextChanged.connect(self.plot_mot)
+        self.ui.cbx_imported_mot.currentTextChanged.connect(self.plot_spinbox_changed)
         
         
-        
+        # self.ui.btn_BTN2.clicked.connect(self.just_a_test)
         
         
         # Bluetooth Device Buttons
@@ -317,3 +317,9 @@ def setup(self):
         
         #self.edit_menu.menuAction().setVisible(True)
         self.help_menu.menuAction().setVisible(True)
+        
+        
+        self.ui.y_axis_max.valueChanged.connect(self.y_axis_max_change)
+        self.ui.y_axis_min.valueChanged.connect(self.y_axis_min_change)
+        self.ui.x_axis_max.valueChanged.connect(self.x_axis_max_change)
+        self.ui.x_axis_min.valueChanged.connect(self.x_axis_min_change)
