@@ -189,6 +189,9 @@
               <pointsize>10</pointsize>
              </font>
             </property>
+            <property name="styleSheet">
+             <string notr="true">background-color: white</string>
+            </property>
            </widget>
           </widget>
          </item>

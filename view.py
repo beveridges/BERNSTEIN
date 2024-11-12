@@ -22,7 +22,6 @@ from matplotlib.backends.backend_qt5agg import FigureCanvas
 import matplotlib.figure as mpl_fig
 import matplotlib.animation as anim
 
-
 from datetime import datetime
 import time
 
@@ -176,14 +175,6 @@ class Worker(QRunnable):
             self.signals.finished.emit()  # Done
 
 
-class myworker(QtCore.QObject):
-    finished = QtCore.pyqtSignal()
-
-    def run(self):
-        
-        # sleep(2)
-        self.finished.emit()
-
 # DEFINE INPUT DIALOG CLASS
 class InputDialog(QDialog):
     def __init__(self, parent=None):
@@ -195,7 +186,9 @@ class InputDialog(QDialog):
         
         self.setWindowIcon(QtGui.QIcon('./artwork/icons/dot.png'))
         
-
+        self.prnt_thrdpl = parent.threadpool
+       
+        
         #-- Define'Q' components
         self.model_label = QLabel("Model")
         self.model_input = QLineEdit()
@@ -407,10 +400,30 @@ class InputDialog(QDialog):
         self.model.printToXML(save_path)
            
     def run_calibrate(self): 
-        # self.runbutt_button_run.setEnabled(False)
+        self.runbutt_button_run.setEnabled(False)
         # self.thread.start()
-        self.model = opensense_calibrate_model(self,  self.model_name_path, self.orientation_file_path, [self.orient3_combo_X.currentText(), self.orient3_combo_Y.currentText(), self.orient3_combo_Z.currentText()], self.placement1_combo_name.currentText(), self.placement1_combo_axis.currentText()) 
-        print("CALIBRATED")
+        # self.runbutt_button_run.setEnabled(False)
+        worker = Worker(self.process_thread)
+        self.prnt_thrdpl.start(worker)
+        worker.signals.result.connect(self.thread_finished)
+        print(self.prnt_thrdpl)
+        
+        
+        # self.model = opensense_calibrate_model(self,  self.model_name_path, self.orientation_file_path, [self.orient3_combo_X.currentText(), self.orient3_combo_Y.currentText(), self.orient3_combo_Z.currentText()], self.placement1_combo_name.currentText(), self.placement1_combo_axis.currentText()) 
+        # print("RUN CALIBRATE ENDED")
+        
+    def process_thread(self):
+        self.model = opensense_calibrate_model(self,  self.model_name_path, self.orientation_file_path, [self.orient3_combo_X.currentText(), self.orient3_combo_Y.currentText(), self.orient3_combo_Z.currentText()], self.placement1_combo_name.currentText(), self.placement1_combo_axis.currentText())
+        time.sleep(1)
+        return self.model
+    
+    def thread_finished(self,s):
+        self.runbutt_button_run.setEnabled(True)
+        print("foo")
+        print(s)
+        print(self.model)
+        print("RUN CALIBRATE ENDED")
+    
 #=================================================================================                                                                                                           
        
 class InputDialogIK(QDialog):
@@ -421,6 +434,7 @@ class InputDialogIK(QDialog):
         self.iktrial_orientation_file_path = None
         self.output_data_file_path = None
         
+        self.prnt_thrdpl = parent.threadpool
         
         self.setWindowIcon(QtGui.QIcon('./artwork/icons/dot.png'))
         
@@ -673,11 +687,11 @@ class InputDialogIK(QDialog):
         self.runbutt_button_save.setFixedSize(100,25) 
         
         self.runbutt_button_run_IK.clicked.connect(self.runIK) 
-        self.thread = QtCore.QThread(self)
-        self.worker = myworker()
-        self.worker.moveToThread(self.thread)
-        self.thread.started.connect(self.worker.run)
-        self.worker.finished.connect(self.ik_complete)
+        # self.thread = QtCore.QThread(self)
+        # self.worker = myworker()
+        # self.worker.moveToThread(self.thread)
+        # self.thread.started.connect(self.worker.run)
+        # self.worker.finished.connect(self.ik_complete)
         
         self.runbutt_button_close.clicked.connect(self.close) 
         self.runbutt_button_save.clicked.connect(self.save) 
@@ -739,10 +753,11 @@ class InputDialogIK(QDialog):
         widget.setLayout(layout)
         
     def ik_complete(self):
-        self.thread.quit()
-        self.thread.wait()
-        self.runbutt_button_run_IK.setEnabled(True)
-        print("ik complete")
+        print("boo")
+        # self.thread.quit()
+        # self.thread.wait()
+        # self.runbutt_button_run_IK.setEnabled(True)
+        # print("ik complete")
         
     
     def text_changed(self, s): # s is a str
@@ -781,9 +796,19 @@ class InputDialogIK(QDialog):
            
     def runIK(self): 
         self.runbutt_button_run_IK.setEnabled(False)
-        self.thread.start()   
+        worker = Worker(self.process_thread)
+        self.prnt_thrdpl.start(worker)
+        worker.signals.result.connect(self.thread_finished)
+        
+        # self.thread.start()   
+        # self.model = opensense_orientation_tracking(self, self.model_name_file_path, self.iktrial_orientation_file_path, [self.orient3_combo_X.currentText(), self.orient3_combo_Y.currentText(), self.orient3_combo_Z.currentText()], str(self.iktrial_input_from.text()), str(self.iktrial_input_to.text()),self.output_data_file_path, self.iktrial_visualize_checkbox.isChecked()) 
+    def process_thread(self):
         self.model = opensense_orientation_tracking(self, self.model_name_file_path, self.iktrial_orientation_file_path, [self.orient3_combo_X.currentText(), self.orient3_combo_Y.currentText(), self.orient3_combo_Z.currentText()], str(self.iktrial_input_from.text()), str(self.iktrial_input_to.text()),self.output_data_file_path, self.iktrial_visualize_checkbox.isChecked()) 
 
+    def thread_finished(self, s):
+        print("IK thread finished")
+        self.runbutt_button_run_IK.setEnabled(True)
+        print(s)
 
 class InputDialogALL(QDialog):
     def __init__(self, parent=None):
@@ -1155,9 +1180,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
     SocketFloat = 0
     # MbientFloat = 0
     # client = SimpleUDPClient("127.0.0.1", 3001)
-    
-    
-          
+           
     def __init__(self):
         super(ApplicationWindow, self).__init__()
         
@@ -1633,6 +1656,19 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         
 
     def plot_mot(self): 
+        
+        self.ui.x_axis_variable.addItem("Tiempo")
+        
+        # print(self.ui.x_axis_variable)
+        
+        qp = QtGui.QPainter(self)
+        br = QtGui.QBrush(QtGui.QColor(100, 10, 10, 40))  
+        qp.setBrush(br)   
+       
+        
+       # self.myFigTop.drawRectangle((0,0,100,100))
+        # self.show()
+        
         print(type(self.ui.cbx_imported_mot.currentText()))
         df = self.imported_MOT[[self.ui.cbx_imported_mot.currentText()]]
         print(df)
@@ -1640,6 +1676,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         
         self.myFigTop.axes.cla()
         self.myFigTop.axes.set_ylabel('Degrados')
+        self.myFigTop.axes.set_xlabel('Tiempo')
         
         
         self.myFigTop.axes.plot([0, 2000], [df.max()*0.9, df.max()*0.9],'r-')
@@ -1708,19 +1745,20 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         dialog.exec()
     
     def imu_placer(self):
-        dialog = InputDialog()
+        dialog = InputDialog(self)
         dialog.setWindowTitle("IMU Placer Tool")
         dialog.resize(400,230)
         dialog.exec()
+
     
     def imu_ik(self):
-        dialog = InputDialogIK()
+        dialog = InputDialogIK(self)
         dialog.setWindowTitle("IMU Inverse Kinematics Tool")
         dialog.resize(400,330)
         dialog.exec()
         
     def imu_placer_imu_ik(self):
-        dialog = InputDialogALL()
+        dialog = InputDialogALL(self)
         dialog.setWindowTitle("IMU Placer & Inverse Kinematics Tool")
         dialog.resize(500,430)
         dialog.exec()
@@ -1742,7 +1780,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
     def y_axis_min_change(self):
         print(self.ui.y_axis_min.value())
         self.myFigTop.axes.set_ylim(self.ui.y_axis_min.value(),self.ui.y_axis_max.value())
-        self.myFigTop.draw_idle()
+        self.myFigTop.draw_idle()   
     
     def x_axis_max_change(self):
         print("foo")
@@ -2553,7 +2591,7 @@ def main():
     pixmap = QPixmap("./artwork/icons/bmc_logo_splash.png")
     splash = QSplashScreen(pixmap)
     splash.show()
-    time.sleep(0.25)
+    time.sleep(0.75)
     splash.close()
     application = ApplicationWindow()
     app.aboutToQuit.connect(application.cleanUp)
