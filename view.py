@@ -65,6 +65,8 @@ from OpenSense_CalibrateModel import opensense_calibrate_model
 from OpenSense_OrientationTracking import opensense_orientation_tracking
 
 
+import matplotlib.patches as patches
+
 
 # BMC version
 VERSIONNUMBER = "0.1 (16) cae4ffc" # last entry from 'git rev-parse --short HEAD'
@@ -1230,6 +1232,10 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         # self.myFigTop.axes.plot([0,1,2,3,4], [10,1,20,3,40])
         # self.setCentralWidget(self.myFigTop)
         
+        
+        rect = patches.Rectangle((0, 0.1), 1, 0.2, linewidth=1, edgecolor='r', facecolor='none')
+        self.myFigTop.axes.add_patch(rect)
+        print(self.myFigTop.axes.get_xlim()[0])
         # Create toolbar, passing canvas as first parament, parent (self, the MainWindow) as second.
         toolbar = NavigationToolbar(self.myFigTop, self)
         
@@ -1651,7 +1657,8 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         # print(path)
 
 
-    def plot_spinbox_changed(self):     
+    def plot_spinbox_changed(self):  
+        #This is called the first time the combo box is loaded
         self.plot_mot()
         
 
@@ -1661,10 +1668,9 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         
         # print(self.ui.x_axis_variable)
         
-        qp = QtGui.QPainter(self)
-        br = QtGui.QBrush(QtGui.QColor(100, 10, 10, 40))  
-        qp.setBrush(br)   
-       
+        
+        rect = patches.Rectangle((50, 100), 40, 30, linewidth=1, edgecolor='r', facecolor='none')
+ 
         
        # self.myFigTop.drawRectangle((0,0,100,100))
         # self.show()
