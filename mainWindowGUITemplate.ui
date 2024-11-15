@@ -22,12 +22,12 @@
   <property name="minimumSize">
    <size>
     <width>1020</width>
-    <height>716</height>
+    <height>694</height>
    </size>
   </property>
   <property name="maximumSize">
    <size>
-    <width>1100</width>
+    <width>1109</width>
     <height>716</height>
    </size>
   </property>
@@ -39,7 +39,7 @@
   </property>
   <widget class="QWidget" name="centralwidget">
    <property name="sizePolicy">
-    <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+    <sizepolicy hsizetype="Preferred" vsizetype="Minimum">
      <horstretch>0</horstretch>
      <verstretch>0</verstretch>
     </sizepolicy>
@@ -47,7 +47,7 @@
    <property name="minimumSize">
     <size>
      <width>1020</width>
-     <height>600</height>
+     <height>694</height>
     </size>
    </property>
    <property name="autoFillBackground">
@@ -56,25 +56,43 @@
    <property name="styleSheet">
     <string notr="true">background-color: rgb(240,248,255);</string>
    </property>
-   <widget class="QWidget" name="">
+   <widget class="QWidget" name="layoutWidget">
     <property name="geometry">
      <rect>
       <x>0</x>
       <y>0</y>
       <width>1041</width>
-      <height>701</height>
+      <height>718</height>
      </rect>
     </property>
-    <layout class="QHBoxLayout" name="horizontalLayout">
+    <layout class="QHBoxLayout" name="HORIZ_LAYOUT">
      <property name="spacing">
       <number>0</number>
      </property>
+     <property name="sizeConstraint">
+      <enum>QLayout::SetMinimumSize</enum>
+     </property>
      <item>
       <widget class="QGroupBox" name="groupBoxLeft">
+       <property name="enabled">
+        <bool>true</bool>
+       </property>
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Preferred" vsizetype="Minimum">
+         <horstretch>0</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
+       <property name="minimumSize">
+        <size>
+         <width>0</width>
+         <height>694</height>
+        </size>
+       </property>
        <property name="maximumSize">
         <size>
          <width>300</width>
-         <height>16777215</height>
+         <height>717</height>
         </size>
        </property>
        <property name="font">
@@ -95,7 +113,7 @@
           <x>10</x>
           <y>10</y>
           <width>281</width>
-          <height>691</height>
+          <height>621</height>
          </rect>
         </property>
         <layout class="QVBoxLayout" name="verticalLayout_2">
@@ -113,7 +131,7 @@
            <property name="minimumSize">
             <size>
              <width>0</width>
-             <height>200</height>
+             <height>182</height>
             </size>
            </property>
            <property name="font">
@@ -198,7 +216,7 @@
          <item>
           <widget class="QGroupBox" name="limits">
            <property name="sizePolicy">
-            <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+            <sizepolicy hsizetype="Preferred" vsizetype="Minimum">
              <horstretch>0</horstretch>
              <verstretch>0</verstretch>
             </sizepolicy>
@@ -206,7 +224,7 @@
            <property name="minimumSize">
             <size>
              <width>200</width>
-             <height>200</height>
+             <height>242</height>
             </size>
            </property>
            <property name="font">
@@ -508,7 +526,7 @@
              <string>NEUTRO</string>
             </property>
            </widget>
-           <widget class="QWidget" name="">
+           <widget class="QWidget" name="layoutWidget">
             <property name="geometry">
              <rect>
               <x>130</x>
@@ -564,7 +582,7 @@
          <item>
           <widget class="QGroupBox" name="plotting_variables_2">
            <property name="sizePolicy">
-            <sizepolicy hsizetype="Preferred" vsizetype="Maximum">
+            <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
              <horstretch>0</horstretch>
              <verstretch>0</verstretch>
             </sizepolicy>
@@ -572,7 +590,7 @@
            <property name="minimumSize">
             <size>
              <width>0</width>
-             <height>200</height>
+             <height>0</height>
             </size>
            </property>
            <property name="font">
@@ -826,10 +844,16 @@
      <item>
       <widget class="QGroupBox" name="groupBoxRight">
        <property name="sizePolicy">
-        <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+        <sizepolicy hsizetype="Preferred" vsizetype="Minimum">
          <horstretch>0</horstretch>
          <verstretch>0</verstretch>
         </sizepolicy>
+       </property>
+       <property name="minimumSize">
+        <size>
+         <width>0</width>
+         <height>694</height>
+        </size>
        </property>
        <property name="maximumSize">
         <size>
@@ -858,14 +882,14 @@
        <widget class="QFrame" name="form_btm_graph">
         <property name="geometry">
          <rect>
-          <x>20</x>
-          <y>10</y>
-          <width>681</width>
-          <height>611</height>
+          <x>0</x>
+          <y>2</y>
+          <width>721</width>
+          <height>696</height>
          </rect>
         </property>
         <property name="sizePolicy">
-         <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
+         <sizepolicy hsizetype="Expanding" vsizetype="Minimum">
           <horstretch>0</horstretch>
           <verstretch>0</verstretch>
          </sizepolicy>
@@ -873,7 +897,7 @@
         <property name="minimumSize">
          <size>
           <width>480</width>
-          <height>155</height>
+          <height>692</height>
          </size>
         </property>
         <property name="styleSheet">

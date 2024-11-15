@@ -189,6 +189,14 @@ class InputDialog(QDialog):
         self.setWindowIcon(QtGui.QIcon('./artwork/icons/dot.png'))
         
         self.prnt_thrdpl = parent.threadpool
+        
+        # toolbar = NavigationToolbar(self.myFigTop, self)
+        # self.lyt.addWidget(toolbar)
+        # self.lyt.addItem(QSpacerItem(0, 100, QSizePolicy.Maximum, QSizePolicy.Expanding))      
+        # self.lyt.addWidget(self.myFigTop)
+        # layout = QtWidgets.QVBoxLayout()
+        # self.lyt.addWidget(toolbar)
+        # self.lyt.addItem(QSpacerItem(0, 100, QSizePolicy.Maximum, QSizePolicy.Expanding)) 
        
         
         #-- Define'Q' components
@@ -1176,6 +1184,10 @@ class MplCanvas(FigureCanvasQTAgg):
         super(MplCanvas, self).__init__(fig)
 
 
+        
+
+
+
 class ApplicationWindow(QtWidgets.QMainWindow):
     
     # Variable to graph line M5 IMU output
@@ -1197,37 +1209,18 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         self.ui = Ui_MainWindow()
         self.ui.setupUi(self)
         
-                
+              
         self.workingTitleText = VERSIONNAME
         self.setWindowTitle(self.workingTitleText)
         self.setWindowIcon(QtGui.QIcon('./artwork/icons/B_trans.png'))
               
-        
-        
-        # sc = MplCanvas(self, width=5, height=4, dpi=100)
-
-        # # Create our pandas DataFrame with some simple
-        # # data and headers.
-        # df = pd.DataFrame([
-        #    [0, 10], [5, 15], [2, 20], [15, 25], [4, 10],
-        # ], columns=['A', 'B'])
-
-        # # plot the pandas DataFrame, passing in the
-        # # matplotlib Canvas axes.
-        # df.plot(ax=sc.axes)
-
-        
-        # # self.ui.form_btm_graph.setLayout(sc)
-        # # self.show()
-        
-        
         self.lyt = QtWidgets.QVBoxLayout()
         self.lytt = QtWidgets.QVBoxLayout()
         self.ui.form_btm_graph.setLayout(self.lyt)
              
         
         #2. Place the matplotlib figure
-        self.myFigTop = MplCanvas(width=5.1, height=6, dpi=100)
+        self.myFigTop = MplCanvas(width=5.1, height=5.1, dpi=100)
       
         # self.myFigTop.axes.plot([0,1,2,3,4], [10,1,20,3,40])
         # self.setCentralWidget(self.myFigTop)
@@ -1235,35 +1228,26 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         
         rect = patches.Rectangle((0, 0.1), 1, 0.2, linewidth=1, edgecolor='r', facecolor='none')
         self.myFigTop.axes.add_patch(rect)
-        print(self.myFigTop.axes.get_xlim()[0])
-        # Create toolbar, passing canvas as first parament, parent (self, the MainWindow) as second.
-        toolbar = NavigationToolbar(self.myFigTop, self)
+
         
-        layout = QtWidgets.QVBoxLayout()
-        self.lyt.addWidget(toolbar)
-        self.lyt.addItem(QSpacerItem(0, 100, QSizePolicy.Maximum, QSizePolicy.Expanding  ))      
-        self.lyt.addWidget(self.myFigTop)
+        # Create toolbar, passing canvas as first parament, parent (self, the MainWindow) as second.
+        # toolbar = NavigationToolbar(self.myFigTop, self)
+        
+        # layout = QtWidgets.QVBoxLayout()
+        # self.lyt.addWidget(toolbar)
+        # self.lyt.addItem(QSpacerItem(0, 100, QSizePolicy.Maximum, QSizePolicy.Expanding))      
+        # self.lyt.addWidget(self.myFigTop)
 
         # self, parent=None, width=5, height=4, dpi=100
         
         #3. Show
-        self.show()
-        
-        
-        
-        
+        # self.show()
         
         # self.setWindowIcon(QIcon('./artwork/icon/bmc_logo_small.png'))  
       
         # File path variable
         self.file_path = None
         
-        # EAF Object variable
-        # self.eaf_object = None
-        
-        # EAF analysis list
-        # self.eaf_analysis_list = None
-
         # Custom GUI setup
         gui.setup(self)
 
@@ -1640,14 +1624,57 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         print("populate ok")
  
     def import_dot_mot(self):
+        
         # This import .mot file in for plotting
         path = QFileDialog.getOpenFileNames(self, "Open", "C:\\Users\\Scott\Dropbox\\Model90_1_snapshots", "*.mot" )[0]
         
-        # Read mot 
+        # Read mot file 
         self.imported_MOT = pd.read_csv(path[0],skiprows=6,sep='\t')
-                               
+                        
+        # Get list of column names
         column_names = list(self.imported_MOT.columns.values)
+        
+        # Add column names to combobox
         self.ui.cbx_imported_mot.addItems(column_names)
+        
+        ####### FIX THE TOOLBAR PROBLEM        
+        toolbar = NavigationToolbar(self.myFigTop, self)
+        # self.lyt.addWidget(toolbar)
+        # self.lyt.addItem(QSpacerItem(0, 100, QSizePolicy.Maximum, QSizePolicy.Expanding))      
+        # self.lyt.addWidget(self.myFigTop)
+        
+        
+        layout = QtWidgets.QVBoxLayout()
+        # self.lyt.addWidget(toolbar)
+        # self.lyt.addItem(QSpacerItem(0, 100, QSizePolicy.Maximum, QSizePolicy.Expanding))      
+        self.lyt.addWidget(self.myFigTop)
+        
+        
+        df = self.imported_MOT[[self.ui.cbx_imported_mot.currentText()]]
+        
+        df.plot(ax=self.myFigTop.axes)
+        
+        self.myFigTop.axes.cla()
+        self.myFigTop.axes.set_ylabel('Degrados')
+        self.myFigTop.axes.set_xlabel('Tiempo')
+        
+        
+        # self.myFigTop.axes.plot([0, 2000], [df.max()*0.9, df.max()*0.9],'r-')
+        self.myFigTop.axes.set_ylim(-50, 120)
+        
+        a, b = self.myFigTop.axes.get_ylim()
+        
+        self.ui.y_axis_max.setValue(np.int_(b))
+        self.ui.y_axis_min.setValue(np.int_(a))
+        
+            
+        print(a)
+
+        
+        df.plot(ax=self.myFigTop.axes)
+        
+        self.myFigTop.axes.axes.grid(True)
+        self.myFigTop.draw()
         
         
             
@@ -1660,6 +1687,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
     def plot_spinbox_changed(self):  
         #This is called the first time the combo box is loaded
         self.plot_mot()
+ 
         
 
     def plot_mot(self): 
@@ -1669,15 +1697,27 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         # print(self.ui.x_axis_variable)
         
         
-        rect = patches.Rectangle((50, 100), 40, 30, linewidth=1, edgecolor='r', facecolor='none')
+        # rect = patches.Rectangle((50, 100), 40, 30, linewidth=1, edgecolor='r', facecolor='none')
  
         
        # self.myFigTop.drawRectangle((0,0,100,100))
         # self.show()
+
+        # ####### FIX THE TOOLBAR PROBLEM        
+        # toolbar = NavigationToolbar(self.myFigTop, self)
+        # # self.lyt.addWidget(toolbar)
+        # # self.lyt.addItem(QSpacerItem(0, 100, QSizePolicy.Maximum, QSizePolicy.Expanding))      
+        # # self.lyt.addWidget(self.myFigTop)
         
-        print(type(self.ui.cbx_imported_mot.currentText()))
+        
+        # layout = QtWidgets.QVBoxLayout()
+        # self.lyt.addWidget(toolbar)
+        # # self.lyt.addItem(QSpacerItem(0, 100, QSizePolicy.Maximum, QSizePolicy.Expanding))      
+        # self.lyt.addWidget(self.myFigTop)
+        
+        
         df = self.imported_MOT[[self.ui.cbx_imported_mot.currentText()]]
-        print(df)
+        
         df.plot(ax=self.myFigTop.axes)
         
         self.myFigTop.axes.cla()
@@ -1685,7 +1725,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         self.myFigTop.axes.set_xlabel('Tiempo')
         
         
-        self.myFigTop.axes.plot([0, 2000], [df.max()*0.9, df.max()*0.9],'r-')
+        # self.myFigTop.axes.plot([0, 2000], [df.max()*0.9, df.max()*0.9],'r-')
         self.myFigTop.axes.set_ylim(-50, 120)
         
         a, b = self.myFigTop.axes.get_ylim()
@@ -1770,15 +1810,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         dialog.exec()
    
     def y_axis_max_change(self):
-        # print(self.ui.y_axis_max.value())
-        
-        # self.myFigTop.axes.cla()
-        # self.ui.y_axis_max.setValue(self.ui.y_axis_max.value())
-        # self.myFigTop.draw()
-        # self.ui.y_axis_max.setValue(self.ui.y_axis_max.value())
-        
         print(self.myFigTop.axes.get_ylim()[0])
-        
         self.myFigTop.axes.set_ylim(self.ui.y_axis_min.value(),self.ui.y_axis_max.value())
         self.myFigTop.draw_idle()
       
