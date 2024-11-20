@@ -88,6 +88,7 @@ def setup(self):
 
         # SHORTCUT
         self.load_DOT_csv_action.setShortcut(QKeySequence("Ctrl+L"))
+        self.importDOTmot_action.setShortcut(QKeySequence("Ctrl+I"))
         # self.load_Metawear_csv_action.setShortcut(QKeySequence("Ctrl+M"))
         # self.exportSIM_action.setShortcut(QKeySequence("Ctrl+E"))
         # self.generateReport_action.setShortcut(QKeySequence("Ctrl+G"))
@@ -323,3 +324,7 @@ def setup(self):
         self.ui.y_axis_min.valueChanged.connect(self.y_axis_min_change)
         self.ui.x_axis_max.valueChanged.connect(self.x_axis_max_change)
         self.ui.x_axis_min.valueChanged.connect(self.x_axis_min_change)
+
+        self.ui.btn_reset_x_axis.clicked.connect(self.main_reset_x_axis)
+        self.ui.btn_reset_y_axis.clicked.connect(self.main_reset_y_axis)
+
