@@ -28,6 +28,7 @@
 import opensim as osim
 from math import radians
 import pandas as pd
+import os
 
 def opensense_orientation_tracking(self, model_file_name, orienation_file_name, rotations, range_from, range_to, output_model_file_name, visualize_flag):
     # Set variables to use
@@ -53,7 +54,13 @@ def opensense_orientation_tracking(self, model_file_name, orienation_file_name, 
     visualizeTracking = visualize_flag;  # Boolean to Visualize the tracking simulation
     startTime = range_from;          # Start time (in seconds) of the tracking simulation. 
     endTime = range_to;              # End time (in seconds) of the tracking simulation.
-    resultsDirectory = 'IKResults';
+    
+    
+    if os.path.exists('C:/Users/scottB/Desktop'):
+    
+        resultsDirectory = 'C:/Users/scottB/Desktop';
+    else:
+        resultsDirectory = 'IKResults';
     
     # if (startTime == '-1') and (endTime == '-1'):
     #     print("boo")

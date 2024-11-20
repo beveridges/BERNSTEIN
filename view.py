@@ -1751,6 +1751,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
     def extremo_min_change(self):
         # rect = patches.Rectangle((self.minnX, self.maxxY+10),  self.maxxX+10, self.extremo_min.value() , linewidth=1, edgecolor='r', facecolor='r', alpha = 0.5)
         # self.myFigTop.axes.add_patch(rect)
+        print("boo")
      
         
      
