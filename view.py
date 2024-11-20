@@ -1695,8 +1695,8 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         #                |                  |
         #               (xy)---- width -----+
         
-        rect = patches.Rectangle((self.minnX, self.maxxY+10),  self.maxxX+10, -30, linewidth=1, edgecolor='r', facecolor='r', alpha = 0.5)
-        self.myFigTop.axes.add_patch(rect)
+        #### rect = patches.Rectangle((self.minnX, self.maxxY+10),  self.maxxX+10, -30, linewidth=1, edgecolor='r', facecolor='r', alpha = 0.5)
+        #### self.myFigTop.axes.add_patch(rect)
         
         # self.myFigTop.drawRectangle((0,0,100,100))
         # self.show()
