@@ -1641,32 +1641,6 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         # Add column names to combobox
         self.ui.cbx_imported_mot.addItems(column_names)
         
-        # # Initial imported values
-        # df = self.imported_MOT[[self.ui.cbx_imported_mot.currentText()]]
-        
-        # # Get the maximums and minimums      
-        # minn = np.round(df.min().iloc[0]).astype(int)
-        # maxx = np.round(df.max().iloc[0]).astype(int)
-        
-        # df.plot(ax=self.myFigTop.axes)
-        
-        # self.myFigTop.axes.cla()
-        # self.myFigTop.axes.set_ylabel('Degrados')
-        # self.myFigTop.axes.set_xlabel('Tiempo')
-        
-        # # Setting the values in the comboboxes
-        # self.ui.y_axis_max.setValue(maxx+10)
-        # self.ui.y_axis_min.setValue(minn-10)
-        
-        # # Set the actual y limits in the graph
-        # self.myFigTop.axes.set_ylim(minn-10, maxx+10)
-            
-        # df.plot(ax=self.myFigTop.axes)
-        
-        # self.myFigTop.axes.axes.grid(True)
-        # self.myFigTop.draw()
-        
-
     def plot_spinbox_changed(self):  
         #This is called the first time the combo box is loaded
         self.plot_mot()
@@ -1721,7 +1695,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         #                |                  |
         #               (xy)---- width -----+
         
-        rect = patches.Rectangle((0, 0), 40, 30, linewidth=1, edgecolor='r', facecolor='r', alpha = 0.5)
+        rect = patches.Rectangle((self.minnX, self.maxxY+10),  self.maxxX+10, -30, linewidth=1, edgecolor='r', facecolor='r', alpha = 0.5)
         self.myFigTop.axes.add_patch(rect)
         
         # self.myFigTop.drawRectangle((0,0,100,100))
@@ -1773,6 +1747,15 @@ class ApplicationWindow(QtWidgets.QMainWindow):
     def main_reset_y_axis(self):
         self.myFigTop.axes.set_ylim(self.minnY-10, self.maxxY+10)
         self.myFigTop.draw()
+     
+    def extremo_min_change(self):
+        # rect = patches.Rectangle((self.minnX, self.maxxY+10),  self.maxxX+10, self.extremo_min.value() , linewidth=1, edgecolor='r', facecolor='r', alpha = 0.5)
+        # self.myFigTop.axes.add_patch(rect)
+     
+        
+     
+        
+     
         
     def csv_converter(self):
         dialog = InputDialogCSVCONVERT()

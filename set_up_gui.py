@@ -324,6 +324,8 @@ def setup(self):
         self.ui.y_axis_min.valueChanged.connect(self.y_axis_min_change)
         self.ui.x_axis_max.valueChanged.connect(self.x_axis_max_change)
         self.ui.x_axis_min.valueChanged.connect(self.x_axis_min_change)
+        
+        self.ui.extremo_min.valueChanged.connect(self.extremo_min_change)
 
         self.ui.btn_reset_x_axis.clicked.connect(self.main_reset_x_axis)
         self.ui.btn_reset_y_axis.clicked.connect(self.main_reset_y_axis)
