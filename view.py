@@ -190,62 +190,47 @@ class InputDialog(QDialog):
         
         self.prnt_thrdpl = parent.threadpool
         
-        # toolbar = NavigationToolbar(self.myFigTop, self)
-        # self.lyt.addWidget(toolbar)
-        # self.lyt.addItem(QSpacerItem(0, 100, QSizePolicy.Maximum, QSizePolicy.Expanding))      
-        # self.lyt.addWidget(self.myFigTop)
-        # layout = QtWidgets.QVBoxLayout()
-        # self.lyt.addWidget(toolbar)
-        # self.lyt.addItem(QSpacerItem(0, 100, QSizePolicy.Maximum, QSizePolicy.Expanding)) 
-       
-        
-        #-- Define'Q' components
+        #------------------------------------------------------------------------------
+        #-- Define'Q' widgets
         self.model_label = QLabel("Model")
         self.model_input = QLineEdit()
         self.model_input_button = QPushButton()
         self.model_input_button.setStyleSheet(GLOBAL_BUTTON_DIRECTORY_STYLE)
         self.model_input_button.setFixedSize(20,15) 
         self.model_input_button.clicked.connect(lambda: self.btn_select_file_pressed("*.osim"))
-        #-- Add them to a layout
+        #-- Add them to a HORIZONTAL layout
         self.choose_model_file_layout_0 = QHBoxLayout() # Horizontal layout
         self.choose_model_file_layout_0.addWidget(self.model_label)
         self.choose_model_file_layout_0.addWidget(self.model_input)
         self.choose_model_file_layout_0.addWidget(self.model_input_button)
         #-- Create a groubox
         self.main_group_box0 = QGroupBox()
-        # self.main_group_box.setStyleSheet("QGroupBox{font-size: 12px}")
+        # -- Name groupbox
         self.main_group_box0.setTitle("Model File")
-        #-- Add to layout ot groupbox
+        #-- Add to layout to groupbox
         self.main_group_box0.setLayout(self.choose_model_file_layout_0)
            
     
         #------------------------------------------------------------------------------
-        # STEP1 create required widgets
+        # Define 'Q' widgets
         self.orient_text = QLineEdit()
         self.orient_text.setReadOnly(True)
-        self.orient_label = QLabel("Orientation file at placement pose")
+        self.orient_label = QLabel("Orientation file at placement (quieto) pose ")
         self.orient_label.setStyleSheet("QLabel {color : black}")
         self.orient_button = QPushButton()
         self.orient_button.setStyleSheet(GLOBAL_BUTTON_DIRECTORY_STYLE) # width: 20px;height: 20px;
         self.orient_button.setFixedSize(20,15) 
         self.orient_button.clicked.connect(lambda: self.btn_select_file_pressed('*.sto'))
-        
-        # STEP2 add widgets to a layout
+        # Add widgets to a HORIZONTAL layout
         self.orient_first_line_layout = QHBoxLayout()
         self.orient_first_line_layout.addWidget(self.orient_label)
         self.orient_first_line_layout.addWidget(self.orient_text)
         self.orient_first_line_layout.addWidget(self.orient_button)
-        #------------------------------------------------------------------------------
-        
-        
-        #------------------------------------------------------------------------------
+       
         self.orient2_label = QLabel("Spaced fixed Euler angles (XYZ) order from DOT IMU Space to openSIM Space")
         self.orient_second_line_layout = QHBoxLayout()
         self.orient_second_line_layout.addWidget(self.orient2_label)
-        #------------------------------------------------------------------------------
-        
-        
-        #------------------------------------------------------------------------------
+  
         self.orient3_label = QLabel("Rotations X, Y, Z (degrees)")
         self.orient3_combo_X = QComboBox()
         self.orient3_combo_Y = QComboBox()
@@ -262,35 +247,58 @@ class InputDialog(QDialog):
         self.orient3_combo_Y.setCurrentText("0") 
         self.orient3_combo_Z.setCurrentText("0") 
 
-                        
+                      
         self.orient_third_line_layout = QHBoxLayout()
         self.orient_third_line_layout.addWidget(self.orient3_label)
         self.orient_third_line_layout.addWidget(self.orient3_combo_X)
         self.orient_third_line_layout.addWidget(self.orient3_combo_Y)
         self.orient_third_line_layout.addWidget(self.orient3_combo_Z)
 
+        self.orient_layout = QVBoxLayout()
+        self.orient_layout.addLayout(self.orient_first_line_layout)
+        self.orient_layout.addLayout(self.orient_second_line_layout)
+        self.orient_layout.addLayout(self.orient_third_line_layout)
 
+        # -- Create a groupbox
+        self.main_group_box1 = QGroupBox()
+        # -- Name groupbox
+        self.main_group_box1.setTitle("IMU Orientation Data && Transformation")
+        # -- Add layout to groupbox
+        self.main_group_box1.setLayout(self.orient_layout)
+
+
+        #------------------------------------------------------------------------------
+        # Define 'Q' widgets
         self.placement1_label = QLabel("Align IMU (name, axis)")
         self.placement1_combo_name = QComboBox()
         self.placement1_combo_axis = QComboBox()
         self.placement1_combo_axis.addItems(["x", "y", "z", "-x", "-y", "-z"])
-        #------------------------------------------------------------------------------
-        
-        #------------------------------------------------------------------------------
+
         self.placement_first_line =  QHBoxLayout()
         self.placement_first_line.addWidget(self.placement1_label)                                         
         self.placement_first_line.addWidget(self.placement1_combo_name)                                         
         self.placement_first_line.addWidget(self.placement1_combo_axis)                                         
 
         
+        self.main_layout2 = QVBoxLayout()
+        self.main_layout2.addLayout(self.placement_first_line)
+        
+        # -- Create a groupbox
+        self.main_group_box2 = QGroupBox()
+        # -- Name groupbox
+        self.main_group_box2.setTitle("IMU Placement/Heading Correction (Optional)")
+        # -- Add layout to groupbox
+        self.main_group_box2.setLayout(self.main_layout2)
+
+
+
+        #------------------------------------------------------------------------------
+        # Define 'Q' widgets
         self.runbutt_button_run = QPushButton("Run")
         self.runbutt_button_close = QPushButton("Close")
         self.runbutt_button_save = QPushButton("Save")
         
-        # self.runbutt_button_run.setCheckable(True) 
-        # self.runbutt_button_run.toggle()
-        
-        self.runbutt_button_run.setStyleSheet(GLOBAL_BUTTON_STYLE) # width: 20px;height: 20px;
+        self.runbutt_button_run.setStyleSheet(GLOBAL_BUTTON_STYLE) 
         self.runbutt_button_close.setStyleSheet(GLOBAL_BUTTON_STYLE)
         self.runbutt_button_save.setStyleSheet(GLOBAL_BUTTON_STYLE)
         
@@ -301,71 +309,37 @@ class InputDialog(QDialog):
         
         self.runbutt_button_run.clicked.connect(self.run_calibrate)
       
-        # self.thread = QtCore.QThread(self)
-        # self.worker_calibrate = Worker(self.run_calibrate)
-        # ApplicationWindow.threadpool.start(self.worker_calibrate)
-        # self.worker.moveToThread(self.thread)
-        # self.thread.started.connect(self.worker.run)
-        # self.worker.finished.connect(self.calibrate_complete)
-
         
         self.runbutt_button_close.clicked.connect(self.close) 
         self.runbutt_button_save.clicked.connect(self.save) 
-        #------------------------------------------------------------------------------
     
         self.runbutt_first_line =  QHBoxLayout()
         self.runbutt_first_line.addWidget(self.runbutt_button_run)                                         
         self.runbutt_first_line.addWidget(self.runbutt_button_close)                                         
         self.runbutt_first_line.addWidget(self.runbutt_button_save)   
                                       
-        #------------------------------------------------------------------------------
-
-        self.main_layout = QVBoxLayout()
-        self.main_layout.addLayout(self.orient_first_line_layout)
-        self.main_layout.addLayout(self.orient_second_line_layout)
-        self.main_layout.addLayout(self.orient_third_line_layout)
-       
-        #Main group box
-        self.main_group_box = QGroupBox()
-        # self.main_group_box.setStyleSheet("QGroupBox{font-size: 12px}")
-        self.main_group_box.setTitle("IMU Orientation Data && Transformation")
-        self.main_group_box.setLayout(self.main_layout)
-
-            
-
-        self.main_layout2 = QVBoxLayout()
-        self.main_layout2.addLayout(self.placement_first_line)
-    
+          
         self.main_layout3 = QVBoxLayout()
         self.main_layout3.addLayout(self.runbutt_first_line)
 
-
-
-        self.main_group_box2 = QGroupBox()
-        # self.main_group_box.setStyleSheet("QGroupBox{font-size: 12px}")
-        self.main_group_box2.setTitle("IMU Placement/Heading Correction (Optional)")
-        self.main_group_box2.setLayout(self.main_layout2)
-
-
-
+        # -- Create groupbox
         self.main_group_box3 = QGroupBox()
+        # -- Name groupbox
         self.main_group_box3.setStyleSheet("padding:0; margin:0; border:none;") # width: 20px;height: 20px;
+        # -- Add layout to groupbox
         self.main_group_box3.setLayout(self.main_layout3)
   
     
-        #Outer main layout to accomodate the group box
-        #--Create a Vbox layout for the groupboxes 
+        # -- CREATE A VERTICAL LAYOUT TO ACCOMODATE ALL THE GROUPBOXES
         self.outer_main_layout = QVBoxLayout()
         self.outer_main_layout.addWidget(self.main_group_box0)
-        self.outer_main_layout.addWidget(self.main_group_box)
+        self.outer_main_layout.addWidget(self.main_group_box1)
         self.outer_main_layout.addWidget(self.main_group_box2)
         self.outer_main_layout.addWidget(self.main_group_box3)
         
-        
+        # POST-AMBLE???!!!
         self.setLayout(self.outer_main_layout)
-
         layout = QHBoxLayout()
-
         widget = QWidget()
         widget.setLayout(layout)
     
@@ -375,14 +349,10 @@ class InputDialog(QDialog):
         self.thread.wait()
         self.runbutt_button_run.setEnabled(True)
         print("calibrate complete")
-        
-    
-    
+      
     def text_changed(self, s): # s is a str
         print(s)
-
-    # def getInputs(self):
-    #     return (self.first.text())
+        print("CHECK WHY THIS IS HERE")
     
     def btn_select_file_pressed(self, file_extension):
         self.paths = QFileDialog.getOpenFileNames(self, "Open", "C:/Users/Scott/Dropbox/Model90_1_snapshots/", file_extension )[0]
@@ -824,45 +794,333 @@ class InputDialogALL(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
         
-        # Set up some variables
         self.model_name_path = None
         self.orientation_file_path = None
-        
-        #Set icon        
+                
         self.setWindowIcon(QtGui.QIcon('./artwork/icons/dot.png'))
         
-        ### This looks like the way to implement the threading 
-        # ApplicationWindow().threadpool.start()
+        self.prnt_thrdpl = parent.threadpool
         
-        ## SET UP GUI
-        # LOAD Movella DOT csv
-        self.input_model_label = QLabel("Load Movella DOT csv")
+        #------------------------------------------------------------------------------
+        #-- Define'Q' widgets
+        self.model_label = QLabel("Model")
+        self.model_input = QLineEdit()
+        self.model_input_button = QPushButton()
+        self.model_input_button.setStyleSheet(GLOBAL_BUTTON_DIRECTORY_STYLE)
+        self.model_input_button.setFixedSize(20,15) 
+        self.model_input_button.clicked.connect(lambda: self.btn_select_file_pressed("*.osim"))
+        #-- Add them to a HORIZONTAL layout
+        self.choose_model_file_layout_0 = QHBoxLayout() # Horizontal layout
+        self.choose_model_file_layout_0.addWidget(self.model_label)
+        self.choose_model_file_layout_0.addWidget(self.model_input)
+        self.choose_model_file_layout_0.addWidget(self.model_input_button)
+        #-- Create a groubox
+        self.main_group_box0 = QGroupBox()
+        # -- Name groupbox
+        self.main_group_box0.setTitle("Model File")
+        #-- Add to layout to groupbox
+        self.main_group_box0.setLayout(self.choose_model_file_layout_0)
+           
+    
+        #------------------------------------------------------------------------------
+        # Define 'Q' widgets
+        self.orient_text = QLineEdit()
+        self.orient_text.setReadOnly(True)
+        self.orient_label = QLabel("Orientation file at placement pose")
+        self.orient_label.setStyleSheet("QLabel {color : black}")
+        self.orient_button = QPushButton()
+        self.orient_button.setStyleSheet(GLOBAL_BUTTON_DIRECTORY_STYLE) # width: 20px;height: 20px;
+        self.orient_button.setFixedSize(20,15) 
+        self.orient_button.clicked.connect(lambda: self.btn_select_file_pressed('*.sto'))
+        # Add widgets to a HORIZONTAL layout
+        self.orient_first_line_layout = QHBoxLayout()
+        self.orient_first_line_layout.addWidget(self.orient_label)
+        self.orient_first_line_layout.addWidget(self.orient_text)
+        self.orient_first_line_layout.addWidget(self.orient_button)
+       
+        self.orient2_label = QLabel("Spaced fixed Euler angles (XYZ) order from DOT IMU Space to openSIM Space")
+        self.orient_second_line_layout = QHBoxLayout()
+        self.orient_second_line_layout.addWidget(self.orient2_label)
+  
+        self.orient3_label = QLabel("Rotations X, Y, Z (degrees)")
+        self.orient3_combo_X = QComboBox()
+        self.orient3_combo_Y = QComboBox()
+        self.orient3_combo_Z = QComboBox()
+        self.orient3_combo_X.addItems(["-270", "-180", "-90", "0", "90", "180", "270", "360"])
+        self.orient3_combo_Y.addItems(["-270", "-180", "-90", "0", "90", "180", "270", "360"])
+        self.orient3_combo_Z.addItems(["-270", "-180", "-90", "0", "90", "180", "270", "360"])
+        
+        self.orient3_combo_X.currentTextChanged.connect( self.text_changed )
+        self.orient3_combo_Y.currentTextChanged.connect( self.text_changed )
+        self.orient3_combo_Z.currentTextChanged.connect( self.text_changed )
+        
+        self.orient3_combo_X.setCurrentText("-90") 
+        self.orient3_combo_Y.setCurrentText("0") 
+        self.orient3_combo_Z.setCurrentText("0") 
+
+                      
+        self.orient_third_line_layout = QHBoxLayout()
+        self.orient_third_line_layout.addWidget(self.orient3_label)
+        self.orient_third_line_layout.addWidget(self.orient3_combo_X)
+        self.orient_third_line_layout.addWidget(self.orient3_combo_Y)
+        self.orient_third_line_layout.addWidget(self.orient3_combo_Z)
+
+        self.orient_layout = QVBoxLayout()
+        self.orient_layout.addLayout(self.orient_first_line_layout)
+        self.orient_layout.addLayout(self.orient_second_line_layout)
+        self.orient_layout.addLayout(self.orient_third_line_layout)
+
+        # -- Create a groupbox
+        self.main_group_box1 = QGroupBox()
+        # -- Name groupbox
+        self.main_group_box1.setTitle("IMU Orientation Data && Transformation")
+        # -- Add layout to groupbox
+        self.main_group_box1.setLayout(self.orient_layout)
+
+
+        #------------------------------------------------------------------------------
+        # Define 'Q' widgets
+        self.placement1_label = QLabel("Align IMU (name, axis)")
+        self.placement1_combo_name = QComboBox()
+        self.placement1_combo_axis = QComboBox()
+        self.placement1_combo_axis.addItems(["x", "y", "z", "-x", "-y", "-z"])
+
+        self.placement_first_line =  QHBoxLayout()
+        self.placement_first_line.addWidget(self.placement1_label)                                         
+        self.placement_first_line.addWidget(self.placement1_combo_name)                                         
+        self.placement_first_line.addWidget(self.placement1_combo_axis)                                         
+
+        
+        self.main_layout2 = QVBoxLayout()
+        self.main_layout2.addLayout(self.placement_first_line)
+        
+        # -- Create a groupbox
+        self.main_group_box2 = QGroupBox()
+        # -- Name groupbox
+        self.main_group_box2.setTitle("IMU Placement/Heading Correction (Optional)")
+        # -- Add layout to groupbox
+        self.main_group_box2.setLayout(self.main_layout2)
+
+
+
+        #------------------------------------------------------------------------------
+        # Define 'Q' widgets
+        self.runbutt_button_run = QPushButton("Run")
+        self.runbutt_button_close = QPushButton("Close")
+        self.runbutt_button_save = QPushButton("Save")
+        
+        self.runbutt_button_run.setStyleSheet(GLOBAL_BUTTON_STYLE) 
+        self.runbutt_button_close.setStyleSheet(GLOBAL_BUTTON_STYLE)
+        self.runbutt_button_save.setStyleSheet(GLOBAL_BUTTON_STYLE)
+        
+        self.runbutt_button_run.setFixedSize(100,25) 
+        self.runbutt_button_close.setFixedSize(100,25) 
+        self.runbutt_button_save.setFixedSize(100,25) 
+        
+        
+        self.runbutt_button_run.clicked.connect(self.run_calibrate)
+      
+        
+        self.runbutt_button_close.clicked.connect(self.close) 
+        self.runbutt_button_save.clicked.connect(self.save) 
+    
+        self.runbutt_first_line =  QHBoxLayout()
+        self.runbutt_first_line.addWidget(self.runbutt_button_run)                                         
+        self.runbutt_first_line.addWidget(self.runbutt_button_close)                                         
+        self.runbutt_first_line.addWidget(self.runbutt_button_save)   
+                                      
+          
+        self.main_layout3 = QVBoxLayout()
+        self.main_layout3.addLayout(self.runbutt_first_line)
+
+        # -- Create groupbox
+        self.main_group_box3 = QGroupBox()
+        # -- Name groupbox
+        self.main_group_box3.setStyleSheet("padding:0; margin:0; border:none;") # width: 20px;height: 20px;
+        # -- Add layout to groupbox
+        self.main_group_box3.setLayout(self.main_layout3)
+        
+        
+        
+        #------------------------------------------------------------------------------
+        # Define 'Q' widgets
+        self.input_model_label = QLabel("Calibrated model")
         self.input_model_text_input = QLineEdit()
-        self.input_model_button = QPushButton("Select folder ...")
-        self.input_model_button.setFixedSize(20,15)
-        self.input_model_button.setStyleSheet(GLOBAL_BUTTON_STYLE) # width: 20px;height: 20px;
-        self.input_model_button.setFixedSize(100,30) 
-        self.input_model_button.clicked.connect(lambda: self.btn_select_file_pressed("*.csv"))
-        
-        self.select_csvs_layout = QHBoxLayout()
-        self.select_csvs_layout.addWidget(self.input_model_label)
-        self.select_csvs_layout.addWidget(self.input_model_text_input)
-        self.select_csvs_layout.addWidget(self.input_model_button)
-        
+        self.input_model_button = QPushButton()
+        self.input_model_button.setStyleSheet(GLOBAL_BUTTON_DIRECTORY_STYLE) # width: 20px;height: 20px;
+        self.input_model_button.setFixedSize(20,15) 
+        self.input_model_button.clicked.connect(lambda: self.btn_select_file_pressed("*.osim"))
+                
+        self.input_model_zero_line_layout = QHBoxLayout()
+        self.input_model_zero_line_layout.addWidget(self.input_model_label)
+        self.input_model_zero_line_layout.addWidget(self.input_model_text_input)
+        self.input_model_zero_line_layout.addWidget(self.input_model_button)
+  
+        self.input_model_layout_00 = QVBoxLayout()
+        self.input_model_layout_00.addLayout(self.input_model_zero_line_layout)
+       
+        # -- Create a groupbox
         self.main_group_box00 = QGroupBox()
-        self.main_group_box00.setLayout(self.select_csvs_layout)
+        # -- Add layout to groupbox
+        self.main_group_box00.setLayout(self.input_model_layout_00)
+  
+        #------------------------------------------------------------------------------
+        # Define 'Q' widgets
+        self.iktrial_label = QLabel("Sensor orientation file (quaternions)")
         
+        self.iktrial_zero_line_layout = QHBoxLayout()
+        self.iktrial_zero_line_layout.addWidget(self.iktrial_label)
+       
+        
+        self.iktrial_data_input = QLineEdit()
+        self.iktrial_data_input_button = QPushButton()
+        self.iktrial_data_input_button.setStyleSheet(GLOBAL_BUTTON_DIRECTORY_STYLE) # width: 20px;height: 20px;
+        self.iktrial_data_input_button.setFixedSize(20,15)
+        self.iktrial_data_input_button.clicked.connect(lambda: self.btn_select_file_pressed("*.sto"))
+        
+        
+        self.iktrial_visualize_checkbox = QCheckBox("Visualize IK?")
+        
+        # TO BE ADDED AT A LATER DATE
+        # self.iktrial_data_input_button2 = QPushButton()
+        # self.iktrial_data_input_button2.setFixedSize(110,25)
+        # self.iktrial_data_input_button2.setText('Weights...')
+        # self.iktrial_data_checkbox = QCheckBox()
+        # self.iktrial_data_checkbox.setText('Report orientation errors')
+        
+        self.iktrial_label_time_range = QLabel("Time range")
+        self.iktrial_input_from = QLineEdit("-1")
+        self.iktrial_label_to = QLabel("to")
+        self.iktrial_input_to = QLineEdit("-1")
+        self.iktrial_max_length = QLabel("Max time range:")
+    
+        self.iktrial_first_line_layout = QHBoxLayout()
+        self.iktrial_first_line_layout.addWidget(self.iktrial_data_input)
+        self.iktrial_first_line_layout.addWidget(self.iktrial_data_input_button)
+        
+        self.iktrial_first_and_a_half_line_layout = QHBoxLayout()
+        # self.iktrial_second_line_layout.addWidget(self.iktrial_data_input_button2)
+        self.iktrial_first_and_a_half_line_layout.addWidget(self.iktrial_max_length)
+        self.iktrial_first_and_a_half_line_layout.addStretch()
+        self.iktrial_first_and_a_half_line_layout.addWidget(self.iktrial_visualize_checkbox)
+        
+        # TO BE ADDED AT A LATER DATE
+        # self.iktrial_second_line_layout = QHBoxLayout()
+        # self.iktrial_second_line_layout.addWidget(self.iktrial_data_input_button2)
+        # self.iktrial_second_line_layout.addStretch()
+        # self.iktrial_second_line_layout.addWidget(self.iktrial_data_checkbox)
+        
+        self.iktrial_third_line_layout = QHBoxLayout()
+        self.iktrial_third_line_layout.addWidget(self.iktrial_label_time_range)
+        self.iktrial_third_line_layout.addWidget(self.iktrial_input_from)
+        self.iktrial_third_line_layout.addWidget(self.iktrial_label_to)
+        self.iktrial_third_line_layout.addWidget(self.iktrial_input_to)
+        # self.iktrial_third_line_layout.addWidget(self.iktrial_max_length)
+        
+        self.choose_model_file_layout_1 = QVBoxLayout()
+        self.choose_model_file_layout_1.addLayout(self.iktrial_zero_line_layout)
+        self.choose_model_file_layout_1.addLayout(self.iktrial_first_line_layout)
+
+        # TO BE ADDED AT A LATER DATE
+        # self.choose_model_file_layout_1.addLayout(self.iktrial_second_line_layout)
+        self.choose_model_file_layout_1.addLayout(self.iktrial_third_line_layout)
+        self.choose_model_file_layout_1.addLayout(self.iktrial_first_and_a_half_line_layout)
+  
+        # -- Create a groupbox
+        self.main_group_box11 = QGroupBox()
+        # -- Name groupbox
+        self.main_group_box11.setTitle("IK Trial")
+        # -- Add layout to groupbox
+        self.main_group_box11.setLayout(self.choose_model_file_layout_1)
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+        # -- CREATE A VERTICAL LAYOUT TO ACCOMODATE ALL THE GROUPBOXES
         self.outer_main_layout = QVBoxLayout()
+        self.outer_main_layout.addWidget(self.main_group_box0)
+        self.outer_main_layout.addWidget(self.main_group_box1)
+
+        self.outer_main_layout.addWidget(self.main_group_box2)
         self.outer_main_layout.addWidget(self.main_group_box00)
+        self.outer_main_layout.addWidget(self.main_group_box11)
+        self.outer_main_layout.addWidget(self.main_group_box3)
         
+        
+        # POST-AMBLE???!!!
         self.setLayout(self.outer_main_layout)
-
         layout = QHBoxLayout()
-
         widget = QWidget()
         widget.setLayout(layout)
+    
+    
+    def calibrate_complete(self):
+        self.thread.quit()
+        self.thread.wait()
+        self.runbutt_button_run.setEnabled(True)
+        print("calibrate complete")
+      
+    def text_changed(self, s): # s is a str
+        print(s)
+        print("CHECK WHY THIS IS HERE")
+    
+    def btn_select_file_pressed(self, file_extension):
+        self.paths = QFileDialog.getOpenFileNames(self, "Open", "C:/Users/Scott/Dropbox/Model90_1_snapshots/", file_extension )[0]
+        self.filename = self.paths[0].split('/')[-1]
+        # Sanity check
+        print(self.paths[0])
         
-        # ApplicationWindow.load_dot_csv(self)
+        # Here we're just reflecting the choice in the relevant text box
+        if file_extension == "*.osim":
+            # Name in open dialog
+            self.model_input.setText(self.paths[0])
+            # Set model path
+            self.model_name_path = self.paths[0]
+        else:
+            self.orient_text.setText(self.paths[0])
+            self.orientation_file_path = self.paths[0]
+            # this should return a list that we can use to populate the 
+            self.placement1_combo_name.addItems(ApplicationWindow.read_sto_header(self.paths[0]))
+            
+        # return self.filename
+    
+
+    def save(self):
+        save_path = QFileDialog.getSaveFileName(self, "Save osim","","opensim (*.osim)")[0]
+        self.model.printToXML(save_path)
+           
+    def run_calibrate(self): 
+        self.runbutt_button_run.setEnabled(False)
+        # self.thread.start()
+        # self.runbutt_button_run.setEnabled(False)
+        worker = Worker(self.process_thread)
+        self.prnt_thrdpl.start(worker)
+        worker.signals.result.connect(self.thread_finished)
+        print(self.prnt_thrdpl)
+        
+        
+        # self.model = opensense_calibrate_model(self,  self.model_name_path, self.orientation_file_path, [self.orient3_combo_X.currentText(), self.orient3_combo_Y.currentText(), self.orient3_combo_Z.currentText()], self.placement1_combo_name.currentText(), self.placement1_combo_axis.currentText()) 
+        # print("RUN CALIBRATE ENDED")
+        
+    def process_thread(self):
+        self.model = opensense_calibrate_model(self,  self.model_name_path, self.orientation_file_path, [self.orient3_combo_X.currentText(), self.orient3_combo_Y.currentText(), self.orient3_combo_Z.currentText()], self.placement1_combo_name.currentText(), self.placement1_combo_axis.currentText())
+        time.sleep(1)
+        return self.model
+    
+    def thread_finished(self,s):
+        self.runbutt_button_run.setEnabled(True)
+        print("foo")
+        print(s)
+        print(self.model)
+        print("RUN CALIBRATE ENDED")
+        
+        
 
 class InputDialogCSVCONVERT(QDialog):
     def __init__(self, parent=None):
@@ -872,7 +1130,7 @@ class InputDialogCSVCONVERT(QDialog):
         
         self.input_model_button = QPushButton("Select folder ...")
         self.input_model_button.setStyleSheet(GLOBAL_BUTTON_STYLE) # width: 20px;height: 20px;
-        self.input_model_button.setFixedSize(100,25) 
+        self.input_model_button.setFixedSize(150,30) 
         self.input_model_button.clicked.connect(lambda: self.btn_select_file_pressed("*.csv"))
         
         self.input_model_file_view = QListWidget()
@@ -1108,7 +1366,7 @@ class InputDialogCSVCONVERT(QDialog):
             fnmae.write("\n")
                 
         fnmae.close()       
-        self.populate_plotting_dropdown(DF) 
+        # self.populate_plotting_dropdown(DF) 
 
 
 
@@ -1206,6 +1464,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         self.ui = Ui_MainWindow()
         self.ui.setupUi(self)
         
+        self.ui.limits.setVisible(False)
               
         self.workingTitleText = VERSIONNAME
         self.setWindowTitle(self.workingTitleText)
@@ -1696,7 +1955,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         #               (xy)---- width -----+
         
         #### rect = patches.Rectangle((self.minnX, self.maxxY+10),  self.maxxX+10, -30, linewidth=1, edgecolor='r', facecolor='r', alpha = 0.5)
-        #### self.myFigTop.axes.add_patch(rect)
+        # self.myFigTop.axes.add_patch(rect)
         
         # self.myFigTop.drawRectangle((0,0,100,100))
         # self.show()
@@ -1924,7 +2183,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
     def show_about_dialog(self):
         self.qmb = QDialog()
         self.qmb.setWindowIcon(QtGui.QIcon('./artwork/icons/B_trans.png'))
-        self.qmb.setWindowTitle("About MOTUS")
+        self.qmb.setWindowTitle("Acerca MOTUS")
         self.qmb.resize(400, 250)
         self.qmb.setStyleSheet("background-color: white;")
         
@@ -1932,8 +2191,8 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         self.image_label = QLabel()
         self.pixmap = QPixmap('./artwork/icons/about_image.png')
         self.image_label.setPixmap(self.pixmap)
-        self.build_number_label = QLabel('Build number:  '+ BUILDNUMBER)
-        self.version_number_label = QLabel('Version number:  ' + VERSIONNUMBER)
+        self.build_number_label = QLabel('Número de compilación:  '+ BUILDNUMBER)
+        self.version_number_label = QLabel('Número de versión:  ' + VERSIONNUMBER)
                 
         self.main_layout = QVBoxLayout()
         self.main_layout.addWidget(self.image_label,alignment=Qt.AlignCenter)

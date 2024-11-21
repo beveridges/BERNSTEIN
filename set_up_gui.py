@@ -41,25 +41,25 @@ Mb_manual_list_of_devices_list = ["0,CB:43:11:E5:84:8D,Mbient_MMR_0",
 
 def setup(self):
         ## ------- MENU BAR ------- ##
-        self.file_menu = self.menuBar().addMenu("&File")
-        self.tools_menu = self.menuBar().addMenu("&Tools")
+        self.file_menu = self.menuBar().addMenu("&Archivo")
+        self.tools_menu = self.menuBar().addMenu("&Herramientas")
         
         
         # CREATE action
-        self.load_DOT_csv_action = QAction("&Convert Movella DOT .csv")
+        self.load_DOT_csv_action = QAction("&Convertir Movella DOT .csv")
         # self.load_Metawear_csv_action = QAction("&Load Metawear MMR csv")
         # self.exportSIM_action = QAction("&Export to openSIM")
         # self.exportMETAWEAR_action = QAction("&Export to openMETAWEAR")
         # self.generateReport_action = QAction("&Generate report") 
-        self.importDOTmot_action = QAction("&Import DOT .mot") 
+        self.importDOTmot_action = QAction("&Importar DOT .mot") 
         # self.importMETAWEARmot_action = QAction("&Import METAWEAR sto") 
                
         
         #---------------------------------------------------------------
         self.tools_menu.excelProcessing_action = QAction("&Add EXCEL expression")
         self.tools_menu.imuPlacer_action = QAction("&IMU Placer")
-        self.tools_menu.imuIK_action = QAction("&IMU Inverse Kinematics")
-        self.tools_menu.imuPlacer_imuIK_action = QAction("&IMU Placer && Inverse Kinematics")
+        self.tools_menu.imuIK_action = QAction("&IMU Cinemática inversa")
+        # self.tools_menu.imuPlacer_imuIK_action = QAction("&IMU Placer && Inverse Kinematics")
         
                 
         
@@ -83,7 +83,7 @@ def setup(self):
         #self.tools_menu.addAction(self.tools_menu.excelProcessing_action)
         self.tools_menu.addAction(self.tools_menu.imuPlacer_action)
         self.tools_menu.addAction(self.tools_menu.imuIK_action)
-        self.tools_menu.addAction(self.tools_menu.imuPlacer_imuIK_action)
+        # self.tools_menu.addAction(self.tools_menu.imuPlacer_imuIK_action)
      
 
         # SHORTCUT
@@ -111,7 +111,7 @@ def setup(self):
         
         self.tools_menu.imuPlacer_action.triggered.connect(self.imu_placer)
         self.tools_menu.imuIK_action.triggered.connect(self.imu_ik)
-        self.tools_menu.imuPlacer_imuIK_action.triggered.connect(self.imu_placer_imu_ik)
+        # self.tools_menu.imuPlacer_imuIK_action.triggered.connect(self.imu_placer_imu_ik)
             
         
 
@@ -139,7 +139,7 @@ def setup(self):
         # self.exportSessionDataAsXLSAction = QAction("Microsoft Excel (.xls)");
         # self.exportSessionDataAsCSVAction = QAction("CSV Tab delimted text file (.csv)");
         # ----------------------------------------------------------
-        self.exitAction = QAction("&Exit")
+        self.exitAction = QAction("&Salida")
         # ----------------------------------------------------------
         
         # --- FILE MENU ELEMENTS ---
@@ -228,9 +228,9 @@ def setup(self):
 
         
         # --- HELP MENU ---
-        self.help_menu = self.menuBar().addMenu("&Help")
+        self.help_menu = self.menuBar().addMenu("&Ayuda")
         
-        self.aboutAction = QAction("&About MOTUS")
+        self.aboutAction = QAction("&Acerca MOTUS")
         # self.helpContentsAction = QAction("&Help Contents")
         
         # --- HELP MENU ELEMENTS ---

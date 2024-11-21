@@ -140,7 +140,7 @@
             </font>
            </property>
            <property name="title">
-            <string>Plotting variables</string>
+            <string>Graficando variables</string>
            </property>
            <widget class="QLabel" name="lbl_x_axis">
             <property name="geometry">
@@ -157,7 +157,7 @@
              </font>
             </property>
             <property name="text">
-             <string>x axis</string>
+             <string>Eje x</string>
             </property>
            </widget>
            <widget class="QComboBox" name="x_axis_variable">
@@ -190,7 +190,7 @@
              </font>
             </property>
             <property name="text">
-             <string>y axis</string>
+             <string>Eje y</string>
             </property>
            </widget>
            <widget class="QComboBox" name="cbx_imported_mot">
@@ -608,7 +608,7 @@
             </font>
            </property>
            <property name="title">
-            <string>Axes limits</string>
+            <string>Límites del eje</string>
            </property>
            <widget class="QLabel" name="lbl_x_axis_3">
             <property name="geometry">
@@ -625,7 +625,7 @@
              </font>
             </property>
             <property name="text">
-             <string>x axis</string>
+             <string>Eje x</string>
             </property>
            </widget>
            <widget class="QLabel" name="lbl_y_axis_3">
@@ -643,7 +643,7 @@
              </font>
             </property>
             <property name="text">
-             <string>y axis</string>
+             <string>Eje y</string>
             </property>
            </widget>
            <widget class="QWidget" name="layoutWidget_7">
@@ -847,9 +847,9 @@
            <widget class="QPushButton" name="btn_reset_x_axis">
             <property name="geometry">
              <rect>
-              <x>144</x>
+              <x>124</x>
               <y>90</y>
-              <width>121</width>
+              <width>141</width>
               <height>31</height>
              </rect>
             </property>
@@ -859,15 +859,15 @@
              </font>
             </property>
             <property name="text">
-             <string>Reset x axis</string>
+             <string>Restablecer eje x</string>
             </property>
            </widget>
            <widget class="QPushButton" name="btn_reset_y_axis">
             <property name="geometry">
              <rect>
-              <x>144</x>
+              <x>124</x>
               <y>210</y>
-              <width>121</width>
+              <width>141</width>
               <height>31</height>
              </rect>
             </property>
@@ -877,7 +877,7 @@
              </font>
             </property>
             <property name="text">
-             <string>Reset y axis</string>
+             <string>Restablecer eje y</string>
             </property>
            </widget>
           </widget>
