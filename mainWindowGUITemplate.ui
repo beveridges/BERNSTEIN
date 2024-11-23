@@ -847,9 +847,9 @@
            <widget class="QPushButton" name="btn_reset_x_axis">
             <property name="geometry">
              <rect>
-              <x>124</x>
+              <x>114</x>
               <y>90</y>
-              <width>141</width>
+              <width>151</width>
               <height>31</height>
              </rect>
             </property>
@@ -865,9 +865,9 @@
            <widget class="QPushButton" name="btn_reset_y_axis">
             <property name="geometry">
              <rect>
-              <x>124</x>
+              <x>114</x>
               <y>210</y>
-              <width>141</width>
+              <width>151</width>
               <height>31</height>
              </rect>
             </property>

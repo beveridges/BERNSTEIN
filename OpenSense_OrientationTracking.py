@@ -62,11 +62,12 @@ def opensense_orientation_tracking(self, model_file_name, orienation_file_name, 
     else:
         resultsDirectory = 'IKResults';
     
-    # if (startTime == '-1') and (endTime == '-1'):
-    #     print("boo")
-    #     startTime = 0;
-    #     df = pd.read_csv('C:/Users/Scott/Dropbox/Model90_1_snapshots/movimiento_90.sto',header=6,sep='\t|,',engine='python')
-    #     endTime = df.iloc[[-1],[0]].iat[0,0]
+    if (startTime == '-1') and (endTime == '-1'):
+        return
+        # print("Full range")
+        # startTime = 0;
+        # df = pd.read_csv('C:/Users/Scott/Dropbox/Model90_1_snapshots/movimiento_90.sto',header=6,sep='\t|,',engine='python')
+        # endTime = df.iloc[[-1],[0]].iat[0,0]
             
     # Instantiate an InverseKinematicsTool
     imuIK = osim.IMUInverseKinematicsTool();

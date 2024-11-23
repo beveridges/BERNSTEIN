@@ -656,15 +656,16 @@ class InputDialogIK(QDialog):
         
         self.runbutt_button_run_IK = QPushButton("Run")
         self.runbutt_button_close = QPushButton("Close")
-        self.runbutt_button_save = QPushButton("Save")
+        ## ADD LATER
+        # self.runbutt_button_save = QPushButton("Save")
         
         self.runbutt_button_run_IK.setStyleSheet(GLOBAL_BUTTON_STYLE) # width: 20px;height: 20px;
         self.runbutt_button_close.setStyleSheet(GLOBAL_BUTTON_STYLE)
-        self.runbutt_button_save.setStyleSheet(GLOBAL_BUTTON_STYLE)
+        # self.runbutt_button_save.setStyleSheet(GLOBAL_BUTTON_STYLE)
         
         self.runbutt_button_run_IK.setFixedSize(100,25) 
         self.runbutt_button_close.setFixedSize(100,25) 
-        self.runbutt_button_save.setFixedSize(100,25) 
+        # self.runbutt_button_save.setFixedSize(100,25) 
         
         self.runbutt_button_run_IK.clicked.connect(self.runIK) 
         # self.thread = QtCore.QThread(self)
@@ -674,13 +675,13 @@ class InputDialogIK(QDialog):
         # self.worker.finished.connect(self.ik_complete)
         
         self.runbutt_button_close.clicked.connect(self.close) 
-        self.runbutt_button_save.clicked.connect(self.save) 
+        # self.runbutt_button_save.clicked.connect(self.save) 
         #------------------------------------------------------------------------------
     
         self.runbutt_first_line =  QHBoxLayout()
         self.runbutt_first_line.addWidget(self.runbutt_button_run_IK)                                         
         self.runbutt_first_line.addWidget(self.runbutt_button_close)                                         
-        self.runbutt_first_line.addWidget(self.runbutt_button_save)   
+        # self.runbutt_first_line.addWidget(self.runbutt_button_save)   
                                       
         #------------------------------------------------------------------------------
 
@@ -1925,7 +1926,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         df.plot(ax=self.myFigTop.axes)
          
         self.myFigTop.axes.cla()
-        self.myFigTop.axes.set_ylabel('Degrados')
+        self.myFigTop.axes.set_ylabel('Grados')
         self.myFigTop.axes.set_xlabel('Tiempo')
         
         # Setting the values in the comboboxes

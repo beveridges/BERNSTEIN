@@ -57,9 +57,9 @@ def setup(self):
         
         #---------------------------------------------------------------
         self.tools_menu.excelProcessing_action = QAction("&Add EXCEL expression")
-        self.tools_menu.imuPlacer_action = QAction("&IMU Placer")
+        self.tools_menu.imuPlacer_action = QAction("&IMU Posicionamiento")
         self.tools_menu.imuIK_action = QAction("&IMU Cinemática inversa")
-        # self.tools_menu.imuPlacer_imuIK_action = QAction("&IMU Placer && Inverse Kinematics")
+        self.tools_menu.imuPlacer_imuIK_action = QAction("&IMU Placer && Inverse Kinematics")
         
                 
         
@@ -83,7 +83,7 @@ def setup(self):
         #self.tools_menu.addAction(self.tools_menu.excelProcessing_action)
         self.tools_menu.addAction(self.tools_menu.imuPlacer_action)
         self.tools_menu.addAction(self.tools_menu.imuIK_action)
-        # self.tools_menu.addAction(self.tools_menu.imuPlacer_imuIK_action)
+        self.tools_menu.addAction(self.tools_menu.imuPlacer_imuIK_action)
      
 
         # SHORTCUT
@@ -111,7 +111,7 @@ def setup(self):
         
         self.tools_menu.imuPlacer_action.triggered.connect(self.imu_placer)
         self.tools_menu.imuIK_action.triggered.connect(self.imu_ik)
-        # self.tools_menu.imuPlacer_imuIK_action.triggered.connect(self.imu_placer_imu_ik)
+        self.tools_menu.imuPlacer_imuIK_action.triggered.connect(self.imu_placer_imu_ik)
             
         
 
@@ -139,7 +139,7 @@ def setup(self):
         # self.exportSessionDataAsXLSAction = QAction("Microsoft Excel (.xls)");
         # self.exportSessionDataAsCSVAction = QAction("CSV Tab delimted text file (.csv)");
         # ----------------------------------------------------------
-        self.exitAction = QAction("&Salida")
+        self.exitAction = QAction("&Salir")
         # ----------------------------------------------------------
         
         # --- FILE MENU ELEMENTS ---
