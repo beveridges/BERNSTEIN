@@ -1465,7 +1465,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         self.ui = Ui_MainWindow()
         self.ui.setupUi(self)
         
-        self.ui.limits.setVisible(False)
+        # self.ui.limits.setVisible(False)
               
         self.workingTitleText = VERSIONNAME
         self.setWindowTitle(self.workingTitleText)
@@ -1887,62 +1887,66 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         
         print("populate ok")
  
-    def import_dot_mot(self):
+    def load_dot_mot(self):
         
         # This import .mot file in for plotting
         path = QFileDialog.getOpenFileNames(self, "Open", "C:\\Users\\Scott\Dropbox\\Model90_1_snapshots", "*.mot" )[0]
         
         # Read mot file 
         self.imported_MOT = pd.read_csv(path[0],skiprows=6,sep='\t')
-                        
-        # Get list of column names
-        column_names = list(self.imported_MOT.columns.values)
         
-        # Add column names to combobox
-        self.ui.cbx_imported_mot.addItems(column_names)
+        #This is called the first time the combo box is loaded
+        self.plot_mot()
+                        
         
     def plot_spinbox_changed(self):  
         #This is called the first time the combo box is loaded
+        
         self.plot_mot()
+                
 
     def plot_mot(self): 
+
+        # Get list of column names
+        column_names = list(self.imported_MOT.columns.values)
+        # Add column names to combobox
+        self.ui.cbx_imported_mot_x.addItem('Tiempo')
+        self.ui.cbx_imported_mot_x.setEnabled(False)
+        column_names.remove('time')       
+        self.ui.cbx_imported_mot_y.addItems(column_names)
+
         
         self.toolbar.setVisible(True)        
         self.myFigTop.setVisible(True)
         
-        self.ui.x_axis_variable.addItem("Tiempo")
+        # self.ui.cbx_x_axis_variable.addItem("Tiempo")
         
         # Initial imported values
-        df = self.imported_MOT[[self.ui.cbx_imported_mot.currentText()]]
+        # df = self.imported_MOT[[self.ui.cbx_imported_mot.currentText()]]
+        df = pd.DataFrame(self.imported_MOT, columns = ['time', self.ui.cbx_imported_mot_y.currentText()])
         
-        # Get the Y maximums and minimums      
-        self.minnY = np.round(df.min().iloc[0]).astype(int)
-        self.maxxY = np.round(df.max().iloc[0]).astype(int)
+        # # Get the Y maximums and minimums      
+        # self.minnY = np.round(df.min().iloc[0]).astype(int)
+        # self.maxxY = np.round(df.max().iloc[0]).astype(int)
 
-        # Get the X maximums and minimums      
-        self.minnX = 0
-        self.maxxX = df.size
+
         
-        df.plot(ax=self.myFigTop.axes)
+        
+        
+        # df.plot(ax=self.myFigTop.axes)
          
         self.myFigTop.axes.cla()
-        self.myFigTop.axes.set_ylabel('Grados')
-        self.myFigTop.axes.set_xlabel('Tiempo')
+        # self.myFigTop.axes.set_ylabel('Grados')
+        # self.myFigTop.axes.set_xlabel('Tiempo')
         
-        # Setting the values in the comboboxes
-        self.ui.y_axis_max.setValue(self.maxxY+10)
-        self.ui.y_axis_min.setValue(self.minnY-10)
-
-        self.ui.x_axis_max.setValue(self.maxxX+10)
-        self.ui.x_axis_min.setValue(self.minnX-10)
+        # # Set the actual y limits in the graph
+        # self.myFigTop.axes.set_ylim(self.minnY, self.maxxY)
         
-        # Set the actual y limits in the graph
-        self.myFigTop.axes.set_ylim(self.minnY-10, self.maxxY+10)
-        
-        # Set the actual x limits in the graph
-        self.myFigTop.axes.set_xlim(self.minnX-10, self.maxxX+10)
+        # # Set the actual x limits in the graph
+        # self.myFigTop.axes.set_xlim(self.minnX, self.maxxX)
                    
-        df.plot(ax=self.myFigTop.axes)
+       
+        df.plot(ax = self.myFigTop.axes, xlabel='Tiempo (s)', x='time', ylabel='Degrados (°)', y=self.ui.cbx_imported_mot_y.currentText())
         
         self.myFigTop.axes.axes.grid(True)
         self.myFigTop.draw()
@@ -1955,7 +1959,40 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         #                |                  |
         #               (xy)---- width -----+
         
-        #### rect = patches.Rectangle((self.minnX, self.maxxY+10),  self.maxxX+10, -30, linewidth=1, edgecolor='r', facecolor='r', alpha = 0.5)
+        
+        
+        # Setting the values in the comboboxes
+        self.ui.dsb_x_axis_max.setValue(self.myFigTop.axes.get_xlim()[1])
+        self.ui.dsb_x_axis_min.setValue(self.myFigTop.axes.get_xlim()[0])
+        self.ui.dsb_y_axis_max.setValue(self.myFigTop.axes.get_ylim()[1])
+        self.ui.dsb_y_axis_min.setValue(self.myFigTop.axes.get_ylim()[0])
+        
+        # Get the X maximums and minimums      
+        self.maxxX = self.myFigTop.axes.get_xlim()[1]
+        self.minnX = self.myFigTop.axes.get_xlim()[0]
+        
+        
+        # Get the Y maximums and minimums      
+        self.maxxY = self.myFigTop.axes.get_ylim()[1]
+        self.minnY = self.myFigTop.axes.get_ylim()[0]
+        
+        
+        
+        # self.ui.y_axis_max.setDecimals(self.myFigTop.axes.get_ylim()[1])
+        
+
+        # self.ui.x_axis_max.setValue(self.maxxX+10)
+        # self.ui.x_axis_min.setValue(self.minnX-10)
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        # rect = patches.Rectangle((self.minnX, self.maxxY+10),  self.maxxX+10, -30, linewidth=1, edgecolor='#ffa836', facecolor='#ffa836', alpha = 0.5)
         # self.myFigTop.axes.add_patch(rect)
         
         # self.myFigTop.drawRectangle((0,0,100,100))
@@ -2001,23 +2038,24 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         # self.myFigTop.draw()
     
     def main_reset_x_axis(self):
-        self.myFigTop.axes.set_xlim(self.minnX-10, self.maxxX+10)
+        self.myFigTop.axes.set_xlim(self.minnX, self.maxxX)
+        self.ui.dsb_x_axis_max.setValue(self.maxxX)
+        self.ui.dsb_x_axis_min.setValue(self.minnX)
         self.myFigTop.draw()
         
     def main_reset_y_axis(self):
-        self.myFigTop.axes.set_ylim(self.minnY-10, self.maxxY+10)
+        self.myFigTop.axes.set_ylim(self.minnY, self.maxxY)
+        self.ui.dsb_y_axis_max.setValue(self.maxxY)
+        self.ui.dsb_y_axis_min.setValue(self.minnY)
         self.myFigTop.draw()
      
     def extremo_min_change(self):
         # rect = patches.Rectangle((self.minnX, self.maxxY+10),  self.maxxX+10, self.extremo_min.value() , linewidth=1, edgecolor='r', facecolor='r', alpha = 0.5)
         # self.myFigTop.axes.add_patch(rect)
-        print("boo")
-     
+        print("extremo_min_change")
+    
         
-     
-        
-     
-        
+    
     def csv_converter(self):
         dialog = InputDialogCSVCONVERT()
         dialog.setWindowTitle("Movella DOT csv conversion")
@@ -2044,19 +2082,19 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         dialog.exec()
    
     def y_axis_max_change(self):
-        self.myFigTop.axes.set_ylim(self.ui.y_axis_min.value(),self.ui.y_axis_max.value())
+        self.myFigTop.axes.set_ylim(self.ui.dsb_y_axis_min.value(),self.ui.dsb_y_axis_max.value())
         self.myFigTop.draw_idle()
               
     def y_axis_min_change(self):
-        self.myFigTop.axes.set_ylim(self.ui.y_axis_min.value(),self.ui.y_axis_max.value())
+        self.myFigTop.axes.set_ylim(self.ui.dsb_y_axis_min.value(),self.ui.dsb_y_axis_max.value())
         self.myFigTop.draw_idle()   
     
     def x_axis_max_change(self):
-        self.myFigTop.axes.set_xlim(self.ui.x_axis_min.value(),self.ui.x_axis_max.value())
+        self.myFigTop.axes.set_xlim(self.ui.dsb_x_axis_min.value(),self.ui.dsb_x_axis_max.value())
         self.myFigTop.draw_idle() 
     
     def x_axis_min_change(self):
-        self.myFigTop.axes.set_xlim(self.ui.x_axis_min.value(),self.ui.x_axis_max.value())
+        self.myFigTop.axes.set_xlim(self.ui.dsb_x_axis_min.value(),self.ui.dsb_x_axis_max.value())
         self.myFigTop.draw_idle() 
 
         

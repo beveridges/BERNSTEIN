@@ -100,7 +100,7 @@ def setup(self):
         # self.exportMETAWEAR_action.triggered.connect(self.create_metawear)
         
         # self.importMETAWEARmot_action.triggered.connect(self.import_metawear_mot)
-        self.importDOTmot_action.triggered.connect(self.import_dot_mot)
+        self.importDOTmot_action.triggered.connect(self.load_dot_mot)
         
         
         # self.generateReport_action.triggered.connect(self.generate_report)
@@ -248,7 +248,8 @@ def setup(self):
         
         # Plotting dropdown callbacks
         # self.ui.cbx_imported_mot.addItems(m5_manual_list_of_devices_list)
-        self.ui.cbx_imported_mot.currentTextChanged.connect(self.plot_spinbox_changed)
+        self.ui.cbx_imported_mot_x.currentTextChanged.connect(self.plot_spinbox_changed)
+        self.ui.cbx_imported_mot_y.currentTextChanged.connect(self.plot_spinbox_changed)
         
         
         # self.ui.btn_BTN2.clicked.connect(self.just_a_test)
@@ -320,10 +321,13 @@ def setup(self):
         self.help_menu.menuAction().setVisible(True)
         
         
-        self.ui.y_axis_max.valueChanged.connect(self.y_axis_max_change)
-        self.ui.y_axis_min.valueChanged.connect(self.y_axis_min_change)
-        self.ui.x_axis_max.valueChanged.connect(self.x_axis_max_change)
-        self.ui.x_axis_min.valueChanged.connect(self.x_axis_min_change)
+        self.ui.dsb_y_axis_max.valueChanged.connect(self.y_axis_max_change)
+        self.ui.dsb_y_axis_min.valueChanged.connect(self.y_axis_min_change)
+       
+        self.ui.dsb_x_axis_max.valueChanged.connect(self.x_axis_max_change)
+        self.ui.dsb_x_axis_min.valueChanged.connect(self.x_axis_min_change) 
+       
+        
         
         self.ui.extremo_min.valueChanged.connect(self.extremo_min_change)
 
