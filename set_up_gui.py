@@ -246,8 +246,7 @@ def setup(self):
         self.aboutAction.triggered.connect(self.show_about_dialog)
         
         
-        # Plotting dropdown callbacks
-        # self.ui.cbx_imported_mot.addItems(m5_manual_list_of_devices_list)
+        # _GRAFICANDO VARIABLES_
         self.ui.cbx_imported_mot_x.currentTextChanged.connect(self.plot_spinbox_changed)
         self.ui.cbx_imported_mot_y.currentTextChanged.connect(self.plot_spinbox_changed)
         
@@ -321,6 +320,22 @@ def setup(self):
         self.help_menu.menuAction().setVisible(True)
         
         
+        
+        # _GRAFICANDO_
+        self.ui.spb_label_size.valueChanged.connect(self.label_size_change)
+        self.ui.spb_tick_size.valueChanged.connect(self.tick_size_change)
+        
+        self.ui.led_legend_text.textEdited.connect(self.legend_text_change)
+        self.ui.spb_legend_text_size.valueChanged.connect(self.legend_size_change)
+
+        # _LIMITES_
+        self.ui.extremo_min.valueChanged.connect(self.extremo_min_change)
+
+        self.ui.btn_reset_x_axis.clicked.connect(self.main_reset_x_axis)
+        self.ui.btn_reset_y_axis.clicked.connect(self.main_reset_y_axis)
+
+                
+        # _LIMITES DE EJE_
         self.ui.dsb_y_axis_max.valueChanged.connect(self.y_axis_max_change)
         self.ui.dsb_y_axis_min.valueChanged.connect(self.y_axis_min_change)
        
@@ -328,9 +343,4 @@ def setup(self):
         self.ui.dsb_x_axis_min.valueChanged.connect(self.x_axis_min_change) 
        
         
-        
-        self.ui.extremo_min.valueChanged.connect(self.extremo_min_change)
-
-        self.ui.btn_reset_x_axis.clicked.connect(self.main_reset_x_axis)
-        self.ui.btn_reset_y_axis.clicked.connect(self.main_reset_y_axis)
 

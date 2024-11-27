@@ -1903,6 +1903,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         #This is called the first time the combo box is loaded
         
         self.plot_mot()
+        print("-- plot_spinbox_changed --")
                 
 
     def plot_mot(self): 
@@ -1916,41 +1917,91 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         self.ui.cbx_imported_mot_y.addItems(column_names)
 
         
+        for z in self.ui._GRAFICANDO_.findChildren(QtWidgets.QSpinBox):
+            z.setValue(12)
+            z.setMaximum(18)
+            z.setMinimum(9)
+        
+        
+        self.ui.spb_thickness_of_line.setMaximum(6)
+        self.ui.spb_thickness_of_line.setMinimum(2)
+        self.ui.spb_thickness_of_line.setValue(2)
+        
         self.toolbar.setVisible(True)        
         self.myFigTop.setVisible(True)
         
-        # self.ui.cbx_x_axis_variable.addItem("Tiempo")
-        
-        # Initial imported values
-        # df = self.imported_MOT[[self.ui.cbx_imported_mot.currentText()]]
         df = pd.DataFrame(self.imported_MOT, columns = ['time', self.ui.cbx_imported_mot_y.currentText()])
         
-        # # Get the Y maximums and minimums      
-        # self.minnY = np.round(df.min().iloc[0]).astype(int)
-        # self.maxxY = np.round(df.max().iloc[0]).astype(int)
-
-
-        
-        
-        
-        # df.plot(ax=self.myFigTop.axes)
-         
         self.myFigTop.axes.cla()
-        # self.myFigTop.axes.set_ylabel('Grados')
-        # self.myFigTop.axes.set_xlabel('Tiempo')
         
-        # # Set the actual y limits in the graph
-        # self.myFigTop.axes.set_ylim(self.minnY, self.maxxY)
+        # ### THE PLOTTING ###
+        # df.plot(ax = self.myFigTop.axes, x='time', y=self.ui.cbx_imported_mot_y.currentText())
         
-        # # Set the actual x limits in the graph
-        # self.myFigTop.axes.set_xlim(self.minnX, self.maxxX)
-                   
+        # self.myFigTop.axes.axes.grid(True)
+        # # self.myFigTop.xlabel(fontsize = 24)
+        
+        # self.myFigTop.draw()
+        
        
-        df.plot(ax = self.myFigTop.axes, xlabel='Tiempo (s)', x='time', ylabel='Degrados (°)', y=self.ui.cbx_imported_mot_y.currentText())
+        self.maxxY = (df.loc[:,self.ui.cbx_imported_mot_y.currentText()].max()) + 5
+        self.minnY = (df.loc[:,self.ui.cbx_imported_mot_y.currentText()].min()) - 5
+        
+        self.maxxX = self.myFigTop.axes.get_xlim()[1]
+        self.minnX = self.myFigTop.axes.get_xlim()[0]
+
+
+        # Setting the values in the comboboxes        
+        self.ui.dsb_y_axis_max.setValue(self.maxxY)
+        self.ui.dsb_y_axis_min.setValue(self.minnY)
+
+        self.ui.dsb_x_axis_max.setValue(self.maxxX)
+        self.ui.dsb_x_axis_min.setValue(self.minnX)
+        
+        # Set limits on plot
+        self.myFigTop.axes.set_ylim(self.minnY, self.maxxY)
+        
+        ### THE PLOTTING ###
+        df.plot(ax = self.myFigTop.axes, x='time', y=self.ui.cbx_imported_mot_y.currentText(),linewidth=self.ui.spb_thickness_of_line.value())
         
         self.myFigTop.axes.axes.grid(True)
+        # self.myFigTop.xlabel(fontsize = 24)
+        
         self.myFigTop.draw()
         
+        
+        
+        
+        
+        # Get the X maximums and minimums      
+        # self.maxxX = self.myFigTop.axes.get_xlim()[1]
+        # self.minnX = self.myFigTop.axes.get_xlim()[0]
+        
+        
+        # # Get the Y maximums and minimums      
+        # self.maxxY = self.myFigTop.axes.get_ylim()[1]
+        # self.minnY = self.myFigTop.axes.get_ylim()[0]
+
+
+        
+        
+
+            
+        self.myFigTop.axes.set_xlabel('Tiempo (s)', fontsize=self.ui.spb_label_size.value())
+        self.myFigTop.axes.set_ylabel('Degrados (°)', fontsize=self.ui.spb_label_size.value())
+        self.myFigTop.axes.tick_params(axis='both', labelsize=self.ui.spb_tick_size.value())
+        
+
+        self.ui.led_legend_text.setText(self.ui.cbx_imported_mot_y.currentText())
+        self.myFigTop.axes.legend([self.ui.led_legend_text.text()],fontsize=self.ui.spb_legend_text_size.value())
+    
+
+        
+        
+        
+        
+        
+        
+                
         
         # class matplotlib.patches.Rectangle(xy, width, height, *, angle=0.0, rotation_point='xy', **kwargs)
         #                +------------------+
@@ -1960,43 +2011,17 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         #               (xy)---- width -----+
         
         
-        
-        # Setting the values in the comboboxes
-        self.ui.dsb_x_axis_max.setValue(self.myFigTop.axes.get_xlim()[1])
-        self.ui.dsb_x_axis_min.setValue(self.myFigTop.axes.get_xlim()[0])
-        self.ui.dsb_y_axis_max.setValue(self.myFigTop.axes.get_ylim()[1])
-        self.ui.dsb_y_axis_min.setValue(self.myFigTop.axes.get_ylim()[0])
-        
-        # Get the X maximums and minimums      
-        self.maxxX = self.myFigTop.axes.get_xlim()[1]
-        self.minnX = self.myFigTop.axes.get_xlim()[0]
-        
-        
-        # Get the Y maximums and minimums      
-        self.maxxY = self.myFigTop.axes.get_ylim()[1]
-        self.minnY = self.myFigTop.axes.get_ylim()[0]
-        
-        
-        
-        # self.ui.y_axis_max.setDecimals(self.myFigTop.axes.get_ylim()[1])
-        
-
-        # self.ui.x_axis_max.setValue(self.maxxX+10)
-        # self.ui.x_axis_min.setValue(self.minnX-10)
-        
-        
-        
-        
-        
-        
-        
-        
-        
         # rect = patches.Rectangle((self.minnX, self.maxxY+10),  self.maxxX+10, -30, linewidth=1, edgecolor='#ffa836', facecolor='#ffa836', alpha = 0.5)
         # self.myFigTop.axes.add_patch(rect)
         
         # self.myFigTop.drawRectangle((0,0,100,100))
         # self.show()
+
+
+
+
+
+
 
         # ####### FIX THE TOOLBAR PROBLEM        
         # toolbar = NavigationToolbar(self.myFigTop, self)
@@ -2054,7 +2079,29 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         # self.myFigTop.axes.add_patch(rect)
         print("extremo_min_change")
     
+    def label_size_change(self):
+        self.myFigTop.axes.set_xlabel('Tiempo (s)', fontsize=self.ui.spb_label_size.value())
+        self.myFigTop.axes.set_ylabel('Degrados (°)', fontsize=self.ui.spb_label_size.value())
+        self.myFigTop.draw()
+    
+    def tick_size_change(self):
+        self.myFigTop.axes.tick_params(axis='both', labelsize=self.ui.spb_tick_size.value())
+        self.myFigTop.draw()
+    
+    def legend_size_change(self):
+        self.myFigTop.axes.legend([self.ui.led_legend_text.text()],fontsize=self.ui.spb_legend_text_size.value())
+        self.myFigTop.draw()
         
+    def legend_text_change(self):
+        self.myFigTop.axes.legend([self.ui.led_legend_text.text()],fontsize=self.ui.spb_legend_text_size.value())
+        # self.myFigTop.axes.legend([self.ui.led_legend_text.text()],fontsize=12)
+        self.myFigTop.draw()
+    
+    
+    
+    
+    
+    
     
     def csv_converter(self):
         dialog = InputDialogCSVCONVERT()
