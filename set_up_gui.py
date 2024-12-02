@@ -247,7 +247,7 @@ def setup(self):
         
         
         # _GRAFICANDO VARIABLES_
-        self.ui.cbx_imported_mot_x.currentTextChanged.connect(self.plot_spinbox_changed)
+        # self.ui.cbx_imported_mot_x.currentTextChanged.connect(self.plot_spinbox_changed)
         self.ui.cbx_imported_mot_y.currentTextChanged.connect(self.plot_spinbox_changed)
         
         
@@ -327,9 +327,12 @@ def setup(self):
         
         self.ui.led_legend_text.textEdited.connect(self.legend_text_change)
         self.ui.spb_legend_text_size.valueChanged.connect(self.legend_size_change)
+        
+        self.ui.spb_thickness_of_line.valueChanged.connect(self.line_thickness_change)
 
         # _LIMITES_
         self.ui.extremo_min.valueChanged.connect(self.extremo_min_change)
+        self.ui.cbx_MEDIO.stateChanged.connect(self.update_medio_top_state)
 
         self.ui.btn_reset_x_axis.clicked.connect(self.main_reset_x_axis)
         self.ui.btn_reset_y_axis.clicked.connect(self.main_reset_y_axis)

@@ -1895,6 +1895,9 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         # Read mot file 
         self.imported_MOT = pd.read_csv(path[0],skiprows=6,sep='\t')
         
+        # Initialize the plot size variables
+        self.initialize_graph_sizes()
+        
         #This is called the first time the combo box is loaded
         self.plot_mot()
                         
@@ -1902,11 +1905,14 @@ class ApplicationWindow(QtWidgets.QMainWindow):
     def plot_spinbox_changed(self):  
         #This is called the first time the combo box is loaded
         
+        self.rect.remove()
         self.plot_mot()
-        print("-- plot_spinbox_changed --")
+        # print("-- plot_spinbox_changed --")
                 
 
     def plot_mot(self): 
+        
+        plot_offset = 3
 
         # Get list of column names
         column_names = list(self.imported_MOT.columns.values)
@@ -1915,58 +1921,120 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         self.ui.cbx_imported_mot_x.setEnabled(False)
         column_names.remove('time')       
         self.ui.cbx_imported_mot_y.addItems(column_names)
-
         
-        for z in self.ui._GRAFICANDO_.findChildren(QtWidgets.QSpinBox):
-            z.setValue(12)
-            z.setMaximum(18)
-            z.setMinimum(9)
-        
-        
-        self.ui.spb_thickness_of_line.setMaximum(6)
-        self.ui.spb_thickness_of_line.setMinimum(2)
-        self.ui.spb_thickness_of_line.setValue(2)
         
         self.toolbar.setVisible(True)        
         self.myFigTop.setVisible(True)
         
+        self.myFigTop.axes.cla()
+
+
         df = pd.DataFrame(self.imported_MOT, columns = ['time', self.ui.cbx_imported_mot_y.currentText()])
         
-        self.myFigTop.axes.cla()
+        self.maxxY = (df.loc[:,self.ui.cbx_imported_mot_y.currentText()].max()) + plot_offset
+        self.minnY = (df.loc[:,self.ui.cbx_imported_mot_y.currentText()].min()) - plot_offset
+        self.maxxX = (df.loc[:,'time'].max()) + plot_offset
+        self.minnX = (df.loc[:,'time'].min()) - plot_offset
+        
+        print('minnx', self.minnX)
+        print('maxxx', self.maxxX)
+        print('minny', self.maxxY)
+        print('maxxy', self.minnY)
+        
+        
+        # Set limits on plot
+        self.myFigTop.axes.set_ylim(self.minnY, self.maxxY)
+        self.myFigTop.axes.set_xlim(self.minnX, self.maxxX)
+        
+        # Setting the values in the comboboxes        
+        self.ui.dsb_y_axis_max.setValue(self.maxxY)
+        self.ui.dsb_y_axis_min.setValue(self.minnY)
+        self.ui.dsb_x_axis_max.setValue(self.maxxX)
+        self.ui.dsb_x_axis_min.setValue(self.minnX)
+        
+        # self.maxxX = self.myFigTop.axes.get_xlim()[1]
+        # self.minnX = self.myFigTop.axes.get_xlim()[0]
+
+
+        
+
+
+        
+                
+        ### THE PLOTTING ###
+        df.plot(ax = self.myFigTop.axes, x='time', y=self.ui.cbx_imported_mot_y.currentText(), linewidth=self.ui.spb_thickness_of_line.value())
+        
+        self.myFigTop.axes.axes.grid(True)
+
+        
+        self.myFigTop.axes.set_xlabel('Tiempo (s)', fontsize=self.ui.spb_label_size.value())
+        self.myFigTop.axes.set_ylabel('Degrados (°)', fontsize=self.ui.spb_label_size.value())
+        self.myFigTop.axes.tick_params(axis='both', labelsize=self.ui.spb_tick_size.value())
+
+
+        # self.myFigTop.xlabel(fontsize = 24)
+        
+        
+         # class matplotlib.patches.Rectangle(xy, width, height, *, angle=0.0, rotation_point='xy', **kwargs)
+         #                +------------------+
+         #                |                  |
+         #              height               |   
+         #                |                  |
+         #               (xy)---- width -----+
+        
+        
+        self.range_offset = round((self.maxxY - self.minnY)/5)
+        print(self.range_offset)
+        
+        
+        self.myFigTop.axes.axhline(y = self.maxxY - self.range_offset,color = 'r', linestyle = '-')
+        self.myFigTop.axes.axhline(y = self.minnY + self.range_offset,color = 'r', linestyle = '-')
+        # self.myFigTop.axes.arrow(30, self.maxxY - self.range_offset, 0, 2, color='b', head_width = 2, width = 2)
+        
+        # self.myFigTop.axes.annotate("Flexion (+)", xy= (0, self.maxxY - self.range_offset), xytext=(0, 0), arrowprops=dict(arrowstyle="-|>", mutation_scale=100, linewidth=6))
+        
+        self.rect = patches.Rectangle((self.minnX, self.maxxY),  self.maxxX+10, -1*self.range_offset, linewidth=1, edgecolor='#ffa836', facecolor='#ffa836', alpha = 0.5)        
+        rect2 = patches.Rectangle((self.minnX,  self.maxxY - self.range_offset),  self.maxxX+10, -1*(self.range_offset), linewidth=1, edgecolor='#ffe060', facecolor='#ffe060', alpha = 0.5)
+        rect3 = patches.Rectangle((self.minnX,  self.minnY + self.range_offset),  self.maxxX+10, (self.range_offset), linewidth=1, edgecolor='#ffe060', facecolor='#ffe060', alpha = 0.5)
+        rect4 = patches.Rectangle((self.minnX,  self.minnY),  self.maxxX+10, (self.range_offset), linewidth=1, edgecolor='#ffa836', facecolor='#ffa836', alpha = 0.5)
+        
+        
+        
+        
+        self.myFigTop.axes.add_patch(self.rect)
+        self.myFigTop.axes.add_patch(rect2)
+        self.myFigTop.axes.add_patch(rect3)
+        self.myFigTop.axes.add_patch(rect4)
+        
+        
+        
+        self.show()
+
+        self.ui.led_legend_text.setText(self.ui.cbx_imported_mot_y.currentText())
+        self.myFigTop.axes.legend([self.ui.led_legend_text.text()],fontsize=self.ui.spb_legend_text_size.value(), loc='upper right')
+        
+        
+        self.myFigTop.draw()
+        
+
+        
+
+
+
+
+        
+
+        
+        
+        # self.myFigTop.axes.set_ylim(-10, 10)
         
         # ### THE PLOTTING ###
-        # df.plot(ax = self.myFigTop.axes, x='time', y=self.ui.cbx_imported_mot_y.currentText())
+        # df.plot(ax = self.myFigTop.axes, x='time', y=self.ui.cbx_imported_mot_y.currentText(),linewidth=self.ui.spb_thickness_of_line.value())
         
         # self.myFigTop.axes.axes.grid(True)
         # # self.myFigTop.xlabel(fontsize = 24)
         
         # self.myFigTop.draw()
-        
-       
-        self.maxxY = (df.loc[:,self.ui.cbx_imported_mot_y.currentText()].max()) + 5
-        self.minnY = (df.loc[:,self.ui.cbx_imported_mot_y.currentText()].min()) - 5
-        
-        self.maxxX = self.myFigTop.axes.get_xlim()[1]
-        self.minnX = self.myFigTop.axes.get_xlim()[0]
-
-
-        # Setting the values in the comboboxes        
-        self.ui.dsb_y_axis_max.setValue(self.maxxY)
-        self.ui.dsb_y_axis_min.setValue(self.minnY)
-
-        self.ui.dsb_x_axis_max.setValue(self.maxxX)
-        self.ui.dsb_x_axis_min.setValue(self.minnX)
-        
-        # Set limits on plot
-        self.myFigTop.axes.set_ylim(self.minnY, self.maxxY)
-        
-        ### THE PLOTTING ###
-        df.plot(ax = self.myFigTop.axes, x='time', y=self.ui.cbx_imported_mot_y.currentText(),linewidth=self.ui.spb_thickness_of_line.value())
-        
-        self.myFigTop.axes.axes.grid(True)
-        # self.myFigTop.xlabel(fontsize = 24)
-        
-        self.myFigTop.draw()
         
         
         
@@ -1981,18 +2049,10 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         # self.maxxY = self.myFigTop.axes.get_ylim()[1]
         # self.minnY = self.myFigTop.axes.get_ylim()[0]
 
+           
 
-        
-        
 
-            
-        self.myFigTop.axes.set_xlabel('Tiempo (s)', fontsize=self.ui.spb_label_size.value())
-        self.myFigTop.axes.set_ylabel('Degrados (°)', fontsize=self.ui.spb_label_size.value())
-        self.myFigTop.axes.tick_params(axis='both', labelsize=self.ui.spb_tick_size.value())
-        
 
-        self.ui.led_legend_text.setText(self.ui.cbx_imported_mot_y.currentText())
-        self.myFigTop.axes.legend([self.ui.led_legend_text.text()],fontsize=self.ui.spb_legend_text_size.value())
     
 
         
@@ -2003,21 +2063,16 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         
                 
         
-        # class matplotlib.patches.Rectangle(xy, width, height, *, angle=0.0, rotation_point='xy', **kwargs)
-        #                +------------------+
-        #                |                  |
-        #              height               |   
-        #                |                  |
-        #               (xy)---- width -----+
+
         
         
-        # rect = patches.Rectangle((self.minnX, self.maxxY+10),  self.maxxX+10, -30, linewidth=1, edgecolor='#ffa836', facecolor='#ffa836', alpha = 0.5)
-        # self.myFigTop.axes.add_patch(rect)
-        
-        # self.myFigTop.drawRectangle((0,0,100,100))
-        # self.show()
 
 
+        # print('---------------------------')
+        # print(self.maxxY)
+        # print(self.minnY)
+        # print(-1*(self.maxxY - self.minnY)/5)
+        # print('---------------------------')
 
 
 
@@ -2054,13 +2109,27 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         # self.ui.y_axis_min.setValue(np.int_(a))
         
             
-        # print(a)
+        # print('boo')
 
         
         # df.plot(ax=self.myFigTop.axes)
         
         # self.myFigTop.axes.axes.grid(True)
         # self.myFigTop.draw()
+    
+    def initialize_graph_sizes(self):
+        # Initialize    
+        for z in self.ui._GRAFICANDO_.findChildren(QtWidgets.QSpinBox):
+            z.setValue(12)
+            z.setMaximum(18)
+            z.setMinimum(9)
+                
+        self.ui.spb_thickness_of_line.setMaximum(6)
+        self.ui.spb_thickness_of_line.setMinimum(2)
+        self.ui.spb_thickness_of_line.setValue(2)
+        # Set default number in item list
+        self.ui.cbx_imported_mot_y.setCurrentIndex(0)
+    
     
     def main_reset_x_axis(self):
         self.myFigTop.axes.set_xlim(self.minnX, self.maxxX)
@@ -2074,6 +2143,15 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         self.ui.dsb_y_axis_min.setValue(self.minnY)
         self.myFigTop.draw()
      
+    
+    def update_medio_top_state(self):
+        if self.ui.cbx_MEDIO.isChecked():
+           print('checked')
+        else:
+            print('not checked')
+    
+    
+    
     def extremo_min_change(self):
         # rect = patches.Rectangle((self.minnX, self.maxxY+10),  self.maxxX+10, self.extremo_min.value() , linewidth=1, edgecolor='r', facecolor='r', alpha = 0.5)
         # self.myFigTop.axes.add_patch(rect)
@@ -2089,20 +2167,41 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         self.myFigTop.draw()
     
     def legend_size_change(self):
-        self.myFigTop.axes.legend([self.ui.led_legend_text.text()],fontsize=self.ui.spb_legend_text_size.value())
+        self.myFigTop.axes.legend([self.ui.led_legend_text.text()],fontsize=self.ui.spb_legend_text_size.value(), loc='upper right')
         self.myFigTop.draw()
         
     def legend_text_change(self):
-        self.myFigTop.axes.legend([self.ui.led_legend_text.text()],fontsize=self.ui.spb_legend_text_size.value())
-        # self.myFigTop.axes.legend([self.ui.led_legend_text.text()],fontsize=12)
+        self.myFigTop.axes.legend([self.ui.led_legend_text.text()],fontsize=self.ui.spb_legend_text_size.value(), loc='upper right')
         self.myFigTop.draw()
+        
+    def line_thickness_change(self):
+        self.plot_mot()
+        self.myFigTop.draw()
+        
+    def y_axis_max_change(self):
+        self.myFigTop.axes.set_ylim(self.ui.dsb_y_axis_min.value(),self.ui.dsb_y_axis_max.value())
+        self.rect.remove()
+        self.rect = patches.Rectangle((self.minnX, self.ui.dsb_y_axis_max.value()),  self.maxxX+10, -1*self.range_offset, linewidth=1, edgecolor='#ffa836', facecolor='#ffa836', alpha = 0.5)
+        self.myFigTop.axes.add_patch(self.rect)
+        self.myFigTop.draw_idle()
+              
+    def y_axis_min_change(self):
+        self.myFigTop.axes.set_ylim(self.ui.dsb_y_axis_min.value(),self.ui.dsb_y_axis_max.value())
+        self.myFigTop.draw_idle()   
     
+    def x_axis_max_change(self):
+        self.myFigTop.axes.set_xlim(self.ui.dsb_x_axis_min.value(),self.ui.dsb_x_axis_max.value())
+        self.myFigTop.draw_idle() 
     
+    def x_axis_min_change(self):
+        self.myFigTop.axes.set_xlim(self.ui.dsb_x_axis_min.value(),self.ui.dsb_x_axis_max.value())
+        self.myFigTop.draw_idle() 
     
+   
     
+   
     
-    
-    
+   
     def csv_converter(self):
         dialog = InputDialogCSVCONVERT()
         dialog.setWindowTitle("Movella DOT csv conversion")
@@ -2128,21 +2227,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         dialog.resize(500,430)
         dialog.exec()
    
-    def y_axis_max_change(self):
-        self.myFigTop.axes.set_ylim(self.ui.dsb_y_axis_min.value(),self.ui.dsb_y_axis_max.value())
-        self.myFigTop.draw_idle()
-              
-    def y_axis_min_change(self):
-        self.myFigTop.axes.set_ylim(self.ui.dsb_y_axis_min.value(),self.ui.dsb_y_axis_max.value())
-        self.myFigTop.draw_idle()   
-    
-    def x_axis_max_change(self):
-        self.myFigTop.axes.set_xlim(self.ui.dsb_x_axis_min.value(),self.ui.dsb_x_axis_max.value())
-        self.myFigTop.draw_idle() 
-    
-    def x_axis_min_change(self):
-        self.myFigTop.axes.set_xlim(self.ui.dsb_x_axis_min.value(),self.ui.dsb_x_axis_max.value())
-        self.myFigTop.draw_idle() 
+
 
         
     # def just_a_test(self):
