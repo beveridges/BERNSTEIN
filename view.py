@@ -1902,7 +1902,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
     def plot_spinbox_changed(self):  
         #This is called the first time the combo box is loaded
         
-        self.rect.remove()
+        # self.rect.remove()
         self.plot_mot()
         # print("-- plot_spinbox_changed --")
                 
@@ -2189,14 +2189,29 @@ class ApplicationWindow(QtWidgets.QMainWindow):
                
         # self.show()
         
-        print((-1*self.range_offset)+self.ui.RdAa_limite.value())
-        print(self.myFigTop.axes.get_ylim()[1])
-        print(self.maxxY)
+        # print((-1*self.range_offset)+self.ui.RdAa_limite.value())
+        # print(self.myFigTop.axes.get_ylim()[1])
+        # print(self.maxxY)
+        
+        
+        # print("boo",self.myFigTop.axes.get_ylim()[1] - self.range_offset)
     
     def rango_de_articulacion_arriba_min(self):
         # rect = patches.Rectangle((self.minnX, self.maxxY+10),  self.maxxX+10, self.extremo_min.value() , linewidth=1, edgecolor='r', facecolor='r', alpha = 0.5)
         # self.myFigTop.axes.add_patch(rect)
+       
+        self.current_rango_de_art_arriba_min = self.ui.RdAa_min.value() - self.range_offset
+       
         print("extremo_min_change")
+        self.rect2.remove()
+        
+        self.rect2 = patches.Rectangle((self.minnX,   (self.maxxY - self.range_offset)+self.ui.RdAa_limite.value()),  self.maxxX+10, self.current_rango_de_art_arriba_min, linewidth=1, edgecolor='#ffe060', facecolor='#ffe060', alpha = 0.5)
+        
+        
+        self.myFigTop.axes.add_patch(self.rect2)
+        # print( self.ui.RdAa_limite.value()-7)
+        
+        self.myFigTop.draw()
     
     
     

@@ -530,7 +530,7 @@
               </widget>
              </item>
              <item>
-              <widget class="QSpinBox" name="RdAa_min">
+              <widget class="QDoubleSpinBox" name="RdAa_min">
                <property name="minimumSize">
                 <size>
                  <width>80</width>
@@ -550,9 +550,6 @@
                </property>
                <property name="styleSheet">
                 <string notr="true">background-color: #ffe060;</string>
-               </property>
-               <property name="maximum">
-                <number>9999</number>
                </property>
               </widget>
              </item>
