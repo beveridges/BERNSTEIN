@@ -1943,20 +1943,17 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         self.myFigTop.axes.set_ylim(self.minnY, self.maxxY)
         self.myFigTop.axes.set_xlim(self.minnX, self.maxxX)
         
-        # Setting the values in the comboboxes        
-        self.ui.dsb_y_axis_max.setValue(self.maxxY)
+        # Setting the values in the comboboxes   
+       
+        with QtCore.QSignalBlocker(self.ui.dsb_y_axis_max):
+            self.ui.dsb_y_axis_max.setValue(self.maxxY)
         self.ui.dsb_y_axis_min.setValue(self.minnY)
         self.ui.dsb_x_axis_max.setValue(self.maxxX)
         self.ui.dsb_x_axis_min.setValue(self.minnX)
         
         # self.maxxX = self.myFigTop.axes.get_xlim()[1]
         # self.minnX = self.myFigTop.axes.get_xlim()[0]
-
-
-        
-
-
-        
+       
                 
         ### THE PLOTTING ###
         df.plot(ax = self.myFigTop.axes, x='time', y=self.ui.cbx_imported_mot_y.currentText(), linewidth=self.ui.spb_thickness_of_line.value())
@@ -2023,107 +2020,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         self.myFigTop.axes.legend([self.ui.led_legend_text.text()],fontsize=self.ui.spb_legend_text_size.value(), loc='upper right')
                 
         self.myFigTop.draw()
-        
-
-        
-
-
-
-
-        
-
-        
-        
-        # self.myFigTop.axes.set_ylim(-10, 10)
-        
-        # ### THE PLOTTING ###
-        # df.plot(ax = self.myFigTop.axes, x='time', y=self.ui.cbx_imported_mot_y.currentText(),linewidth=self.ui.spb_thickness_of_line.value())
-        
-        # self.myFigTop.axes.axes.grid(True)
-        # # self.myFigTop.xlabel(fontsize = 24)
-        
-        # self.myFigTop.draw()
-        
-        
-        
-        
-        
-        # Get the X maximums and minimums      
-        # self.maxxX = self.myFigTop.axes.get_xlim()[1]
-        # self.minnX = self.myFigTop.axes.get_xlim()[0]
-        
-        
-        # # Get the Y maximums and minimums      
-        # self.maxxY = self.myFigTop.axes.get_ylim()[1]
-        # self.minnY = self.myFigTop.axes.get_ylim()[0]
-
-           
-
-
-
-    
-
-        
-        
-        
-        
-        
-        
-                
-        
-
-        
-        
-
-
-        # print('---------------------------')
-        # print(self.maxxY)
-        # print(self.minnY)
-        # print(-1*(self.maxxY - self.minnY)/5)
-        # print('---------------------------')
-
-
-
-
-
-        # ####### FIX THE TOOLBAR PROBLEM        
-        # toolbar = NavigationToolbar(self.myFigTop, self)
-        # # self.lyt.addWidget(toolbar)
-        # # self.lyt.addItem(QSpacerItem(0, 100, QSizePolicy.Maximum, QSizePolicy.Expanding))      
-        # # self.lyt.addWidget(self.myFigTop)
-        
-        
-        # layout = QtWidgets.QVBoxLayout()
-        # self.lyt.addWidget(toolbar)
-        # # self.lyt.addItem(QSpacerItem(0, 100, QSizePolicy.Maximum, QSizePolicy.Expanding))      
-        # self.lyt.addWidget(self.myFigTop)
-        
-        
-        # df = self.imported_MOT[[self.ui.cbx_imported_mot.currentText()]]
-        
-        # df.plot(ax=self.myFigTop.axes)
-        
-        # self.myFigTop.axes.cla()
-        # self.myFigTop.axes.set_ylabel('Degrados')
-        # self.myFigTop.axes.set_xlabel('Tiempo')
-        
-        
-        # # self.myFigTop.axes.plot([0, 2000], [df.max()*0.9, df.max()*0.9],'r-')
-        # self.myFigTop.axes.set_ylim(-50, 120)
-        
-        # a, b = self.myFigTop.axes.get_ylim()
-        
-        # self.ui.y_axis_max.setValue(np.int_(b))
-        # self.ui.y_axis_min.setValue(np.int_(a))
-        
-            
-        # print('boo')
-
-        
-        # df.plot(ax=self.myFigTop.axes)
-        
-        # self.myFigTop.axes.axes.grid(True)
-        # self.myFigTop.draw()
+         
     
     def initialize_graph_sizes(self):
         # Initialize    
@@ -2158,6 +2055,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         self.rect.remove()
         self.rect2.remove()
         self.line.remove()
+        self.myFigTop.draw()
         # self.myFigTop.axes.axhline.remove()
         # print(self.myFigTop.axes.axhline())
     
@@ -2173,6 +2071,9 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         
         self.rect = patches.Rectangle((self.minnX, self.myFigTop.axes.get_ylim()[1]),  self.maxxX+10, ((-1*self.range_offset)+self.ui.RdAa_limite.value())+self.maxxY -self.myFigTop.axes.get_ylim()[1], linewidth=1, edgecolor='#ffa836', facecolor='#ffa836', alpha = 0.5)   
         self.rect2 = patches.Rectangle((self.minnX,   (self.maxxY - self.range_offset)+self.ui.RdAa_limite.value()),  self.maxxX+10, -1*(self.range_offset)-self.ui.RdAa_limite.value(), linewidth=1, edgecolor='#ffe060', facecolor='#ffe060', alpha = 0.5)
+        
+        
+        
         
         
         # self.rect3 = patches.Rectangle((self.minnX,  self.minnY + self.range_offset),  self.maxxX+10, (self.range_offset), linewidth=1, edgecolor='#ffe060', facecolor='#ffe060', alpha = 0.5)

@@ -327,7 +327,7 @@ def setup(self):
         self.ui.spb_thickness_of_line.valueChanged.connect(self.line_thickness_change)
 
         # _LIMITES_
-        self.ui.RdAa_max.valueChanged.connect(self.y_axis_max_change)
+        # self.ui.RdAa_max.valueChanged.connect(self.y_axis_max_change)
         
         self.ui.RdAa_limite.valueChanged.connect(self.rango_de_articulacion_arriba_limite)
         self.ui.RdAa_min.valueChanged.connect(self.rango_de_articulacion_arriba_min)
