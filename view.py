@@ -1120,8 +1120,6 @@ class InputDialogALL(QDialog):
         print(s)
         print(self.model)
         print("RUN CALIBRATE ENDED")
-        
-        
 
 class InputDialogCSVCONVERT(QDialog):
     def __init__(self, parent=None):
@@ -1368,7 +1366,6 @@ class InputDialogCSVCONVERT(QDialog):
                 
         fnmae.close()       
         # self.populate_plotting_dropdown(DF) 
-
 
 
 
@@ -1936,10 +1933,10 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         self.maxxX = (df.loc[:,'time'].max()) + plot_offset
         self.minnX = (df.loc[:,'time'].min()) - plot_offset
         
-        print('minnx', self.minnX)
-        print('maxxx', self.maxxX)
-        print('minny', self.maxxY)
-        print('maxxy', self.minnY)
+        # print('minnx', self.minnX)
+        # print('maxxx', self.maxxX)
+        # print('minny', self.maxxY)
+        # print('maxxy', self.minnY)
         
         
         # Set limits on plot
@@ -1984,36 +1981,47 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         
         
         self.range_offset = round((self.maxxY - self.minnY)/5)
-        print(self.range_offset)
         
         
-        self.myFigTop.axes.axhline(y = self.maxxY - self.range_offset,color = 'r', linestyle = '-')
-        self.myFigTop.axes.axhline(y = self.minnY + self.range_offset,color = 'r', linestyle = '-')
-        # self.myFigTop.axes.arrow(30, self.maxxY - self.range_offset, 0, 2, color='b', head_width = 2, width = 2)
+        
+        # Initialize horizontal boundary line
+        # self.myFigTop.axes.axhline(y = self.maxxY - self.range_offset,color = 'r', linestyle = '-')
+        # self.myFigTop.axes.axhline(y = self.minnY + self.range_offset,color = 'r', linestyle = '-')
+        
+        
+        
+        self.line = patches.Rectangle((self.minnX, (self.maxxY - self.range_offset)+self.ui.RdAa_limite.value()),  self.maxxX+10, 0.25, linewidth=0.25, facecolor='red')   
+        self.myFigTop.axes.add_patch(self.line)
+        
+        
+        
+        # self.myFigTop.axes.arrow(30s, self.maxxY - self.range_offset, 0, 2, color='b', head_width = 2, width = 2)
         
         # self.myFigTop.axes.annotate("Flexion (+)", xy= (0, self.maxxY - self.range_offset), xytext=(0, 0), arrowprops=dict(arrowstyle="-|>", mutation_scale=100, linewidth=6))
         
         self.rect = patches.Rectangle((self.minnX, self.maxxY),  self.maxxX+10, -1*self.range_offset, linewidth=1, edgecolor='#ffa836', facecolor='#ffa836', alpha = 0.5)        
-        rect2 = patches.Rectangle((self.minnX,  self.maxxY - self.range_offset),  self.maxxX+10, -1*(self.range_offset), linewidth=1, edgecolor='#ffe060', facecolor='#ffe060', alpha = 0.5)
-        rect3 = patches.Rectangle((self.minnX,  self.minnY + self.range_offset),  self.maxxX+10, (self.range_offset), linewidth=1, edgecolor='#ffe060', facecolor='#ffe060', alpha = 0.5)
-        rect4 = patches.Rectangle((self.minnX,  self.minnY),  self.maxxX+10, (self.range_offset), linewidth=1, edgecolor='#ffa836', facecolor='#ffa836', alpha = 0.5)
         
+        self.rect2 = patches.Rectangle((self.minnX,  self.maxxY - self.range_offset),  self.maxxX+10, -1*(self.range_offset), linewidth=1, edgecolor='#ffe060', facecolor='#ffe060', alpha = 0.5)
+        self.rect3 = patches.Rectangle((self.minnX,  self.minnY + self.range_offset),  self.maxxX+10, (self.range_offset), linewidth=1, edgecolor='#ffe060', facecolor='#ffe060', alpha = 0.5)
         
-        
-        
+        self.rect4 = patches.Rectangle((self.minnX,  self.minnY),  self.maxxX+10, (self.range_offset), linewidth=1, edgecolor='#ffa836', facecolor='#ffa836', alpha = 0.5)
+                
         self.myFigTop.axes.add_patch(self.rect)
-        self.myFigTop.axes.add_patch(rect2)
-        self.myFigTop.axes.add_patch(rect3)
-        self.myFigTop.axes.add_patch(rect4)
-        
-        
-        
+        self.myFigTop.axes.add_patch(self.rect2)
+        self.myFigTop.axes.add_patch(self.rect3)
+        self.myFigTop.axes.add_patch(self.rect4)
+               
         self.show()
 
+       
+        self.ui.RdAa_limite.setMaximum(self.range_offset)
+        self.ui.RdAa_limite.setValue(0)
+        self.ui.RdAa_limite.setMinimum(-1*self.range_offset)
+
+    
         self.ui.led_legend_text.setText(self.ui.cbx_imported_mot_y.currentText())
         self.myFigTop.axes.legend([self.ui.led_legend_text.text()],fontsize=self.ui.spb_legend_text_size.value(), loc='upper right')
-        
-        
+                
         self.myFigTop.draw()
         
 
@@ -2131,17 +2139,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         self.ui.cbx_imported_mot_y.setCurrentIndex(0)
     
     
-    def main_reset_x_axis(self):
-        self.myFigTop.axes.set_xlim(self.minnX, self.maxxX)
-        self.ui.dsb_x_axis_max.setValue(self.maxxX)
-        self.ui.dsb_x_axis_min.setValue(self.minnX)
-        self.myFigTop.draw()
-        
-    def main_reset_y_axis(self):
-        self.myFigTop.axes.set_ylim(self.minnY, self.maxxY)
-        self.ui.dsb_y_axis_max.setValue(self.maxxY)
-        self.ui.dsb_y_axis_min.setValue(self.minnY)
-        self.myFigTop.draw()
+  
      
     
     def update_medio_top_state(self):
@@ -2150,12 +2148,57 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         else:
             print('not checked')
     
+    def rango_de_articulacion_arriba_max(self):
+        print("boo")
     
     
-    def extremo_min_change(self):
+    def rango_de_articulacion_arriba_limite(self):
+        # print("range offset", self.range_offset)
+        
+        self.rect.remove()
+        self.rect2.remove()
+        self.line.remove()
+        # self.myFigTop.axes.axhline.remove()
+        # print(self.myFigTop.axes.axhline())
+    
+        # print((self.maxxY - self.range_offset)+self.ui.RdAa_limite.value())
+        
+        # self.myFigTop.axes.axhline(y = (self.maxxY - self.range_offset)+self.ui.RdAa_limite.value(), color  = 'r', linestyle = '-')
+        
+        self.line = patches.Rectangle((self.minnX, (self.maxxY - self.range_offset)+self.ui.RdAa_limite.value()),  self.maxxX+10, 0.25, linewidth=0.25, facecolor='red')   
+        self.myFigTop.axes.add_patch(self.line)
+        
+        
+        #x,y,width,height
+        
+        self.rect = patches.Rectangle((self.minnX, self.myFigTop.axes.get_ylim()[1]),  self.maxxX+10, ((-1*self.range_offset)+self.ui.RdAa_limite.value())+self.maxxY -self.myFigTop.axes.get_ylim()[1], linewidth=1, edgecolor='#ffa836', facecolor='#ffa836', alpha = 0.5)   
+        self.rect2 = patches.Rectangle((self.minnX,   (self.maxxY - self.range_offset)+self.ui.RdAa_limite.value()),  self.maxxX+10, -1*(self.range_offset)-self.ui.RdAa_limite.value(), linewidth=1, edgecolor='#ffe060', facecolor='#ffe060', alpha = 0.5)
+        
+        
+        # self.rect3 = patches.Rectangle((self.minnX,  self.minnY + self.range_offset),  self.maxxX+10, (self.range_offset), linewidth=1, edgecolor='#ffe060', facecolor='#ffe060', alpha = 0.5)
+        # self.rect4 = patches.Rectangle((self.minnX,  self.minnY),  self.maxxX+10, (self.range_offset), linewidth=1, edgecolor='#ffa836', facecolor='#ffa836', alpha = 0.5)
+                
+        self.myFigTop.axes.add_patch(self.rect)
+        self.myFigTop.axes.add_patch(self.rect2)
+       
+        
+        self.myFigTop.draw()
+        
+        # self.myFigTop.axes.add_patch(self.rect3)
+        # self.myFigTop.axes.add_patch(self.rect4)
+               
+        # self.show()
+        
+        print((-1*self.range_offset)+self.ui.RdAa_limite.value())
+        print(self.myFigTop.axes.get_ylim()[1])
+        print(self.maxxY)
+    
+    def rango_de_articulacion_arriba_min(self):
         # rect = patches.Rectangle((self.minnX, self.maxxY+10),  self.maxxX+10, self.extremo_min.value() , linewidth=1, edgecolor='r', facecolor='r', alpha = 0.5)
         # self.myFigTop.axes.add_patch(rect)
         print("extremo_min_change")
+    
+    
     
     def label_size_change(self):
         self.myFigTop.axes.set_xlabel('Tiempo (s)', fontsize=self.ui.spb_label_size.value())
@@ -2178,12 +2221,25 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         self.plot_mot()
         self.myFigTop.draw()
         
+        
     def y_axis_max_change(self):
-        self.myFigTop.axes.set_ylim(self.ui.dsb_y_axis_min.value(),self.ui.dsb_y_axis_max.value())
+        
+        
+        self.current_maxxY =  self.ui.dsb_y_axis_max.value() - self.maxxY
+        
+        self.myFigTop.axes.set_ylim(self.ui.dsb_y_axis_min.value(), self.ui.dsb_y_axis_max.value())
         self.rect.remove()
-        self.rect = patches.Rectangle((self.minnX, self.ui.dsb_y_axis_max.value()),  self.maxxX+10, -1*self.range_offset, linewidth=1, edgecolor='#ffa836', facecolor='#ffa836', alpha = 0.5)
+        self.rect = patches.Rectangle((self.minnX, self.ui.dsb_y_axis_max.value()),  self.maxxX+10, (-1*self.range_offset)-self.current_maxxY+self.ui.RdAa_limite.value(), linewidth=1, edgecolor='#ffa836', facecolor='#ffa836', alpha = 0.5)
+        # self.rect = patches.Rectangle((self.minnX,  self.ui.dsb_y_axis_max.value()),  self.maxxX+10, (-1*self.range_offset), linewidth=1, edgecolor='#ffa836', facecolor='#ffa836', alpha = 0.5)   
+        print('max value', self.ui.dsb_y_axis_max.value())
+        print('RdAae limite', self.ui.RdAa_limite.value())
+        # print(OF)
+        # print('1-2 above', self.ui.dsb_y_axis_max.value()-self.ui.RdAa_limite.value())
+        
+        
         self.myFigTop.axes.add_patch(self.rect)
-        self.myFigTop.draw_idle()
+        # self.myFigTop.draw_idle()
+        self.myFigTop.draw()
               
     def y_axis_min_change(self):
         self.myFigTop.axes.set_ylim(self.ui.dsb_y_axis_min.value(),self.ui.dsb_y_axis_max.value())
@@ -2198,6 +2254,19 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         self.myFigTop.draw_idle() 
     
    
+    
+   
+    def main_reset_x_axis(self):
+        self.myFigTop.axes.set_xlim(self.minnX, self.maxxX)
+        self.ui.dsb_x_axis_max.setValue(self.maxxX)
+        self.ui.dsb_x_axis_min.setValue(self.minnX)
+        self.myFigTop.draw()
+        
+    def main_reset_y_axis(self):
+        self.myFigTop.axes.set_ylim(self.minnY, self.maxxY)
+        self.ui.dsb_y_axis_max.setValue(self.maxxY)
+        self.ui.dsb_y_axis_min.setValue(self.minnY)
+        self.myFigTop.draw()
     
    
     
@@ -2228,6 +2297,8 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         dialog.exec()
    
 
+    def one_button_click(self):
+        self.imu_placer_imu_ik()
 
         
     # def just_a_test(self):

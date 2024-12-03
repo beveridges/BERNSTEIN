@@ -485,7 +485,7 @@
               </widget>
              </item>
              <item>
-              <widget class="QSpinBox" name="extremo_min">
+              <widget class="QDoubleSpinBox" name="RdAa_limite">
                <property name="minimumSize">
                 <size>
                  <width>80</width>
@@ -500,8 +500,8 @@
                <property name="styleSheet">
                 <string notr="true">background-color: red;</string>
                </property>
-               <property name="maximum">
-                <number>9999</number>
+               <property name="minimum">
+                <double>-99.989999999999995</double>
                </property>
               </widget>
              </item>
@@ -530,7 +530,7 @@
               </widget>
              </item>
              <item>
-              <widget class="QSpinBox" name="medio_max">
+              <widget class="QSpinBox" name="RdAa_min">
                <property name="minimumSize">
                 <size>
                  <width>80</width>
@@ -730,7 +730,7 @@ background-alpha: 0.5;</string>
               </widget>
              </item>
              <item>
-              <widget class="QSpinBox" name="extremo_max">
+              <widget class="QDoubleSpinBox" name="RdAa_max">
                <property name="minimumSize">
                 <size>
                  <width>80</width>
@@ -750,9 +750,6 @@ background-alpha: 0.5;</string>
                </property>
                <property name="styleSheet">
                 <string notr="true">background-color: #ffa836;</string>
-               </property>
-               <property name="maximum">
-                <number>9999</number>
                </property>
               </widget>
              </item>
@@ -1218,6 +1215,19 @@ border-color: grey;</string>
         </property>
         <property name="frameShadow">
          <enum>QFrame::Raised</enum>
+        </property>
+       </widget>
+       <widget class="QPushButton" name="btn_one_button">
+        <property name="geometry">
+         <rect>
+          <x>640</x>
+          <y>840</y>
+          <width>75</width>
+          <height>24</height>
+         </rect>
+        </property>
+        <property name="text">
+         <string>PushButton</string>
         </property>
        </widget>
       </widget>

@@ -105,10 +105,6 @@ def setup(self):
         
         # self.generateReport_action.triggered.connect(self.generate_report)
         
-        
-        
-        
-        
         self.tools_menu.imuPlacer_action.triggered.connect(self.imu_placer)
         self.tools_menu.imuIK_action.triggered.connect(self.imu_ik)
         self.tools_menu.imuPlacer_imuIK_action.triggered.connect(self.imu_placer_imu_ik)
@@ -331,8 +327,11 @@ def setup(self):
         self.ui.spb_thickness_of_line.valueChanged.connect(self.line_thickness_change)
 
         # _LIMITES_
-        self.ui.extremo_min.valueChanged.connect(self.extremo_min_change)
-        self.ui.cbx_MEDIO.stateChanged.connect(self.update_medio_top_state)
+        self.ui.RdAa_max.valueChanged.connect(self.y_axis_max_change)
+        
+        self.ui.RdAa_limite.valueChanged.connect(self.rango_de_articulacion_arriba_limite)
+        self.ui.RdAa_min.valueChanged.connect(self.rango_de_articulacion_arriba_min)
+        # self.ui.cbx_MEDIO.stateChanged.connect(self.update_medio_top_state)
 
         self.ui.btn_reset_x_axis.clicked.connect(self.main_reset_x_axis)
         self.ui.btn_reset_y_axis.clicked.connect(self.main_reset_y_axis)
@@ -345,5 +344,5 @@ def setup(self):
         self.ui.dsb_x_axis_max.valueChanged.connect(self.x_axis_max_change)
         self.ui.dsb_x_axis_min.valueChanged.connect(self.x_axis_min_change) 
        
-        
+        self.ui.btn_one_button.clicked .connect(self.one_button_click)
 
