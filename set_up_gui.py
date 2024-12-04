@@ -344,5 +344,5 @@ def setup(self):
         self.ui.dsb_x_axis_max.valueChanged.connect(self.x_axis_max_change)
         self.ui.dsb_x_axis_min.valueChanged.connect(self.x_axis_min_change) 
        
-        self.ui.btn_one_button.clicked .connect(self.one_button_click)
+        self.ui.btn_one_button.clicked.connect(self.one_button_click)
 
