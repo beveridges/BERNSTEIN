@@ -30,7 +30,7 @@ from math import radians
 import pandas as pd
 import os
 
-def opensense_orientation_tracking(self, model_file_name, orienation_file_name, rotations, range_from, range_to, output_model_file_name, visualize_flag):
+def opensense_orientation_tracking(self, model_file_name, orienation_file_name, rotations, range_from, range_to, output_model_file_name, visualize_flag, range_full):
     # Set variables to use
     # modelFileName = 'calibrated_Rajagopal_2015.osim';                # The path to an input model
     # orientationsFileName = 'boo.sto';   # The path to orientation data for calibration 
@@ -60,15 +60,16 @@ def opensense_orientation_tracking(self, model_file_name, orienation_file_name, 
     
         resultsDirectory = 'C:/Users/scottB/Desktop';
     else:
-        resultsDirectory = 'IKResults';
+        resultsDirectory = './data/testdirs/' + output_model_file_name.split('/')[-2];
     
     if (startTime == '-1') and (endTime == '-1'):
-        return
-        # print("Full range")
-        # startTime = 0;
+        print("Full range")
+        startTime = 0;
+        endTime = range_full
         # df = pd.read_csv('C:/Users/Scott/Dropbox/Model90_1_snapshots/movimiento_90.sto',header=6,sep='\t|,',engine='python')
         # endTime = df.iloc[[-1],[0]].iat[0,0]
-            
+     
+    print('model file name', modelFileName)
     # Instantiate an InverseKinematicsTool
     imuIK = osim.IMUInverseKinematicsTool();
      
