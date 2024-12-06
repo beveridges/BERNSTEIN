@@ -2512,7 +2512,8 @@ class ApplicationWindow(QtWidgets.QMainWindow):
     def load_dot_mot(self):
         
         # This import .mot file in for plotting
-        path = QFileDialog.getOpenFileNames(self, "Open", "./data/testdirs", "*.mot" )[0]
+        path = QFileDialog.getOpenFileNames(self, "Open", "C:/Users/Scott/Dropbox/Model90_1_snapshots", "*.mot" )[0]
+        # path = QFileDialog.getOpenFileNames(self, "Open", "./data/testdirs", "*.mot" )[0]
         
         # Read mot file 
         self.imported_MOT = pd.read_csv(path[0],skiprows=6,sep='\t')
@@ -2657,6 +2658,8 @@ class ApplicationWindow(QtWidgets.QMainWindow):
     
         self.ui.led_legend_text.setText(self.ui.cbx_imported_mot_y.currentText())
         self.myFigTop.axes.legend([self.ui.led_legend_text.text()],fontsize=self.ui.spb_legend_text_size.value(), loc='upper right')
+        
+        
                 
         self.myFigTop.draw()
          
@@ -2791,7 +2794,8 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         self.myFigTop.draw()
         
     def line_thickness_change(self):
-        self.plot_mot()
+        # self.plot_mot()
+        self.myFigTop.axes.lines[0].set_linewidth(self.ui.spb_thickness_of_line.value())
         self.myFigTop.draw()
         
         
