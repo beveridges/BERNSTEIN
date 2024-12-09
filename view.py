@@ -2071,7 +2071,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
     # MbientFloat = 0
     # client = SimpleUDPClient("127.0.0.1", 3001)
            
-    def __init__(self):
+    def __init__(self): 
         super(ApplicationWindow, self).__init__()
         
         # Bring window to front
@@ -2091,7 +2091,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         
         self.setWindowFlag(Qt.WindowMaximizeButtonHint) 
         self.setWindowFlag(Qt.WindowMinimizeButtonHint)
-        self.showMaximized()
+        # self.showMaximized()
         # self.ui.limits.setVisible(False)
               
         self.workingTitleText = VERSIONNAME
@@ -2141,11 +2141,10 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         
         # Custom GUI setup
         gui.setup(self)
+        # Setup GUI elements
+        self.ui.btn_export_data_csv.setStyleSheet(GLOBAL_BUTTON_STYLE)
+                
 
-        # self.participant_name = ""
-        # self.watch_number = ""
-        # self.watch_address = ""
-        # self.watch_name = ""
 
         # Enter participant ID text field
         # self.ui.lne_participantID.textChanged.connect(self.assign_participantID)
@@ -2528,6 +2527,14 @@ class ApplicationWindow(QtWidgets.QMainWindow):
     def populate_plotting_dropdown(self, dataframe):
         
         print("populate ok")
+        
+        
+    def save_csv(self):
+        try: 
+            savepath = QFileDialog.getSaveFileName(self, "Guardar csv","","*.csv")[0]
+            self.imported_MOT.to_csv(savepath, sep=',')           
+        except:
+            pass
  
     def load_dot_mot(self):
         
@@ -2537,6 +2544,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         
         # Read mot file 
         self.imported_MOT = pd.read_csv(path[0],skiprows=6,sep='\t')
+        
         
         # Initialize the plot size variables
         self.initialize_graph_sizes()

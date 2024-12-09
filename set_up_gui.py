@@ -108,6 +108,9 @@ def setup(self):
         self.tools_menu.imuPlacer_action.triggered.connect(self.imu_placer)
         self.tools_menu.imuIK_action.triggered.connect(self.imu_ik)
         self.tools_menu.imuPlacer_imuIK_action.triggered.connect(self.imu_placer_imu_ik)
+        
+        
+        
             
         
 
@@ -316,6 +319,8 @@ def setup(self):
         self.help_menu.menuAction().setVisible(True)
         
         
+        
+        self.ui.btn_export_data_csv.clicked.connect(self.save_csv)
         
         # _GRAFICANDO_
         self.ui.spb_label_size.valueChanged.connect(self.label_size_change)
