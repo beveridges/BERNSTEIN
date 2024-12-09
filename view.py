@@ -82,13 +82,15 @@ BUILDNUMBER = "0.1"
 ONE_CLICK_BUTTON_STYLE = """
                         QPushButton {
                         border: 1px solid #E5E4E2;
-                        background-image : url(./artwork/icons/one_click.png);
+                        background-image : url(./artwork/icons/one_clic_arm_large.png);
                         background-position: center;
                         background-repeat: no-repeat;
+                        background-color: white;
                         }
                         QPushButton:hover {
                         background-color: #e0eef9;
                         border:1px solid #808080;
+                        background-color: white;
                         }
                         QPushButton:pressed{
                         background-color: #cce4f7;
@@ -101,7 +103,7 @@ GLOBAL_BUTTON_STYLE = """
                         border: 1px solid black;
                         }
                         QPushButton:hover {
-                        background-color: #e0eef9;
+                        background-color: #e0eef9; 
                         border:1px solid #0078d4;
                         }
                         QPushButton:pressed{
@@ -2083,6 +2085,13 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         self.ui = Ui_MainWindow()
         self.ui.setupUi(self)
         
+        
+        QtWidgets.QApplication.setAttribute(QtCore.Qt.AA_EnableHighDpiScaling, True) #enable highdpi scaling
+        QtWidgets.QApplication.setAttribute(QtCore.Qt.AA_UseHighDpiPixmaps, True) #use highdpi icons
+        
+        self.setWindowFlag(Qt.WindowMaximizeButtonHint) 
+        self.setWindowFlag(Qt.WindowMinimizeButtonHint)
+        self.showMaximized()
         # self.ui.limits.setVisible(False)
               
         self.workingTitleText = VERSIONNAME
@@ -2151,7 +2160,13 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         
         self.ui.btn_one_button.setStyleSheet(ONE_CLICK_BUTTON_STYLE)
 
+
         
+       
+
+        
+
+    
         # Set Recording data
         # self.REC_BT = False
         # self.REC_VIDEO = False
@@ -2202,8 +2217,13 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         # path = QFileDialog.getSaveFileName(self, "Save As")[0]
         # if path:
            # self.file_path = path
+     
            # self.save(file_type)           
+
+
+    
    
+    
     @staticmethod  
     def read_sto_header(path_to_sto):
         hr = pd.read_csv(path_to_sto, nrows=1, header = 5,sep = '\t')
@@ -3686,4 +3706,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+    
    
