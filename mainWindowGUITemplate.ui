@@ -281,87 +281,6 @@
             <string>Graficando tamaños</string>
            </property>
            <layout class="QGridLayout" name="gridLayout_2">
-            <item row="4" column="0">
-             <layout class="QHBoxLayout" name="horizontalLayout_16">
-              <item>
-               <widget class="QLabel" name="lbl_x_label_ticks_5">
-                <property name="font">
-                 <font>
-                  <family>Helvetica</family>
-                  <pointsize>9</pointsize>
-                 </font>
-                </property>
-                <property name="text">
-                 <string>Grosor de la línea</string>
-                </property>
-               </widget>
-              </item>
-              <item>
-               <widget class="QSpinBox" name="spb_thickness_of_line">
-                <property name="minimumSize">
-                 <size>
-                  <width>80</width>
-                  <height>22</height>
-                 </size>
-                </property>
-                <property name="font">
-                 <font>
-                  <family>Helvetica</family>
-                  <pointsize>9</pointsize>
-                 </font>
-                </property>
-                <property name="styleSheet">
-                 <string notr="true">background-color: white;</string>
-                </property>
-               </widget>
-              </item>
-             </layout>
-            </item>
-            <item row="1" column="0">
-             <layout class="QHBoxLayout" name="horizontalLayout_14">
-              <property name="topMargin">
-               <number>3</number>
-              </property>
-              <property name="bottomMargin">
-               <number>3</number>
-              </property>
-              <item>
-               <widget class="QLabel" name="lbl_x_label_ticks_2">
-                <property name="font">
-                 <font>
-                  <family>Helvetica</family>
-                  <pointsize>9</pointsize>
-                 </font>
-                </property>
-                <property name="text">
-                 <string>Tic de gráfico</string>
-                </property>
-               </widget>
-              </item>
-              <item>
-               <widget class="QSpinBox" name="spb_tick_size">
-                <property name="minimumSize">
-                 <size>
-                  <width>80</width>
-                  <height>22</height>
-                 </size>
-                </property>
-                <property name="font">
-                 <font>
-                  <family>Helvetica</family>
-                  <pointsize>9</pointsize>
-                 </font>
-                </property>
-                <property name="toolTip">
-                 <string/>
-                </property>
-                <property name="styleSheet">
-                 <string notr="true">background-color: white;</string>
-                </property>
-               </widget>
-              </item>
-             </layout>
-            </item>
             <item row="0" column="0">
              <layout class="QHBoxLayout" name="horizontalLayout_13">
               <property name="topMargin">
@@ -422,7 +341,176 @@
               </item>
              </layout>
             </item>
+            <item row="1" column="0">
+             <layout class="QHBoxLayout" name="horizontalLayout_14">
+              <property name="topMargin">
+               <number>3</number>
+              </property>
+              <property name="bottomMargin">
+               <number>3</number>
+              </property>
+              <item>
+               <widget class="QLabel" name="lbl_x_label_ticks_2">
+                <property name="font">
+                 <font>
+                  <family>Helvetica</family>
+                  <pointsize>9</pointsize>
+                 </font>
+                </property>
+                <property name="text">
+                 <string>Tic de gráfico</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QSpinBox" name="spb_tick_size">
+                <property name="minimumSize">
+                 <size>
+                  <width>80</width>
+                  <height>22</height>
+                 </size>
+                </property>
+                <property name="font">
+                 <font>
+                  <family>Helvetica</family>
+                  <pointsize>9</pointsize>
+                 </font>
+                </property>
+                <property name="toolTip">
+                 <string/>
+                </property>
+                <property name="styleSheet">
+                 <string notr="true">background-color: white;</string>
+                </property>
+               </widget>
+              </item>
+             </layout>
+            </item>
             <item row="2" column="0">
+             <layout class="QVBoxLayout" name="verticalLayout_6">
+              <property name="topMargin">
+               <number>3</number>
+              </property>
+              <property name="bottomMargin">
+               <number>3</number>
+              </property>
+              <item>
+               <widget class="QLabel" name="lbl_x_label_ticks_6">
+                <property name="font">
+                 <font>
+                  <family>Helvetica</family>
+                  <pointsize>9</pointsize>
+                 </font>
+                </property>
+                <property name="text">
+                 <string>Texto de titulo</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QLineEdit" name="led_titulo_text">
+                <property name="sizePolicy">
+                 <sizepolicy hsizetype="Minimum" vsizetype="Fixed">
+                  <horstretch>0</horstretch>
+                  <verstretch>0</verstretch>
+                 </sizepolicy>
+                </property>
+                <property name="font">
+                 <font>
+                  <family>Helvetica</family>
+                  <pointsize>9</pointsize>
+                 </font>
+                </property>
+                <property name="styleSheet">
+                 <string notr="true">background-color: white</string>
+                </property>
+               </widget>
+              </item>
+             </layout>
+            </item>
+            <item row="3" column="0">
+             <layout class="QHBoxLayout" name="horizontalLayout_20">
+              <item>
+               <widget class="QLabel" name="label">
+                <property name="font">
+                 <font>
+                  <family>Helvetica</family>
+                 </font>
+                </property>
+                <property name="text">
+                 <string>Titulo</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QSpinBox" name="spb_titulo_text_size">
+                <property name="minimumSize">
+                 <size>
+                  <width>80</width>
+                  <height>22</height>
+                 </size>
+                </property>
+                <property name="font">
+                 <font>
+                  <family>Helvetica</family>
+                 </font>
+                </property>
+                <property name="styleSheet">
+                 <string notr="true">background-color: white;</string>
+                </property>
+               </widget>
+              </item>
+             </layout>
+            </item>
+            <item row="4" column="0">
+             <layout class="QVBoxLayout" name="verticalLayout_5">
+              <property name="topMargin">
+               <number>3</number>
+              </property>
+              <property name="bottomMargin">
+               <number>3</number>
+              </property>
+              <item>
+               <widget class="QLabel" name="lbl_x_label_ticks_4">
+                <property name="font">
+                 <font>
+                  <family>Helvetica</family>
+                  <pointsize>9</pointsize>
+                 </font>
+                </property>
+                <property name="text">
+                 <string>Texto de leyenda</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QLineEdit" name="led_legend_text">
+                <property name="sizePolicy">
+                 <sizepolicy hsizetype="Minimum" vsizetype="Fixed">
+                  <horstretch>0</horstretch>
+                  <verstretch>0</verstretch>
+                 </sizepolicy>
+                </property>
+                <property name="minimumSize">
+                 <size>
+                  <width>0</width>
+                  <height>22</height>
+                 </size>
+                </property>
+                <property name="font">
+                 <font>
+                  <family>Helvetica</family>
+                  <pointsize>9</pointsize>
+                 </font>
+                </property>
+                <property name="styleSheet">
+                 <string notr="true">background-color: white</string>
+                </property>
+               </widget>
+              </item>
+             </layout>
+            </item>
+            <item row="5" column="0">
              <layout class="QHBoxLayout" name="horizontalLayout_15">
               <property name="topMargin">
                <number>3</number>
@@ -464,16 +552,10 @@
               </item>
              </layout>
             </item>
-            <item row="3" column="0">
-             <layout class="QVBoxLayout" name="verticalLayout_5">
-              <property name="topMargin">
-               <number>3</number>
-              </property>
-              <property name="bottomMargin">
-               <number>3</number>
-              </property>
+            <item row="6" column="0">
+             <layout class="QHBoxLayout" name="horizontalLayout_16">
               <item>
-               <widget class="QLabel" name="lbl_x_label_ticks_4">
+               <widget class="QLabel" name="lbl_x_label_ticks_5">
                 <property name="font">
                  <font>
                   <family>Helvetica</family>
@@ -481,12 +563,18 @@
                  </font>
                 </property>
                 <property name="text">
-                 <string>Texto de leyenda</string>
+                 <string>Grosor de la línea</string>
                 </property>
                </widget>
               </item>
               <item>
-               <widget class="QLineEdit" name="led_legend_text">
+               <widget class="QSpinBox" name="spb_thickness_of_line">
+                <property name="minimumSize">
+                 <size>
+                  <width>80</width>
+                  <height>22</height>
+                 </size>
+                </property>
                 <property name="font">
                  <font>
                   <family>Helvetica</family>
@@ -494,7 +582,7 @@
                  </font>
                 </property>
                 <property name="styleSheet">
-                 <string notr="true">background-color: white</string>
+                 <string notr="true">background-color: white;</string>
                 </property>
                </widget>
               </item>

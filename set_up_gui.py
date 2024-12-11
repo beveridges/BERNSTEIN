@@ -327,6 +327,8 @@ def setup(self):
         self.ui.spb_label_size.valueChanged.connect(self.label_size_change)
         self.ui.spb_tick_size.valueChanged.connect(self.tick_size_change)
         
+        self.ui.led_titulo_text.textEdited.connect(self.titulo_size_change)
+        self.ui.spb_titulo_text_size.valueChanged.connect(self.titulo_size_change)
         self.ui.led_legend_text.textEdited.connect(self.legend_text_change)
         self.ui.spb_legend_text_size.valueChanged.connect(self.legend_size_change)
         

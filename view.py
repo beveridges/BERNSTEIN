@@ -2144,7 +2144,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         
         self.toolbar.setVisible(False)        
         self.myFigTop.setVisible(False)
-
+      
         # self, parent=None, width=5, height=4, dpi=100
         
         #3. Show
@@ -2593,7 +2593,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         self.ui.form_btm_graph.setStyleSheet("background-color: white;")
         
         
-
+        
 
         # Get list of column names
         column_names = list(self.imported_MOT.columns.values)
@@ -2609,6 +2609,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         
         self.myFigTop.axes.cla()
 
+     
 
         df = pd.DataFrame(self.imported_MOT, columns = ['time', self.ui.cbx_imported_mot_y.currentText()])
         
@@ -2656,8 +2657,8 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         df.plot(ax = self.myFigTop.axes, x='time', y=self.ui.cbx_imported_mot_y.currentText(), linewidth=self.ui.spb_thickness_of_line.value())
         
         self.myFigTop.axes.axes.grid(True)
-
-        
+       
+        # ('Tiempo (s)', fontsize=self.ui.spb_label_size.value())
         self.myFigTop.axes.set_xlabel('Tiempo (s)', fontsize=self.ui.spb_label_size.value())
         self.myFigTop.axes.set_ylabel('Degrados (°)', fontsize=self.ui.spb_label_size.value())
         self.myFigTop.axes.tick_params(axis='both', labelsize=self.ui.spb_tick_size.value())
@@ -2729,10 +2730,11 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         self.ui.RdAaB_limite.setValue(self.initial_rect4_lower_boundary) 
         
         
-        
+        self.ui.led_titulo_text.setText(self.ui.cbx_imported_mot_y.currentText())
+        self.myFigTop.axes.set_title(self.ui.led_titulo_text.text(), fontsize=self.ui.spb_titulo_text_size.value())
     
         self.ui.led_legend_text.setText(self.ui.cbx_imported_mot_y.currentText())
-        self.myFigTop.axes.legend([self.ui.led_legend_text.text()],fontsize=self.ui.spb_legend_text_size.value(), loc='upper right')
+        self.myFigTop.axes.legend([self.ui.led_legend_text.text()], fontsize=self.ui.spb_legend_text_size.value(), loc='upper right')
         
         
                 
@@ -2888,6 +2890,14 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         self.myFigTop.axes.tick_params(axis='both', labelsize=self.ui.spb_tick_size.value())
         self.myFigTop.draw()
     
+    def titulo_size_change(self):
+        self.myFigTop.axes.set_title(self.ui.led_titulo_text.text(),fontsize=self.ui.spb_titulo_text_size.value())
+        self.myFigTop.draw()
+        
+    def titulo_text_change(self):
+        self.myFigTop.axes.set_title(self.ui.led_titulo_text.text(),fontsize=self.ui.spb_titulo_text_size.value())
+        self.myFigTop.draw()
+
     def legend_size_change(self):
         self.myFigTop.axes.legend([self.ui.led_legend_text.text()],fontsize=self.ui.spb_legend_text_size.value(), loc='upper right')
         self.myFigTop.draw()
