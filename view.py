@@ -77,8 +77,6 @@ BUILDNUMBER = "0.1"
 
 
 
-
-
 ONE_CLICK_BUTTON_STYLE = """
                         QPushButton {
                         border: 1px solid #E5E4E2;
@@ -93,7 +91,7 @@ ONE_CLICK_BUTTON_STYLE = """
                         background-color: white;
                         }
                         QPushButton:pressed{
-                        background-color: #cce4f7;
+                        background-color: white;
                         border:1px solid #0078d4;
                             }
                         """
@@ -111,6 +109,24 @@ GLOBAL_BUTTON_STYLE = """
                         border:1px solid #0078d4;
                             }
                         """
+
+GLOBAL_RESET_BUTTON_STYLE = """
+                        QPushButton {
+                        border: 1px solid black;
+                        border-image : url(./artwork/icons/reset_g.png);
+                        background-position: center;
+                        background-repeat: no-repeat;
+                        }
+                        QPushButton:hover {
+                        background-color: #e0eef9; 
+                        border:1px solid #0078d4;
+                        }
+                        QPushButton:pressed{
+                        background-color: #cce4f7;
+                        border:1px solid #0078d4;
+                            }
+                        """
+
                         
 GLOBAL_BUTTON_DIRECTORY_STYLE = """
                         QPushButton {
@@ -2141,9 +2157,17 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         
         # Custom GUI setup
         gui.setup(self)
+        
         # Setup GUI elements
         self.ui.btn_export_data_csv.setStyleSheet(GLOBAL_BUTTON_STYLE)
-                
+        self.ui.btn_reset_x_axis.setStyleSheet(GLOBAL_RESET_BUTTON_STYLE)
+        self.ui.btn_reset_y_axis.setStyleSheet(GLOBAL_RESET_BUTTON_STYLE)
+        self.ui.btn_reset_arriba.setStyleSheet(GLOBAL_RESET_BUTTON_STYLE)
+        self.ui.btn_reset_abajo.setStyleSheet(GLOBAL_RESET_BUTTON_STYLE)
+        self.ui.btn_one_button.setStyleSheet(ONE_CLICK_BUTTON_STYLE)                
+        
+        self.ui.tgl_arriba_rDa.setChecked(True)
+        self.ui.tgl_abajo_rDa.setChecked(True)
 
 
         # Enter participant ID text field
@@ -2157,7 +2181,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         #self.sessionSaveName = ''
         
         
-        self.ui.btn_one_button.setStyleSheet(ONE_CLICK_BUTTON_STYLE)
+
 
 
         
@@ -2559,11 +2583,17 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         # self.rect.remove()
         self.plot_mot()
         # print("-- plot_spinbox_changed --")
+        
                 
 
     def plot_mot(self): 
         
-        plot_offset = 3
+        # print('#-#-#-#-#-#-#-#-#-#-#-#-# PLOT MOT #-#-#-#-#-#-#-#-#-#-#-#-#')
+        x_plot_offset = 3
+        self.ui.form_btm_graph.setStyleSheet("background-color: white;")
+        
+        
+
 
         # Get list of column names
         column_names = list(self.imported_MOT.columns.values)
@@ -2582,10 +2612,19 @@ class ApplicationWindow(QtWidgets.QMainWindow):
 
         df = pd.DataFrame(self.imported_MOT, columns = ['time', self.ui.cbx_imported_mot_y.currentText()])
         
-        self.maxxY = round((df.loc[:,self.ui.cbx_imported_mot_y.currentText()].max()) + plot_offset)
-        self.minnY = round((df.loc[:,self.ui.cbx_imported_mot_y.currentText()].min()) - plot_offset)
-        self.maxxX = (df.loc[:,'time'].max()) + plot_offset
-        self.minnX = (df.loc[:,'time'].min()) - plot_offset
+        self.maxxY = round((df.loc[:,self.ui.cbx_imported_mot_y.currentText()].max()) + x_plot_offset)
+        self.minnY = round((df.loc[:,self.ui.cbx_imported_mot_y.currentText()].min()) - x_plot_offset)
+        self.maxxX = (df.loc[:,'time'].max()) + x_plot_offset
+        self.minnX = (df.loc[:,'time'].min()) - x_plot_offset
+        self.arriba_range_max = self.ui.RdAa_max.value()
+        self.arriba_range_limit = self.ui.RdAa_limite.value()
+        self.arriba_range_min = self.ui.RdAa_min.value()
+        
+        self.abajo_range_max = self.ui.RdAaB_max.value()
+        self.abajo_range_limit = self.ui.RdAaB_limite.value()
+        self.abajo_range_min = self.ui.RdAaB_min.value()
+        
+        
         
         # print('minnx', self.minnX)
         # print('maxxx', self.maxxX)
@@ -2602,9 +2641,12 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         with QtCore.QSignalBlocker(self.ui.dsb_y_axis_max):
             self.ui.dsb_y_axis_max.setValue(self.maxxY)
         
+        
+        self.ui.RdAa_max.setValue(self.maxxY)
         self.ui.dsb_y_axis_min.setValue(self.minnY)
         self.ui.dsb_x_axis_max.setValue(self.maxxX)
         self.ui.dsb_x_axis_min.setValue(self.minnX)
+        self.ui.RdAaB_min.setValue(self.minnY)
         
         # self.maxxX = self.myFigTop.axes.get_xlim()[1]
         # self.minnX = self.myFigTop.axes.get_xlim()[0]
@@ -2632,14 +2674,15 @@ class ApplicationWindow(QtWidgets.QMainWindow):
          #               (xy)---- width -----+
         
         
-        self.range_offset = round((self.maxxY - self.minnY)/5)
+        self.range_offset = round(abs((self.maxxY) + abs(self.minnY))/5)
+        print('range OS', self.range_offset)
         
         
         
         # Initialize horizontal boundary line
         self.boundary_line = self.myFigTop.axes.axhline(y = self.maxxY - self.range_offset,color = 'r', linestyle = '-')
-        # self.myFigTop.axes.axhline(y = self.minnY + self.range_offset,color = 'r', linestyle = '-')
-        
+        self.boundary_line_lower = self.myFigTop.axes.axhline(y = self.minnY + self.range_offset, color = 'r', linestyle = '-')
+               
         
         
         ## self.line = patches.Rectangle((self.minnX, (self.maxxY - self.range_offset)+self.ui.RdAa_limite.value()),  self.maxxX+10, 0.25, linewidth=0.25, facecolor='red')   
@@ -2653,17 +2696,15 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         
         self.rect = patches.Rectangle((self.minnX, self.maxxY),                         self.maxxX+10, -1*self.range_offset, linewidth=1, edgecolor='#ffa836', facecolor='#ffa836', alpha = 0.5)        
         self.rect2 = patches.Rectangle((self.minnX,  self.maxxY - self.range_offset),   self.maxxX+10, -1*self.range_offset, linewidth=1, edgecolor='#ffe060', facecolor='#ffe060', alpha = 0.5)
-        
-        
-        
-        # self.rect3 = patches.Rectangle((self.minnX,  self.minnY + self.range_offset),  self.maxxX+10, (self.range_offset), linewidth=1, edgecolor='#ffe060', facecolor='#ffe060', alpha = 0.5)
-        # self.rect4 = patches.Rectangle((self.minnX,  self.minnY),  self.maxxX+10, (self.range_offset), linewidth=1, edgecolor='#ffa836', facecolor='#ffa836', alpha = 0.5)
+               
+        self.rect3 = patches.Rectangle((self.minnX,  self.minnY + self.range_offset),  self.maxxX+10, (self.range_offset), linewidth=1, edgecolor='#ffe060', facecolor='#ffe060', alpha = 0.5)
+        self.rect4 = patches.Rectangle((self.minnX,  self.minnY),                      self.maxxX+10, (self.range_offset), linewidth=1, edgecolor='#ffa836', facecolor='#ffa836', alpha = 0.5)
                 
         self.myFigTop.axes.add_patch(self.rect)
         self.myFigTop.axes.add_patch(self.rect2)
         
-        # self.myFigTop.axes.add_patch(self.rect3)
-        # self.myFigTop.axes.add_patch(self.rect4)
+        self.myFigTop.axes.add_patch(self.rect3)
+        self.myFigTop.axes.add_patch(self.rect4)
                
         self.show()
 
@@ -2671,18 +2712,24 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         # self.ui.RdAa_limite.setMaximum(self.range_offset)
        
         
-        print('maxxY',self.maxxY)
+        # Set some  intial values for rectangles
         self.inital_upper_boundary = self.maxxY - self.range_offset 
-        print(self.inital_upper_boundary)
         self.ui.RdAa_limite.setValue(self.inital_upper_boundary)
         
         # self.ui.RdAa_limite.setMinimum(-1*self.range_offset)
         
-        
         self.initial_rect2_bottom_limit = self.maxxY - 2*self.range_offset
         self.ui.RdAa_min.setValue(self.initial_rect2_bottom_limit) 
         
-
+        
+        self.initial_rect3_top_limit = self.minnY + 2*self.range_offset
+        self.ui.RdAaB_max.setValue(self.initial_rect3_top_limit) 
+        
+        self.initial_rect4_lower_boundary = self.minnY + 1*self.range_offset
+        self.ui.RdAaB_limite.setValue(self.initial_rect4_lower_boundary) 
+        
+        
+        
     
         self.ui.led_legend_text.setText(self.ui.cbx_imported_mot_y.currentText())
         self.myFigTop.axes.legend([self.ui.led_legend_text.text()],fontsize=self.ui.spb_legend_text_size.value(), loc='upper right')
@@ -2789,20 +2836,55 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         
         self.rect2 = patches.Rectangle((self.minnX,   self.ui.RdAa_limite.value()),  self.maxxX+10, -1*(self.ui.RdAa_limite.value()  - self.ui.RdAa_min.value() ) , linewidth=1, edgecolor='#ffe060', facecolor='#ffe060', alpha = 0.5)
         
-        print('maxxY',self.maxxY )
-        print('(self.maxxY - self.range_offset)', (self.range_offset))
-        print(' (self.maxxY - self.range_offset)+self.ui.RdAa_limite.value())',  (self.maxxY - self.range_offset)+self.ui.RdAa_limite.value())
-        print(' self.ui.RdAa_limite.value()',  (self.ui.RdAa_limite.value()))
-        print(' self.ui.RdAa_limite.value()',  -1*(self.ui.RdAa_limite.value()  - self.ui.RdAa_min.value() )   )
+        # print('maxxY',self.maxxY )
+        # print('(self.maxxY - self.range_offset)', (self.range_offset))
+        # print(' (self.maxxY - self.range_offset)+self.ui.RdAa_limite.value())',  (self.maxxY - self.range_offset)+self.ui.RdAa_limite.value())
+        # print(' self.ui.RdAa_limite.value()',  (self.ui.RdAa_limite.value()))
+        # print(' self.ui.RdAa_limite.value()',  -1*(self.ui.RdAa_limite.value()  - self.ui.RdAa_min.value() )   )
         
         
         
         self.myFigTop.axes.add_patch(self.rect2)
- 
-        
+         
         self.myFigTop.draw()
     
+                          
     
+    
+    def rango_de_articulacion_abajo_limite(self):
+        self.boundary_line_lower.remove()
+        self.rect3.remove()
+        self.rect4.remove()
+        
+        print(self.ui.RdAaB_limite.value())
+        self.boundary_line_lower = self.myFigTop.axes.axhline(y = self.ui.RdAaB_limite.value(), color  = 'r', linestyle = '-')
+        
+        
+        
+        self.rect3 = patches.Rectangle((self.minnX, self.ui.RdAaB_max.value()),  self.maxxX+10, (self.ui.RdAaB_limite.value()-self.ui.RdAaB_max.value() ), linewidth=1, edgecolor='#ffe060', facecolor='#ffe060', alpha = 0.5)  
+        self.rect4 = patches.Rectangle((self.minnX, self.ui.dsb_y_axis_min.value()),  self.maxxX+10, -1*(self.ui.dsb_y_axis_min.value() - self.ui.RdAaB_limite.value()), linewidth=1, edgecolor='#ffa836', facecolor='#ffa836', alpha = 0.5)  
+        
+        self.myFigTop.axes.add_patch(self.rect3)
+        self.myFigTop.axes.add_patch(self.rect4)
+        
+        self.myFigTop.draw()
+      
+    
+    
+    
+    
+    
+    def rango_de_articulacion_arriba_max(self):
+        self.rect3.remove()
+        self.rect3 = patches.Rectangle((self.minnX, self.ui.RdAaB_limite.value()), self.maxxX+10, self.ui.RdAaB_max.value() - self.ui.RdAaB_limite.value(), linewidth=1, edgecolor='#ffe060', facecolor='#ffe060', alpha = 0.5)
+        self.myFigTop.axes.add_patch(self.rect3)
+        
+        self.myFigTop.draw()
+      
+        
+      
+        
+      
     
     def label_size_change(self):
         self.myFigTop.axes.set_xlabel('Tiempo (s)', fontsize=self.ui.spb_label_size.value())
@@ -2828,26 +2910,62 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         
         
     def y_axis_max_change(self):
-        
-        
+              
         self.current_maxxY =  self.ui.dsb_y_axis_max.value() - self.maxxY
         
         self.myFigTop.axes.set_ylim(self.ui.dsb_y_axis_min.value(), self.ui.dsb_y_axis_max.value())
+        
+        current = self.ui.dsb_y_axis_max.value()
+        self.ui.RdAa_max.setValue(current)
+        print('change',current)
+       
         self.rect.remove()
         self.rect = patches.Rectangle((self.minnX, self.ui.dsb_y_axis_max.value()),  self.maxxX+10, (self.ui.RdAa_limite.value()-self.ui.dsb_y_axis_max.value()), linewidth=1, edgecolor='#ffa836', facecolor='#ffa836', alpha = 0.5)
         self.myFigTop.axes.add_patch(self.rect)
         self.myFigTop.draw()
-              
+        
+    def y_axis_max_change2(self):
+        current = self.ui.RdAa_max.value()
+        self.ui.dsb_y_axis_max.setValue(current)
+        print('change2',current)
+        
+        
     def y_axis_min_change(self):
-        self.myFigTop.axes.set_ylim(self.ui.dsb_y_axis_min.value(),self.ui.dsb_y_axis_max.value())
-        self.myFigTop.draw_idle()   
+              
+        self.current_minnY =  self.ui.dsb_y_axis_min.value() + self.minnY
+        
+        self.myFigTop.axes.set_ylim(self.ui.dsb_y_axis_min.value(), self.ui.dsb_y_axis_max.value())
+        
+        # print('self.current_minnY' ,self.current_minnY)
+        # print('self.ui.dsb_y_axis_min.value()',self.ui.dsb_y_axis_min.value())
+        # print('self.ui.dsb_y_axis_max.value()',self.ui.dsb_y_axis_max.value())
+        
+        
+        current = self.ui.dsb_y_axis_min.value()
+        self.ui.RdAaB_min.setValue(current)
+        
+       
+        self.rect4.remove()
+        self.rect4 = patches.Rectangle((self.minnX, self.ui.dsb_y_axis_min.value()),  self.maxxX+10, (self.ui.RdAaB_limite.value()-self.ui.dsb_y_axis_min.value()), linewidth=1, edgecolor='#ffa836', facecolor='#ffa836', alpha = 0.5)
+        self.myFigTop.axes.add_patch(self.rect4)
+        self.myFigTop.draw()
+         
+    def y_axis_min_change2(self):
+        current = self.ui.RdAaB_min.value()
+        self.ui.dsb_y_axis_min.setValue(current)
+        print('change2',current)
+              
+   
+    # def y_axis_min_change(self):
+    #     self.myFigTop.axes.set_ylim(self.ui.dsb_y_axis_min.value(), self.ui.dsb_y_axis_max.value())
+    #     self.myFigTop.draw_idle()   
     
     def x_axis_max_change(self):
-        self.myFigTop.axes.set_xlim(self.ui.dsb_x_axis_min.value(),self.ui.dsb_x_axis_max.value())
+        self.myFigTop.axes.set_xlim(self.ui.dsb_x_axis_min.value(), self.ui.dsb_x_axis_max.value())
         self.myFigTop.draw_idle() 
     
     def x_axis_min_change(self):
-        self.myFigTop.axes.set_xlim(self.ui.dsb_x_axis_min.value(),self.ui.dsb_x_axis_max.value())
+        self.myFigTop.axes.set_xlim(self.ui.dsb_x_axis_min.value(), self.ui.dsb_x_axis_max.value())
         self.myFigTop.draw_idle() 
     
    
@@ -2864,10 +2982,18 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         self.ui.dsb_y_axis_max.setValue(self.maxxY)
         self.ui.dsb_y_axis_min.setValue(self.minnY)
         self.myFigTop.draw()
+        
+    def main_reset_high_ranges(self):
+        self.ui.RdAa_max.setValue(self.arriba_range_max)
+        self.ui.RdAa_limite.setValue(self.arriba_range_limit)
+        self.ui.RdAa_min.setValue(self.arriba_range_min)
     
-   
+    def main_reset_low_ranges(self):
+        self.ui.RdAaB_max.setValue(self.abajo_range_max)
+        self.ui.RdAaB_limite.setValue(self.abajo_range_limit)
+        self.ui.RdAaB_min.setValue(self.abajo_range_min)
     
-   
+  
     def csv_converter(self):
         dialog = InputDialogCSVCONVERT()
         dialog.setWindowTitle("Movella DOT csv conversion")
@@ -3037,11 +3163,13 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         self.image_label.setPixmap(self.pixmap)
         self.build_number_label = QLabel('Número de compilación:  '+ BUILDNUMBER)
         self.version_number_label = QLabel('Número de versión:  ' + VERSIONNUMBER)
+        self.empresa_label = QLabel('Beveridge Industries''')
                 
         self.main_layout = QVBoxLayout()
         self.main_layout.addWidget(self.image_label,alignment=Qt.AlignCenter)
         self.main_layout.addWidget(self.build_number_label)
         self.main_layout.addWidget(self.version_number_label)
+        self.main_layout.addWidget(self.empresa_label)
        
         self.main_group_box = QGroupBox() 
         self.main_group_box.setLayout(self.main_layout)

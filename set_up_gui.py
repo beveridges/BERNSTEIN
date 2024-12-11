@@ -43,6 +43,7 @@ def setup(self):
         ## ------- MENU BAR ------- ##
         self.file_menu = self.menuBar().addMenu("&Archivo")
         self.tools_menu = self.menuBar().addMenu("&Herramientas")
+        self.menuBar().setStyleSheet("font-size: 10pt; font-family: 'Helvetica';")
         
         
         # CREATE action
@@ -337,9 +338,17 @@ def setup(self):
         self.ui.RdAa_limite.valueChanged.connect(self.rango_de_articulacion_arriba_limite)
         self.ui.RdAa_min.valueChanged.connect(self.rango_de_articulacion_arriba_min)
         # self.ui.cbx_MEDIO.stateChanged.connect(self.update_medio_top_state)
+        
+        self.ui.RdAaB_limite.valueChanged.connect(self.rango_de_articulacion_abajo_limite)
 
         self.ui.btn_reset_x_axis.clicked.connect(self.main_reset_x_axis)
         self.ui.btn_reset_y_axis.clicked.connect(self.main_reset_y_axis)
+        
+        self.ui.btn_reset_arriba.clicked.connect(self.main_reset_high_ranges)
+        self.ui.btn_reset_abajo.clicked.connect(self.main_reset_low_ranges)
+        
+        
+        self.ui.RdAaB_max.valueChanged.connect(self.rango_de_articulacion_arriba_max)
 
                 
         # _LIMITES DE EJE_
@@ -348,6 +357,10 @@ def setup(self):
        
         self.ui.dsb_x_axis_max.valueChanged.connect(self.x_axis_max_change)
         self.ui.dsb_x_axis_min.valueChanged.connect(self.x_axis_min_change) 
+        
+        self.ui.RdAa_max.valueChanged.connect(self.y_axis_max_change2)
+        self.ui.RdAaB_min.valueChanged.connect(self.y_axis_min_change2)
+        
        
         self.ui.btn_one_button.clicked.connect(self.one_button_click)
 

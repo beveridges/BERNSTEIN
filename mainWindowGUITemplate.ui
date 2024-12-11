@@ -9,9 +9,15 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1180</width>
+    <width>1020</width>
     <height>900</height>
    </rect>
+  </property>
+  <property name="sizePolicy">
+   <sizepolicy hsizetype="Preferred" vsizetype="Maximum">
+    <horstretch>0</horstretch>
+    <verstretch>0</verstretch>
+   </sizepolicy>
   </property>
   <property name="windowTitle">
    <string>MainWindow</string>
@@ -97,7 +103,7 @@
            <property name="font">
             <font>
              <family>Helvetica</family>
-             <pointsize>10</pointsize>
+             <pointsize>9</pointsize>
             </font>
            </property>
            <property name="title">
@@ -120,7 +126,7 @@
                 <property name="font">
                  <font>
                   <family>Helvetica</family>
-                  <pointsize>10</pointsize>
+                  <pointsize>9</pointsize>
                  </font>
                 </property>
                 <property name="text">
@@ -131,7 +137,7 @@
               <item>
                <widget class="QComboBox" name="cbx_imported_mot_y">
                 <property name="sizePolicy">
-                 <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+                 <sizepolicy hsizetype="Expanding" vsizetype="Maximum">
                   <horstretch>0</horstretch>
                   <verstretch>0</verstretch>
                  </sizepolicy>
@@ -139,7 +145,7 @@
                 <property name="font">
                  <font>
                   <family>Helvetica</family>
-                  <pointsize>10</pointsize>
+                  <pointsize>9</pointsize>
                  </font>
                 </property>
                 <property name="styleSheet">
@@ -152,10 +158,10 @@
             <item row="2" column="1">
              <layout class="QHBoxLayout" name="horizontalLayout_5">
               <property name="topMargin">
-               <number>6</number>
+               <number>3</number>
               </property>
               <property name="bottomMargin">
-               <number>6</number>
+               <number>8</number>
               </property>
               <item>
                <widget class="QPushButton" name="btn_export_data_csv">
@@ -174,7 +180,7 @@
                 <property name="font">
                  <font>
                   <family>Helvetica</family>
-                  <pointsize>10</pointsize>
+                  <pointsize>9</pointsize>
                  </font>
                 </property>
                 <property name="text">
@@ -190,14 +196,14 @@
                <number>6</number>
               </property>
               <property name="bottomMargin">
-               <number>0</number>
+               <number>6</number>
               </property>
               <item>
                <widget class="QLabel" name="lbl_x_axis">
                 <property name="font">
                  <font>
                   <family>Helvetica</family>
-                  <pointsize>10</pointsize>
+                  <pointsize>9</pointsize>
                  </font>
                 </property>
                 <property name="text">
@@ -219,7 +225,7 @@
                 <property name="font">
                  <font>
                   <family>Helvetica</family>
-                  <pointsize>10</pointsize>
+                  <pointsize>9</pointsize>
                  </font>
                 </property>
                </widget>
@@ -259,6 +265,12 @@
              <height>0</height>
             </size>
            </property>
+           <property name="font">
+            <font>
+             <family>Helvetica</family>
+             <pointsize>9</pointsize>
+            </font>
+           </property>
            <property name="locale">
             <locale language="Ewe" country="Ghana"/>
            </property>
@@ -266,10 +278,58 @@
             <string>Graficando tamaños</string>
            </property>
            <layout class="QGridLayout" name="gridLayout_2">
+            <item row="4" column="0">
+             <layout class="QHBoxLayout" name="horizontalLayout_16">
+              <item>
+               <widget class="QLabel" name="lbl_x_label_ticks_5">
+                <property name="font">
+                 <font>
+                  <family>Helvetica</family>
+                  <pointsize>9</pointsize>
+                 </font>
+                </property>
+                <property name="text">
+                 <string>Grosor de la línea</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QSpinBox" name="spb_thickness_of_line">
+                <property name="minimumSize">
+                 <size>
+                  <width>80</width>
+                  <height>22</height>
+                 </size>
+                </property>
+                <property name="font">
+                 <font>
+                  <family>Helvetica</family>
+                  <pointsize>9</pointsize>
+                 </font>
+                </property>
+                <property name="styleSheet">
+                 <string notr="true">background-color: white;</string>
+                </property>
+               </widget>
+              </item>
+             </layout>
+            </item>
             <item row="1" column="0">
              <layout class="QHBoxLayout" name="horizontalLayout_14">
+              <property name="topMargin">
+               <number>3</number>
+              </property>
+              <property name="bottomMargin">
+               <number>3</number>
+              </property>
               <item>
                <widget class="QLabel" name="lbl_x_label_ticks_2">
+                <property name="font">
+                 <font>
+                  <family>Helvetica</family>
+                  <pointsize>9</pointsize>
+                 </font>
+                </property>
                 <property name="text">
                  <string>Tic de gráfico</string>
                 </property>
@@ -280,8 +340,14 @@
                 <property name="minimumSize">
                  <size>
                   <width>80</width>
-                  <height>0</height>
+                  <height>22</height>
                  </size>
+                </property>
+                <property name="font">
+                 <font>
+                  <family>Helvetica</family>
+                  <pointsize>9</pointsize>
+                 </font>
                 </property>
                 <property name="toolTip">
                  <string/>
@@ -293,30 +359,19 @@
               </item>
              </layout>
             </item>
-            <item row="3" column="0">
-             <layout class="QVBoxLayout" name="verticalLayout_5">
-              <item>
-               <widget class="QLabel" name="lbl_x_label_ticks_4">
-                <property name="text">
-                 <string>Texto de leyenda</string>
-                </property>
-               </widget>
-              </item>
-              <item>
-               <widget class="QLineEdit" name="led_legend_text">
-                <property name="styleSheet">
-                 <string notr="true">background-color: white</string>
-                </property>
-               </widget>
-              </item>
-             </layout>
-            </item>
             <item row="0" column="0">
              <layout class="QHBoxLayout" name="horizontalLayout_13">
+              <property name="topMargin">
+               <number>3</number>
+              </property>
+              <property name="bottomMargin">
+               <number>3</number>
+              </property>
               <item>
                <widget class="QLabel" name="lbl_x_label_ticks">
                 <property name="font">
                  <font>
+                  <family>Helvetica</family>
                   <pointsize>9</pointsize>
                  </font>
                 </property>
@@ -327,11 +382,29 @@
               </item>
               <item>
                <widget class="QSpinBox" name="spb_label_size">
+                <property name="sizePolicy">
+                 <sizepolicy hsizetype="Minimum" vsizetype="Fixed">
+                  <horstretch>0</horstretch>
+                  <verstretch>0</verstretch>
+                 </sizepolicy>
+                </property>
                 <property name="minimumSize">
                  <size>
-                  <width>80</width>
-                  <height>0</height>
+                  <width>0</width>
+                  <height>22</height>
                  </size>
+                </property>
+                <property name="maximumSize">
+                 <size>
+                  <width>16777215</width>
+                  <height>16777214</height>
+                 </size>
+                </property>
+                <property name="font">
+                 <font>
+                  <family>Helvetica</family>
+                  <pointsize>9</pointsize>
+                 </font>
                 </property>
                 <property name="styleSheet">
                  <string notr="true">background-color: white;</string>
@@ -339,14 +412,29 @@
                 <property name="locale">
                  <locale language="Spanish" country="Colombia"/>
                 </property>
+                <property name="frame">
+                 <bool>true</bool>
+                </property>
                </widget>
               </item>
              </layout>
             </item>
             <item row="2" column="0">
              <layout class="QHBoxLayout" name="horizontalLayout_15">
+              <property name="topMargin">
+               <number>3</number>
+              </property>
+              <property name="bottomMargin">
+               <number>3</number>
+              </property>
               <item>
                <widget class="QLabel" name="lbl_x_label_ticks_3">
+                <property name="font">
+                 <font>
+                  <family>Helvetica</family>
+                  <pointsize>9</pointsize>
+                 </font>
+                </property>
                 <property name="text">
                  <string>Leyenda</string>
                 </property>
@@ -357,8 +445,14 @@
                 <property name="minimumSize">
                  <size>
                   <width>80</width>
-                  <height>0</height>
+                  <height>22</height>
                  </size>
+                </property>
+                <property name="font">
+                 <font>
+                  <family>Helvetica</family>
+                  <pointsize>9</pointsize>
+                 </font>
                 </property>
                 <property name="styleSheet">
                  <string notr="true">background-color: white;</string>
@@ -367,25 +461,37 @@
               </item>
              </layout>
             </item>
-            <item row="4" column="0">
-             <layout class="QHBoxLayout" name="horizontalLayout_16">
+            <item row="3" column="0">
+             <layout class="QVBoxLayout" name="verticalLayout_5">
+              <property name="topMargin">
+               <number>3</number>
+              </property>
+              <property name="bottomMargin">
+               <number>3</number>
+              </property>
               <item>
-               <widget class="QLabel" name="lbl_x_label_ticks_5">
+               <widget class="QLabel" name="lbl_x_label_ticks_4">
+                <property name="font">
+                 <font>
+                  <family>Helvetica</family>
+                  <pointsize>9</pointsize>
+                 </font>
+                </property>
                 <property name="text">
-                 <string>Grosor de la línea</string>
+                 <string>Texto de leyenda</string>
                 </property>
                </widget>
               </item>
               <item>
-               <widget class="QSpinBox" name="spb_thickness_of_line">
-                <property name="minimumSize">
-                 <size>
-                  <width>80</width>
-                  <height>0</height>
-                 </size>
+               <widget class="QLineEdit" name="led_legend_text">
+                <property name="font">
+                 <font>
+                  <family>Helvetica</family>
+                  <pointsize>9</pointsize>
+                 </font>
                 </property>
                 <property name="styleSheet">
-                 <string notr="true">background-color: white;</string>
+                 <string notr="true">background-color: white</string>
                 </property>
                </widget>
               </item>
@@ -416,275 +522,486 @@
            </property>
            <property name="font">
             <font>
+             <family>Helvetica</family>
              <pointsize>9</pointsize>
             </font>
            </property>
            <property name="title">
             <string>Límites del eje</string>
            </property>
-           <layout class="QGridLayout" name="gridLayout_5">
+           <layout class="QGridLayout" name="gridLayout_3">
             <item row="0" column="0">
-             <layout class="QVBoxLayout" name="verticalLayout_6">
+             <widget class="QLabel" name="lbl_x_axis_3">
+              <property name="maximumSize">
+               <size>
+                <width>40</width>
+                <height>16777215</height>
+               </size>
+              </property>
+              <property name="font">
+               <font>
+                <family>Helvetica</family>
+                <pointsize>9</pointsize>
+               </font>
+              </property>
+              <property name="text">
+               <string>Eje x</string>
+              </property>
+             </widget>
+            </item>
+            <item row="1" column="2">
+             <spacer name="verticalSpacer">
+              <property name="orientation">
+               <enum>Qt::Vertical</enum>
+              </property>
+              <property name="sizeType">
+               <enum>QSizePolicy::Minimum</enum>
+              </property>
+              <property name="sizeHint" stdset="0">
+               <size>
+                <width>20</width>
+                <height>10</height>
+               </size>
+              </property>
+             </spacer>
+            </item>
+            <item row="0" column="2">
+             <layout class="QVBoxLayout" name="verticalLayout_2">
               <item>
-               <layout class="QGridLayout" name="gridLayout_3">
-                <item row="0" column="0">
-                 <widget class="QLabel" name="lbl_x_axis_3">
+               <layout class="QHBoxLayout" name="horizontalLayout_9">
+                <property name="topMargin">
+                 <number>3</number>
+                </property>
+                <property name="bottomMargin">
+                 <number>0</number>
+                </property>
+                <item>
+                 <widget class="QLabel" name="label_11">
+                  <property name="sizePolicy">
+                   <sizepolicy hsizetype="Fixed" vsizetype="Preferred">
+                    <horstretch>0</horstretch>
+                    <verstretch>0</verstretch>
+                   </sizepolicy>
+                  </property>
+                  <property name="minimumSize">
+                   <size>
+                    <width>30</width>
+                    <height>21</height>
+                   </size>
+                  </property>
+                  <property name="maximumSize">
+                   <size>
+                    <width>30</width>
+                    <height>16777215</height>
+                   </size>
+                  </property>
                   <property name="font">
                    <font>
+                    <family>Helvetica</family>
                     <pointsize>9</pointsize>
                    </font>
                   </property>
                   <property name="text">
-                   <string>Eje x</string>
+                   <string>Max</string>
                   </property>
                  </widget>
                 </item>
-                <item row="0" column="1">
-                 <layout class="QHBoxLayout" name="horizontalLayout_9">
-                  <item>
-                   <widget class="QLabel" name="label_11">
-                    <property name="minimumSize">
-                     <size>
-                      <width>62</width>
-                      <height>21</height>
-                     </size>
-                    </property>
-                    <property name="maximumSize">
-                     <size>
-                      <width>62</width>
-                      <height>16777215</height>
-                     </size>
-                    </property>
-                    <property name="font">
-                     <font>
-                      <pointsize>9</pointsize>
-                     </font>
-                    </property>
-                    <property name="text">
-                     <string>Max</string>
-                    </property>
-                   </widget>
-                  </item>
-                  <item>
-                   <widget class="QDoubleSpinBox" name="dsb_x_axis_max">
-                    <property name="minimumSize">
-                     <size>
-                      <width>67</width>
-                      <height>0</height>
-                     </size>
-                    </property>
-                    <property name="maximumSize">
-                     <size>
-                      <width>21</width>
-                      <height>16777215</height>
-                     </size>
-                    </property>
-                    <property name="styleSheet">
-                     <string notr="true">background-color: white;</string>
-                    </property>
-                    <property name="minimum">
-                     <double>-5000.000000000000000</double>
-                    </property>
-                    <property name="maximum">
-                     <double>5000.000000000000000</double>
-                    </property>
-                   </widget>
-                  </item>
-                 </layout>
+                <item>
+                 <spacer name="horizontalSpacer_2">
+                  <property name="orientation">
+                   <enum>Qt::Horizontal</enum>
+                  </property>
+                  <property name="sizeType">
+                   <enum>QSizePolicy::Minimum</enum>
+                  </property>
+                  <property name="sizeHint" stdset="0">
+                   <size>
+                    <width>1</width>
+                    <height>20</height>
+                   </size>
+                  </property>
+                 </spacer>
                 </item>
-                <item row="1" column="1">
-                 <layout class="QHBoxLayout" name="horizontalLayout_8">
-                  <item>
-                   <widget class="QLabel" name="label_10">
-                    <property name="sizePolicy">
-                     <sizepolicy hsizetype="Fixed" vsizetype="Preferred">
-                      <horstretch>0</horstretch>
-                      <verstretch>0</verstretch>
-                     </sizepolicy>
-                    </property>
-                    <property name="minimumSize">
-                     <size>
-                      <width>62</width>
-                      <height>21</height>
-                     </size>
-                    </property>
-                    <property name="maximumSize">
-                     <size>
-                      <width>62</width>
-                      <height>16777215</height>
-                     </size>
-                    </property>
-                    <property name="font">
-                     <font>
-                      <pointsize>9</pointsize>
-                     </font>
-                    </property>
-                    <property name="text">
-                     <string>Min</string>
-                    </property>
-                   </widget>
-                  </item>
-                  <item>
-                   <widget class="QDoubleSpinBox" name="dsb_x_axis_min">
-                    <property name="minimumSize">
-                     <size>
-                      <width>67</width>
-                      <height>0</height>
-                     </size>
-                    </property>
-                    <property name="maximumSize">
-                     <size>
-                      <width>21</width>
-                      <height>16777215</height>
-                     </size>
-                    </property>
-                    <property name="styleSheet">
-                     <string notr="true">background-color: white;</string>
-                    </property>
-                    <property name="minimum">
-                     <double>-100.000000000000000</double>
-                    </property>
-                   </widget>
-                  </item>
-                 </layout>
-                </item>
-                <item row="2" column="1">
-                 <widget class="QPushButton" name="btn_reset_x_axis">
+                <item>
+                 <widget class="QDoubleSpinBox" name="dsb_x_axis_max">
+                  <property name="minimumSize">
+                   <size>
+                    <width>85</width>
+                    <height>0</height>
+                   </size>
+                  </property>
                   <property name="font">
                    <font>
+                    <family>Helvetica</family>
                     <pointsize>9</pointsize>
                    </font>
                   </property>
-                  <property name="text">
-                   <string>Restablecer eje x</string>
+                  <property name="styleSheet">
+                   <string notr="true">background-color: white;</string>
+                  </property>
+                  <property name="minimum">
+                   <double>-5000.000000000000000</double>
+                  </property>
+                  <property name="maximum">
+                   <double>5000.000000000000000</double>
                   </property>
                  </widget>
                 </item>
                </layout>
               </item>
               <item>
-               <layout class="QGridLayout" name="gridLayout_4">
-                <item row="0" column="0">
-                 <widget class="QLabel" name="lbl_y_axis_3">
+               <layout class="QHBoxLayout" name="horizontalLayout_8">
+                <item>
+                 <widget class="QLabel" name="label_10">
+                  <property name="sizePolicy">
+                   <sizepolicy hsizetype="Fixed" vsizetype="Preferred">
+                    <horstretch>0</horstretch>
+                    <verstretch>0</verstretch>
+                   </sizepolicy>
+                  </property>
+                  <property name="minimumSize">
+                   <size>
+                    <width>30</width>
+                    <height>21</height>
+                   </size>
+                  </property>
+                  <property name="maximumSize">
+                   <size>
+                    <width>30</width>
+                    <height>16777215</height>
+                   </size>
+                  </property>
                   <property name="font">
                    <font>
+                    <family>Helvetica</family>
                     <pointsize>9</pointsize>
                    </font>
                   </property>
                   <property name="text">
-                   <string>Eje y</string>
+                   <string>Min</string>
                   </property>
                  </widget>
                 </item>
-                <item row="0" column="1">
-                 <layout class="QHBoxLayout" name="horizontalLayout_11">
-                  <item>
-                   <widget class="QLabel" name="label_13">
-                    <property name="minimumSize">
-                     <size>
-                      <width>62</width>
-                      <height>0</height>
-                     </size>
-                    </property>
-                    <property name="maximumSize">
-                     <size>
-                      <width>62</width>
-                      <height>16777215</height>
-                     </size>
-                    </property>
-                    <property name="font">
-                     <font>
-                      <pointsize>9</pointsize>
-                     </font>
-                    </property>
-                    <property name="text">
-                     <string>Max</string>
-                    </property>
-                   </widget>
-                  </item>
-                  <item>
-                   <widget class="QDoubleSpinBox" name="dsb_y_axis_max">
-                    <property name="minimumSize">
-                     <size>
-                      <width>67</width>
-                      <height>0</height>
-                     </size>
-                    </property>
-                    <property name="maximumSize">
-                     <size>
-                      <width>67</width>
-                      <height>16777215</height>
-                     </size>
-                    </property>
-                    <property name="styleSheet">
-                     <string notr="true">background-color: white;</string>
-                    </property>
-                    <property name="minimum">
-                     <double>-999.990000000000009</double>
-                    </property>
-                    <property name="maximum">
-                     <double>999.990000000000009</double>
-                    </property>
-                   </widget>
-                  </item>
-                 </layout>
+                <item>
+                 <spacer name="horizontalSpacer_3">
+                  <property name="orientation">
+                   <enum>Qt::Horizontal</enum>
+                  </property>
+                  <property name="sizeType">
+                   <enum>QSizePolicy::Minimum</enum>
+                  </property>
+                  <property name="sizeHint" stdset="0">
+                   <size>
+                    <width>1</width>
+                    <height>20</height>
+                   </size>
+                  </property>
+                 </spacer>
                 </item>
-                <item row="1" column="1">
-                 <layout class="QHBoxLayout" name="horizontalLayout_10">
-                  <item>
-                   <widget class="QLabel" name="label_12">
-                    <property name="minimumSize">
-                     <size>
-                      <width>62</width>
-                      <height>0</height>
-                     </size>
-                    </property>
-                    <property name="font">
-                     <font>
-                      <pointsize>9</pointsize>
-                     </font>
-                    </property>
-                    <property name="text">
-                     <string>Min</string>
-                    </property>
-                   </widget>
-                  </item>
-                  <item>
-                   <widget class="QDoubleSpinBox" name="dsb_y_axis_min">
-                    <property name="minimumSize">
-                     <size>
-                      <width>67</width>
-                      <height>0</height>
-                     </size>
-                    </property>
-                    <property name="styleSheet">
-                     <string notr="true">background-color: white;</string>
-                    </property>
-                    <property name="minimum">
-                     <double>-5000.000000000000000</double>
-                    </property>
-                    <property name="maximum">
-                     <double>5000.000000000000000</double>
-                    </property>
-                   </widget>
-                  </item>
-                 </layout>
-                </item>
-                <item row="2" column="1">
-                 <widget class="QPushButton" name="btn_reset_y_axis">
+                <item>
+                 <widget class="QDoubleSpinBox" name="dsb_x_axis_min">
+                  <property name="minimumSize">
+                   <size>
+                    <width>85</width>
+                    <height>0</height>
+                   </size>
+                  </property>
                   <property name="font">
                    <font>
+                    <family>Helvetica</family>
                     <pointsize>9</pointsize>
                    </font>
                   </property>
-                  <property name="text">
-                   <string>Restablecer eje y</string>
+                  <property name="styleSheet">
+                   <string notr="true">background-color: white;</string>
+                  </property>
+                  <property name="minimum">
+                   <double>-100.000000000000000</double>
                   </property>
                  </widget>
                 </item>
                </layout>
               </item>
              </layout>
+            </item>
+            <item row="0" column="1">
+             <spacer name="horizontalSpacer_7">
+              <property name="orientation">
+               <enum>Qt::Horizontal</enum>
+              </property>
+              <property name="sizeHint" stdset="0">
+               <size>
+                <width>40</width>
+                <height>20</height>
+               </size>
+              </property>
+             </spacer>
+            </item>
+            <item row="2" column="2">
+             <layout class="QVBoxLayout" name="verticalLayout_4">
+              <item>
+               <layout class="QHBoxLayout" name="horizontalLayout_11">
+                <property name="topMargin">
+                 <number>3</number>
+                </property>
+                <property name="bottomMargin">
+                 <number>0</number>
+                </property>
+                <item>
+                 <widget class="QLabel" name="label_13">
+                  <property name="sizePolicy">
+                   <sizepolicy hsizetype="Fixed" vsizetype="Preferred">
+                    <horstretch>0</horstretch>
+                    <verstretch>0</verstretch>
+                   </sizepolicy>
+                  </property>
+                  <property name="minimumSize">
+                   <size>
+                    <width>30</width>
+                    <height>21</height>
+                   </size>
+                  </property>
+                  <property name="maximumSize">
+                   <size>
+                    <width>30</width>
+                    <height>16777215</height>
+                   </size>
+                  </property>
+                  <property name="font">
+                   <font>
+                    <family>Helvetica</family>
+                    <pointsize>9</pointsize>
+                   </font>
+                  </property>
+                  <property name="text">
+                   <string>Max</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <spacer name="horizontalSpacer_4">
+                  <property name="orientation">
+                   <enum>Qt::Horizontal</enum>
+                  </property>
+                  <property name="sizeType">
+                   <enum>QSizePolicy::Minimum</enum>
+                  </property>
+                  <property name="sizeHint" stdset="0">
+                   <size>
+                    <width>1</width>
+                    <height>20</height>
+                   </size>
+                  </property>
+                 </spacer>
+                </item>
+                <item>
+                 <widget class="QDoubleSpinBox" name="dsb_y_axis_max">
+                  <property name="minimumSize">
+                   <size>
+                    <width>85</width>
+                    <height>0</height>
+                   </size>
+                  </property>
+                  <property name="font">
+                   <font>
+                    <family>Helvetica</family>
+                    <pointsize>9</pointsize>
+                   </font>
+                  </property>
+                  <property name="styleSheet">
+                   <string notr="true">background-color: white;</string>
+                  </property>
+                  <property name="minimum">
+                   <double>-999.990000000000009</double>
+                  </property>
+                  <property name="maximum">
+                   <double>999.990000000000009</double>
+                  </property>
+                 </widget>
+                </item>
+               </layout>
+              </item>
+              <item>
+               <layout class="QHBoxLayout" name="horizontalLayout_10">
+                <property name="spacing">
+                 <number>6</number>
+                </property>
+                <property name="topMargin">
+                 <number>0</number>
+                </property>
+                <item>
+                 <widget class="QLabel" name="label_12">
+                  <property name="sizePolicy">
+                   <sizepolicy hsizetype="Fixed" vsizetype="Preferred">
+                    <horstretch>0</horstretch>
+                    <verstretch>0</verstretch>
+                   </sizepolicy>
+                  </property>
+                  <property name="minimumSize">
+                   <size>
+                    <width>30</width>
+                    <height>21</height>
+                   </size>
+                  </property>
+                  <property name="maximumSize">
+                   <size>
+                    <width>30</width>
+                    <height>16777215</height>
+                   </size>
+                  </property>
+                  <property name="font">
+                   <font>
+                    <family>Helvetica</family>
+                    <pointsize>9</pointsize>
+                   </font>
+                  </property>
+                  <property name="text">
+                   <string>Min</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <spacer name="horizontalSpacer_5">
+                  <property name="orientation">
+                   <enum>Qt::Horizontal</enum>
+                  </property>
+                  <property name="sizeType">
+                   <enum>QSizePolicy::Minimum</enum>
+                  </property>
+                  <property name="sizeHint" stdset="0">
+                   <size>
+                    <width>1</width>
+                    <height>20</height>
+                   </size>
+                  </property>
+                 </spacer>
+                </item>
+                <item>
+                 <widget class="QDoubleSpinBox" name="dsb_y_axis_min">
+                  <property name="minimumSize">
+                   <size>
+                    <width>85</width>
+                    <height>0</height>
+                   </size>
+                  </property>
+                  <property name="font">
+                   <font>
+                    <family>Helvetica</family>
+                    <pointsize>9</pointsize>
+                   </font>
+                  </property>
+                  <property name="styleSheet">
+                   <string notr="true">background-color: white;</string>
+                  </property>
+                  <property name="minimum">
+                   <double>-5000.000000000000000</double>
+                  </property>
+                  <property name="maximum">
+                   <double>5000.000000000000000</double>
+                  </property>
+                 </widget>
+                </item>
+               </layout>
+              </item>
+             </layout>
+            </item>
+            <item row="2" column="3">
+             <layout class="QHBoxLayout" name="horizontalLayout_19">
+              <property name="spacing">
+               <number>0</number>
+              </property>
+              <property name="sizeConstraint">
+               <enum>QLayout::SetDefaultConstraint</enum>
+              </property>
+              <item>
+               <widget class="QPushButton" name="btn_reset_y_axis">
+                <property name="minimumSize">
+                 <size>
+                  <width>0</width>
+                  <height>30</height>
+                 </size>
+                </property>
+                <property name="maximumSize">
+                 <size>
+                  <width>30</width>
+                  <height>16777215</height>
+                 </size>
+                </property>
+                <property name="font">
+                 <font>
+                  <family>Helvetica</family>
+                  <pointsize>9</pointsize>
+                 </font>
+                </property>
+                <property name="text">
+                 <string/>
+                </property>
+               </widget>
+              </item>
+             </layout>
+            </item>
+            <item row="0" column="3">
+             <layout class="QHBoxLayout" name="horizontalLayout_7">
+              <property name="spacing">
+               <number>0</number>
+              </property>
+              <item>
+               <widget class="QPushButton" name="btn_reset_x_axis">
+                <property name="minimumSize">
+                 <size>
+                  <width>0</width>
+                  <height>30</height>
+                 </size>
+                </property>
+                <property name="maximumSize">
+                 <size>
+                  <width>30</width>
+                  <height>16777215</height>
+                 </size>
+                </property>
+                <property name="font">
+                 <font>
+                  <family>Helvetica</family>
+                  <pointsize>9</pointsize>
+                 </font>
+                </property>
+                <property name="text">
+                 <string/>
+                </property>
+                <property name="iconSize">
+                 <size>
+                  <width>16</width>
+                  <height>16</height>
+                 </size>
+                </property>
+               </widget>
+              </item>
+             </layout>
+            </item>
+            <item row="2" column="0">
+             <widget class="QLabel" name="lbl_y_axis_3">
+              <property name="sizePolicy">
+               <sizepolicy hsizetype="Fixed" vsizetype="Preferred">
+                <horstretch>0</horstretch>
+                <verstretch>0</verstretch>
+               </sizepolicy>
+              </property>
+              <property name="maximumSize">
+               <size>
+                <width>40</width>
+                <height>16777215</height>
+               </size>
+              </property>
+              <property name="font">
+               <font>
+                <family>Helvetica</family>
+                <pointsize>9</pointsize>
+               </font>
+              </property>
+              <property name="text">
+               <string>Eje y</string>
+              </property>
+             </widget>
             </item>
            </layout>
           </widget>
@@ -708,53 +1025,64 @@
            </property>
            <property name="font">
             <font>
+             <family>Helvetica</family>
              <pointsize>9</pointsize>
             </font>
            </property>
            <property name="title">
-            <string>Límites</string>
+            <string>Límites de rango de articulación</string>
            </property>
-           <layout class="QGridLayout" name="gridLayout_6">
-            <item row="0" column="0">
-             <layout class="QHBoxLayout" name="rango_art_arriba">
-              <item>
-               <widget class="QLabel" name="lbl_EXTREMO">
-                <property name="font">
-                 <font>
-                  <pointsize>9</pointsize>
-                 </font>
-                </property>
-                <property name="text">
-                 <string>Rango de articulación arriba</string>
-                </property>
-                <property name="wordWrap">
-                 <bool>true</bool>
-                </property>
-               </widget>
-              </item>
-              <item>
-               <widget class="QCheckBox" name="cbx_ETREMO">
-                <property name="text">
-                 <string/>
-                </property>
-               </widget>
-              </item>
-             </layout>
+           <layout class="QGridLayout" name="gridLayout_4">
+            <item row="2" column="0">
+             <widget class="QLabel" name="lbl_EXTREMO_2">
+              <property name="font">
+               <font>
+                <family>Helvetica</family>
+                <pointsize>9</pointsize>
+               </font>
+              </property>
+              <property name="text">
+               <string>Abajo</string>
+              </property>
+              <property name="wordWrap">
+               <bool>true</bool>
+              </property>
+             </widget>
             </item>
             <item row="0" column="1">
+             <widget class="QCheckBox" name="tgl_arriba_rDa">
+              <property name="text">
+               <string/>
+              </property>
+             </widget>
+            </item>
+            <item row="0" column="3">
              <layout class="QVBoxLayout" name="rango_limites_arriba">
               <item>
                <layout class="QHBoxLayout" name="horizontalLayout_2">
                 <item>
                  <widget class="QLabel" name="label_2">
+                  <property name="sizePolicy">
+                   <sizepolicy hsizetype="Fixed" vsizetype="Preferred">
+                    <horstretch>0</horstretch>
+                    <verstretch>0</verstretch>
+                   </sizepolicy>
+                  </property>
                   <property name="minimumSize">
                    <size>
-                    <width>62</width>
+                    <width>30</width>
                     <height>0</height>
+                   </size>
+                  </property>
+                  <property name="maximumSize">
+                   <size>
+                    <width>40</width>
+                    <height>16777215</height>
                    </size>
                   </property>
                   <property name="font">
                    <font>
+                    <family>Helvetica</family>
                     <pointsize>9</pointsize>
                    </font>
                   </property>
@@ -785,11 +1113,18 @@
                   </property>
                   <property name="font">
                    <font>
+                    <family>Helvetica</family>
                     <pointsize>9</pointsize>
                    </font>
                   </property>
                   <property name="styleSheet">
                    <string notr="true">background-color: #ffa836;</string>
+                  </property>
+                  <property name="minimum">
+                   <double>-50000.000000000000000</double>
+                  </property>
+                  <property name="maximum">
+                   <double>50000.000000000000000</double>
                   </property>
                  </widget>
                 </item>
@@ -799,14 +1134,27 @@
                <layout class="QHBoxLayout" name="horizontalLayout_3">
                 <item>
                  <widget class="QLabel" name="label_3">
+                  <property name="sizePolicy">
+                   <sizepolicy hsizetype="Fixed" vsizetype="Preferred">
+                    <horstretch>0</horstretch>
+                    <verstretch>0</verstretch>
+                   </sizepolicy>
+                  </property>
                   <property name="minimumSize">
                    <size>
-                    <width>62</width>
+                    <width>30</width>
                     <height>0</height>
+                   </size>
+                  </property>
+                  <property name="maximumSize">
+                   <size>
+                    <width>40</width>
+                    <height>16777215</height>
                    </size>
                   </property>
                   <property name="font">
                    <font>
+                    <family>Helvetica</family>
                     <pointsize>9</pointsize>
                    </font>
                   </property>
@@ -831,6 +1179,7 @@
                   </property>
                   <property name="font">
                    <font>
+                    <family>Helvetica</family>
                     <pointsize>9</pointsize>
                    </font>
                   </property>
@@ -838,7 +1187,10 @@
                    <string notr="true">background-color: red;</string>
                   </property>
                   <property name="minimum">
-                   <double>-99.989999999999995</double>
+                   <double>-50000.000000000000000</double>
+                  </property>
+                  <property name="maximum">
+                   <double>50000.000000000000000</double>
                   </property>
                  </widget>
                 </item>
@@ -848,14 +1200,27 @@
                <layout class="QHBoxLayout" name="horizontalLayout_4">
                 <item>
                  <widget class="QLabel" name="label_4">
+                  <property name="sizePolicy">
+                   <sizepolicy hsizetype="Fixed" vsizetype="Preferred">
+                    <horstretch>0</horstretch>
+                    <verstretch>0</verstretch>
+                   </sizepolicy>
+                  </property>
                   <property name="minimumSize">
                    <size>
-                    <width>62</width>
+                    <width>30</width>
                     <height>0</height>
+                   </size>
+                  </property>
+                  <property name="maximumSize">
+                   <size>
+                    <width>40</width>
+                    <height>16777215</height>
                    </size>
                   </property>
                   <property name="font">
                    <font>
+                    <family>Helvetica</family>
                     <pointsize>9</pointsize>
                    </font>
                   </property>
@@ -886,11 +1251,18 @@
                   </property>
                   <property name="font">
                    <font>
+                    <family>Helvetica</family>
                     <pointsize>9</pointsize>
                    </font>
                   </property>
                   <property name="styleSheet">
                    <string notr="true">background-color: #ffe060;</string>
+                  </property>
+                  <property name="minimum">
+                   <double>-50000.000000000000000</double>
+                  </property>
+                  <property name="maximum">
+                   <double>50000.000000000000000</double>
                   </property>
                  </widget>
                 </item>
@@ -898,46 +1270,68 @@
               </item>
              </layout>
             </item>
-            <item row="1" column="0">
-             <layout class="QHBoxLayout" name="ranga_art_abajo">
-              <item>
-               <widget class="QLabel" name="lbl_EXTREMO_2">
-                <property name="font">
-                 <font>
-                  <pointsize>9</pointsize>
-                 </font>
-                </property>
-                <property name="text">
-                 <string>Rango de articulación abajo</string>
-                </property>
-                <property name="wordWrap">
-                 <bool>true</bool>
-                </property>
-               </widget>
-              </item>
-              <item>
-               <widget class="QCheckBox" name="cbx_MEDIO">
-                <property name="text">
-                 <string/>
-                </property>
-               </widget>
-              </item>
-             </layout>
+            <item row="0" column="0">
+             <widget class="QLabel" name="lbl_EXTREMO">
+              <property name="font">
+               <font>
+                <family>Helvetica</family>
+                <pointsize>9</pointsize>
+               </font>
+              </property>
+              <property name="text">
+               <string>Arriba</string>
+              </property>
+              <property name="wordWrap">
+               <bool>true</bool>
+              </property>
+             </widget>
             </item>
-            <item row="1" column="1">
+            <item row="2" column="4">
+             <widget class="QPushButton" name="btn_reset_abajo">
+              <property name="minimumSize">
+               <size>
+                <width>0</width>
+                <height>30</height>
+               </size>
+              </property>
+              <property name="maximumSize">
+               <size>
+                <width>30</width>
+                <height>16777215</height>
+               </size>
+              </property>
+              <property name="text">
+               <string/>
+              </property>
+             </widget>
+            </item>
+            <item row="2" column="3">
              <layout class="QVBoxLayout" name="rango_limites_abajo">
               <item>
                <layout class="QHBoxLayout" name="horizontalLayout_6">
                 <item>
                  <widget class="QLabel" name="label_7">
+                  <property name="sizePolicy">
+                   <sizepolicy hsizetype="Fixed" vsizetype="Preferred">
+                    <horstretch>0</horstretch>
+                    <verstretch>0</verstretch>
+                   </sizepolicy>
+                  </property>
                   <property name="minimumSize">
                    <size>
-                    <width>62</width>
+                    <width>30</width>
                     <height>0</height>
+                   </size>
+                  </property>
+                  <property name="maximumSize">
+                   <size>
+                    <width>40</width>
+                    <height>16777215</height>
                    </size>
                   </property>
                   <property name="font">
                    <font>
+                    <family>Helvetica</family>
                     <pointsize>9</pointsize>
                    </font>
                   </property>
@@ -947,7 +1341,7 @@
                  </widget>
                 </item>
                 <item>
-                 <widget class="QDoubleSpinBox" name="neutro_min">
+                 <widget class="QDoubleSpinBox" name="RdAaB_max">
                   <property name="sizePolicy">
                    <sizepolicy hsizetype="Minimum" vsizetype="Fixed">
                     <horstretch>0</horstretch>
@@ -962,12 +1356,19 @@
                   </property>
                   <property name="font">
                    <font>
+                    <family>Helvetica</family>
                     <pointsize>9</pointsize>
                    </font>
                   </property>
                   <property name="styleSheet">
                    <string notr="true">background-color: #ffe060;
 background-alpha: 0.5;</string>
+                  </property>
+                  <property name="minimum">
+                   <double>-50000.000000000000000</double>
+                  </property>
+                  <property name="maximum">
+                   <double>50000.000000000000000</double>
                   </property>
                  </widget>
                 </item>
@@ -977,14 +1378,27 @@ background-alpha: 0.5;</string>
                <layout class="QHBoxLayout" name="horizontalLayout_17">
                 <item>
                  <widget class="QLabel" name="label_6">
+                  <property name="sizePolicy">
+                   <sizepolicy hsizetype="Fixed" vsizetype="Preferred">
+                    <horstretch>0</horstretch>
+                    <verstretch>0</verstretch>
+                   </sizepolicy>
+                  </property>
                   <property name="minimumSize">
                    <size>
-                    <width>62</width>
+                    <width>30</width>
                     <height>0</height>
+                   </size>
+                  </property>
+                  <property name="maximumSize">
+                   <size>
+                    <width>40</width>
+                    <height>16777215</height>
                    </size>
                   </property>
                   <property name="font">
                    <font>
+                    <family>Helvetica</family>
                     <pointsize>9</pointsize>
                    </font>
                   </property>
@@ -994,7 +1408,7 @@ background-alpha: 0.5;</string>
                  </widget>
                 </item>
                 <item>
-                 <widget class="QDoubleSpinBox" name="medio_min">
+                 <widget class="QDoubleSpinBox" name="RdAaB_limite">
                   <property name="sizePolicy">
                    <sizepolicy hsizetype="Minimum" vsizetype="Fixed">
                     <horstretch>0</horstretch>
@@ -1009,12 +1423,19 @@ background-alpha: 0.5;</string>
                   </property>
                   <property name="font">
                    <font>
+                    <family>Helvetica</family>
                     <pointsize>9</pointsize>
                    </font>
                   </property>
                   <property name="styleSheet">
                    <string notr="true">background-color: red;
 background-alpha: 0.5;</string>
+                  </property>
+                  <property name="minimum">
+                   <double>-50000.000000000000000</double>
+                  </property>
+                  <property name="maximum">
+                   <double>50000.000000000000000</double>
                   </property>
                  </widget>
                 </item>
@@ -1025,19 +1446,26 @@ background-alpha: 0.5;</string>
                 <item>
                  <widget class="QLabel" name="label_8">
                   <property name="sizePolicy">
-                   <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+                   <sizepolicy hsizetype="Fixed" vsizetype="Preferred">
                     <horstretch>0</horstretch>
                     <verstretch>0</verstretch>
                    </sizepolicy>
                   </property>
                   <property name="minimumSize">
                    <size>
-                    <width>62</width>
+                    <width>30</width>
                     <height>0</height>
+                   </size>
+                  </property>
+                  <property name="maximumSize">
+                   <size>
+                    <width>40</width>
+                    <height>16777215</height>
                    </size>
                   </property>
                   <property name="font">
                    <font>
+                    <family>Helvetica</family>
                     <pointsize>9</pointsize>
                    </font>
                   </property>
@@ -1047,7 +1475,7 @@ background-alpha: 0.5;</string>
                  </widget>
                 </item>
                 <item>
-                 <widget class="QDoubleSpinBox" name="neutro_max">
+                 <widget class="QDoubleSpinBox" name="RdAaB_min">
                   <property name="sizePolicy">
                    <sizepolicy hsizetype="Minimum" vsizetype="Fixed">
                     <horstretch>0</horstretch>
@@ -1060,19 +1488,20 @@ background-alpha: 0.5;</string>
                     <height>0</height>
                    </size>
                   </property>
-                  <property name="maximumSize">
-                   <size>
-                    <width>0</width>
-                    <height>16777215</height>
-                   </size>
-                  </property>
                   <property name="font">
                    <font>
+                    <family>Helvetica</family>
                     <pointsize>9</pointsize>
                    </font>
                   </property>
                   <property name="styleSheet">
                    <string notr="true">background-color: #ffa836;</string>
+                  </property>
+                  <property name="minimum">
+                   <double>-50000.000000000000000</double>
+                  </property>
+                  <property name="maximum">
+                   <double>50000.000000000000000</double>
                   </property>
                  </widget>
                 </item>
@@ -1080,55 +1509,127 @@ background-alpha: 0.5;</string>
               </item>
              </layout>
             </item>
+            <item row="2" column="1">
+             <widget class="QCheckBox" name="tgl_abajo_rDa">
+              <property name="text">
+               <string/>
+              </property>
+             </widget>
+            </item>
+            <item row="0" column="2">
+             <spacer name="horizontalSpacer_6">
+              <property name="orientation">
+               <enum>Qt::Horizontal</enum>
+              </property>
+              <property name="sizeType">
+               <enum>QSizePolicy::Ignored</enum>
+              </property>
+              <property name="sizeHint" stdset="0">
+               <size>
+                <width>0</width>
+                <height>20</height>
+               </size>
+              </property>
+             </spacer>
+            </item>
+            <item row="0" column="4">
+             <widget class="QPushButton" name="btn_reset_arriba">
+              <property name="minimumSize">
+               <size>
+                <width>0</width>
+                <height>30</height>
+               </size>
+              </property>
+              <property name="maximumSize">
+               <size>
+                <width>30</width>
+                <height>16777215</height>
+               </size>
+              </property>
+              <property name="text">
+               <string/>
+              </property>
+             </widget>
+            </item>
+            <item row="1" column="3">
+             <spacer name="verticalSpacer_2">
+              <property name="orientation">
+               <enum>Qt::Vertical</enum>
+              </property>
+              <property name="sizeType">
+               <enum>QSizePolicy::Minimum</enum>
+              </property>
+              <property name="sizeHint" stdset="0">
+               <size>
+                <width>20</width>
+                <height>10</height>
+               </size>
+              </property>
+             </spacer>
+            </item>
            </layout>
           </widget>
          </item>
          <item>
           <widget class="QGroupBox" name="un_clic">
+           <property name="font">
+            <font>
+             <family>Helvetica</family>
+            </font>
+           </property>
            <property name="title">
             <string>Un clic</string>
            </property>
-           <widget class="QPushButton" name="btn_one_button">
-            <property name="geometry">
-             <rect>
-              <x>10</x>
-              <y>20</y>
-              <width>261</width>
-              <height>81</height>
-             </rect>
-            </property>
-            <property name="sizePolicy">
-             <sizepolicy hsizetype="Minimum" vsizetype="Minimum">
-              <horstretch>0</horstretch>
-              <verstretch>0</verstretch>
-             </sizepolicy>
-            </property>
-            <property name="styleSheet">
-             <string notr="true">background-color: white</string>
-            </property>
-            <property name="text">
-             <string/>
-            </property>
-            <property name="iconSize">
-             <size>
-              <width>16</width>
-              <height>16</height>
-             </size>
-            </property>
-           </widget>
+           <layout class="QGridLayout" name="gridLayout_8">
+            <item row="0" column="0">
+             <widget class="QPushButton" name="btn_one_button">
+              <property name="sizePolicy">
+               <sizepolicy hsizetype="Minimum" vsizetype="Fixed">
+                <horstretch>0</horstretch>
+                <verstretch>0</verstretch>
+               </sizepolicy>
+              </property>
+              <property name="minimumSize">
+               <size>
+                <width>0</width>
+                <height>95</height>
+               </size>
+              </property>
+              <property name="styleSheet">
+               <string notr="true">background-color: white</string>
+              </property>
+              <property name="text">
+               <string/>
+              </property>
+              <property name="iconSize">
+               <size>
+                <width>16</width>
+                <height>16</height>
+               </size>
+              </property>
+             </widget>
+            </item>
+           </layout>
           </widget>
+         </item>
+         <item>
+          <spacer name="verticalSpacer_3">
+           <property name="orientation">
+            <enum>Qt::Vertical</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>20</width>
+             <height>40</height>
+            </size>
+           </property>
+          </spacer>
          </item>
         </layout>
        </widget>
       </item>
       <item>
        <widget class="QGroupBox" name="groupBoxRight">
-        <property name="minimumSize">
-         <size>
-          <width>0</width>
-          <height>694</height>
-         </size>
-        </property>
         <property name="font">
          <font>
           <pointsize>9</pointsize>
@@ -1151,10 +1652,14 @@ background-alpha: 0.5;</string>
          <item row="0" column="0">
           <widget class="QFrame" name="form_btm_graph">
            <property name="styleSheet">
-            <string notr="true">background-color: grey;
+            <string notr="true">background-color: white;
 border-style: solid;
 border-width: 0px;
-border-color: grey;</string>
+border-color: grey;
+background-image : url(./artwork/icons/bmc_logo_backgroung10opacityLARGE.png);
+background-position: center;
+background-repeat: no-repeat;
+</string>
            </property>
            <property name="frameShape">
             <enum>QFrame::StyledPanel</enum>
@@ -1176,7 +1681,7 @@ border-color: grey;</string>
     <rect>
      <x>0</x>
      <y>0</y>
-     <width>1180</width>
+     <width>1020</width>
      <height>22</height>
     </rect>
    </property>
