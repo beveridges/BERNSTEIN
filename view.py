@@ -2856,11 +2856,8 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         self.rect3.remove()
         self.rect4.remove()
         
-        print(self.ui.RdAaB_limite.value())
         self.boundary_line_lower = self.myFigTop.axes.axhline(y = self.ui.RdAaB_limite.value(), color  = 'r', linestyle = '-')
-        
-        
-        
+           
         self.rect3 = patches.Rectangle((self.minnX, self.ui.RdAaB_max.value()),  self.maxxX+10, (self.ui.RdAaB_limite.value()-self.ui.RdAaB_max.value() ), linewidth=1, edgecolor='#ffe060', facecolor='#ffe060', alpha = 0.5)  
         self.rect4 = patches.Rectangle((self.minnX, self.ui.dsb_y_axis_min.value()),  self.maxxX+10, -1*(self.ui.dsb_y_axis_min.value() - self.ui.RdAaB_limite.value()), linewidth=1, edgecolor='#ffa836', facecolor='#ffa836', alpha = 0.5)  
         
@@ -2868,10 +2865,6 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         self.myFigTop.axes.add_patch(self.rect4)
         
         self.myFigTop.draw()
-      
-    
-    
-    
     
     
     def rango_de_articulacion_arriba_max(self):
@@ -2993,6 +2986,53 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         self.ui.RdAaB_limite.setValue(self.abajo_range_limit)
         self.ui.RdAaB_min.setValue(self.abajo_range_min)
     
+    
+    def rDa_arriba_visibility(self):
+        if self.ui.tgl_arriba_rDa.isChecked():
+            self.ui.RdAa_max.setEnabled(True)
+            self.ui.RdAa_limite.setEnabled(True)
+            self.ui.RdAa_min.setEnabled(True)
+            self.ui.btn_reset_arriba.setEnabled(True)
+            self.rect = patches.Rectangle((self.minnX, self.ui.dsb_y_axis_max.value()),  self.maxxX+10, -1*(self.ui.dsb_y_axis_max.value() - self.ui.RdAa_limite.value()), linewidth=1, edgecolor='#ffa836', facecolor='#ffa836', alpha = 0.5)   
+            self.boundary_line = self.myFigTop.axes.axhline(y = self.ui.RdAa_limite.value(), color  = 'r', linestyle = '-')
+            self.rect2 = patches.Rectangle((self.minnX,self.ui.RdAa_limite.value()), self.maxxX+10, self.ui.RdAa_min.value() - self.ui.RdAa_limite.value(), linewidth=1, edgecolor='#ffe060', facecolor='#ffe060', alpha = 0.5)
+            self.myFigTop.axes.add_patch(self.rect)
+            self.myFigTop.axes.add_patch(self.rect2)
+            self.myFigTop.draw()
+        else:
+            self.ui.RdAa_max.setEnabled(False)
+            self.ui.RdAa_limite.setEnabled(False)
+            self.ui.RdAa_min.setEnabled(False)
+            self.ui.btn_reset_arriba.setEnabled(False)
+            self.rect.remove()
+            self.boundary_line.remove()
+            self.rect2.remove()
+            self.myFigTop.draw()
+    
+    
+    
+    def rDa_abajo_visibility(self):
+        if self.ui.tgl_abajo_rDa.isChecked():
+            self.ui.RdAaB_max.setEnabled(True)
+            self.ui.RdAaB_limite.setEnabled(True)
+            self.ui.RdAaB_min.setEnabled(True)
+            self.ui.btn_reset_abajo.setEnabled(True)
+            self.rect3 = patches.Rectangle((self.minnX, self.ui.RdAaB_max.value()),  self.maxxX+10, (self.ui.RdAaB_limite.value()-self.ui.RdAaB_max.value() ), linewidth=1, edgecolor='#ffe060', facecolor='#ffe060', alpha = 0.5)  
+            self.boundary_line_lower = self.myFigTop.axes.axhline(y = self.ui.RdAaB_limite.value(), color  = 'r', linestyle = '-')
+            self.rect4 = patches.Rectangle((self.minnX, self.ui.dsb_y_axis_min.value()),  self.maxxX+10, -1*(self.ui.dsb_y_axis_min.value() - self.ui.RdAaB_limite.value()), linewidth=1, edgecolor='#ffa836', facecolor='#ffa836', alpha = 0.5)  
+            self.myFigTop.axes.add_patch(self.rect3)
+            self.myFigTop.axes.add_patch(self.rect4)
+            self.myFigTop.draw()
+
+        else:
+            self.ui.RdAaB_max.setEnabled(False)
+            self.ui.RdAaB_limite.setEnabled(False)
+            self.ui.RdAaB_min.setEnabled(False)
+            self.ui.btn_reset_abajo.setEnabled(False)
+            self.rect3.remove()
+            self.boundary_line_lower.remove()
+            self.rect4.remove()
+            self.myFigTop.draw()
   
     def csv_converter(self):
         dialog = InputDialogCSVCONVERT()

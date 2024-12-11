@@ -347,6 +347,8 @@ def setup(self):
         self.ui.btn_reset_arriba.clicked.connect(self.main_reset_high_ranges)
         self.ui.btn_reset_abajo.clicked.connect(self.main_reset_low_ranges)
         
+        self.ui.tgl_arriba_rDa.stateChanged.connect(self.rDa_arriba_visibility)
+        self.ui.tgl_abajo_rDa.stateChanged.connect(self.rDa_abajo_visibility)
         
         self.ui.RdAaB_max.valueChanged.connect(self.rango_de_articulacion_arriba_max)
 

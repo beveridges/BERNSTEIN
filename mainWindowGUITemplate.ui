@@ -94,6 +94,9 @@
         <layout class="QVBoxLayout" name="verticalLayout_3">
          <item>
           <widget class="QGroupBox" name="_GRAFICANDO_VARIABLES_">
+           <property name="enabled">
+            <bool>true</bool>
+           </property>
            <property name="minimumSize">
             <size>
              <width>0</width>
@@ -1057,7 +1060,7 @@
              </widget>
             </item>
             <item row="0" column="3">
-             <layout class="QVBoxLayout" name="rango_limites_arriba">
+             <layout class="QVBoxLayout" name="rango_limites_arriba_Vbox">
               <item>
                <layout class="QHBoxLayout" name="horizontalLayout_2">
                 <item>
