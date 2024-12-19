@@ -71,9 +71,12 @@ import matplotlib.patches as patches
 
 
 # BMC version
-VERSIONNUMBER = "24.12-alpha"
-BUILDNUMBER = "0.1 (16) cae4ffc" # last entry from 'git rev-parse --short HEAD'
-VERSIONNAME = "MOTUS 24.12-alpha"
+VERSIONNUMBER = "24.12-alpha.01"
+BUILDNUMBER = "24.12-alpha.01.01"
+GITREVHEAD = "8941819" # last entry from 'git rev-parse --short HEAD'
+VERSIONNAME = "MOTUS.24.12-alpha.01"
+FRIENDLYVERSIONNAME = "MOTUS"
+
 
 
 
@@ -2135,10 +2138,10 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         
         self.setWindowFlag(Qt.WindowMaximizeButtonHint) 
         self.setWindowFlag(Qt.WindowMinimizeButtonHint)
-        # self.showMaximized()
+        self.showMaximized()
         # self.ui.limits.setVisible(False)
               
-        self.workingTitleText = VERSIONNAME
+        self.workingTitleText = FRIENDLYVERSIONNAME
         self.setWindowTitle(self.workingTitleText)
         self.setWindowIcon(QtGui.QIcon('./artwork/icons/B_trans.png'))
            
@@ -3536,14 +3539,18 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         self.image_label = QLabel()
         self.pixmap = QPixmap('./artwork/icons/about_image.png')
         self.image_label.setPixmap(self.pixmap)
+        self.git_number_label = QLabel('Control de versiones:  '+ GITREVHEAD)
         self.build_number_label = QLabel('Número de compilación:  '+ BUILDNUMBER)
         self.version_number_label = QLabel('Número de versión:  ' + VERSIONNUMBER)
+        self.version_name_label = QLabel('Nombre de versión:  ' + VERSIONNAME)
         self.empresa_label = QLabel('Beveridge Industries''')
                 
         self.main_layout = QVBoxLayout()
         self.main_layout.addWidget(self.image_label,alignment=Qt.AlignCenter)
-        self.main_layout.addWidget(self.build_number_label)
+        self.main_layout.addWidget(self.version_name_label)
         self.main_layout.addWidget(self.version_number_label)
+        self.main_layout.addWidget(self.build_number_label)
+        self.main_layout.addWidget(self.git_number_label)
         self.main_layout.addWidget(self.empresa_label)
        
         self.main_group_box = QGroupBox() 
@@ -4205,11 +4212,11 @@ class ApplicationWindow(QtWidgets.QMainWindow):
 def main():
 
     app = QtWidgets.QApplication(sys.argv)
-    # pixmap = QPixmap("./artwork/icons/bmc_logo_splash.png")
-    # splash = QSplashScreen(pixmap)
-    # splash.show()
-    # time.sleep(0.75)
-    # splash.close()
+    pixmap = QPixmap("./artwork/icons/bmc_logo_splash.png")
+    splash = QSplashScreen(pixmap)
+    splash.show()
+    time.sleep(0.75)
+    splash.close()
     application = ApplicationWindow()
     app.aboutToQuit.connect(application.cleanUp)
     application.show()
