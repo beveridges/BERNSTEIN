@@ -71,9 +71,10 @@ import matplotlib.patches as patches
 
 
 # BMC version
-VERSIONNUMBER = "0.1 (16) cae4ffc" # last entry from 'git rev-parse --short HEAD'
-VERSIONNAME = "MOTUS"
-BUILDNUMBER = "0.1"
+VERSIONNUMBER = "24.12-alpha"
+BUILDNUMBER = "0.1 (16) cae4ffc" # last entry from 'git rev-parse --short HEAD'
+VERSIONNAME = "MOTUS 24.12-alpha"
+
 
 
 
