@@ -99,6 +99,8 @@ ONE_CLICK_BUTTON_STYLE = """
 GLOBAL_BUTTON_STYLE = """
                         QPushButton {
                         border: 1px solid black;
+                        font-size:12px;
+                        font-family:Helvetica;
                         }
                         QPushButton:hover {
                         background-color: #e0eef9; 
@@ -107,6 +109,9 @@ GLOBAL_BUTTON_STYLE = """
                         QPushButton:pressed{
                         background-color: #cce4f7;
                         border:1px solid #0078d4;
+                            }
+                        MyQPushButton:disabled {
+                            background-color: black;
                             }
                         """
 
@@ -125,6 +130,15 @@ GLOBAL_RESET_BUTTON_STYLE = """
                         background-color: #cce4f7;
                         border:1px solid #0078d4;
                             }
+                        """
+
+GLOBAL_RESET_BUTTON_STYLE_DISABLED = """
+                        QPushButton {
+                        border: 1px solid black;
+                        border-image : url(./artwork/icons/reset_g_disabled.png);
+                        background-position: center;
+                        background-repeat: no-repeat;
+                        }                           
                         """
 
                         
@@ -234,7 +248,7 @@ class InputDialog(QDialog):
         
         #------------------------------------------------------------------------------
         #-- Define'Q' widgets
-        self.model_label = QLabel("Model")
+        self.model_label = QLabel("Modelo")
         self.model_input = QLineEdit()
         self.model_input_button = QPushButton()
         self.model_input_button.setStyleSheet(GLOBAL_BUTTON_DIRECTORY_STYLE)
@@ -248,7 +262,7 @@ class InputDialog(QDialog):
         #-- Create a groubox
         self.main_group_box0 = QGroupBox()
         # -- Name groupbox
-        self.main_group_box0.setTitle("Model File")
+        self.main_group_box0.setTitle("Archivo de modelo")
         #-- Add to layout to groupbox
         self.main_group_box0.setLayout(self.choose_model_file_layout_0)
            
@@ -257,7 +271,7 @@ class InputDialog(QDialog):
         # Define 'Q' widgets
         self.orient_text = QLineEdit()
         self.orient_text.setReadOnly(True)
-        self.orient_label = QLabel("Orientation file at placement (quieto) pose ")
+        self.orient_label = QLabel("Archivo de orientación en pose de colocación (quieto)")
         self.orient_label.setStyleSheet("QLabel {color : black}")
         self.orient_button = QPushButton()
         self.orient_button.setStyleSheet(GLOBAL_BUTTON_DIRECTORY_STYLE) # width: 20px;height: 20px;
@@ -269,11 +283,11 @@ class InputDialog(QDialog):
         self.orient_first_line_layout.addWidget(self.orient_text)
         self.orient_first_line_layout.addWidget(self.orient_button)
        
-        self.orient2_label = QLabel("Spaced fixed Euler angles (XYZ) order from DOT IMU Space to openSIM Space")
+        self.orient2_label = QLabel("Orden de ángulos de Euler fijos espaciados (XYZ) desde el espacio DOT IMU hasta el espacio openSIM")
         self.orient_second_line_layout = QHBoxLayout()
         self.orient_second_line_layout.addWidget(self.orient2_label)
   
-        self.orient3_label = QLabel("Rotations X, Y, Z (degrees)")
+        self.orient3_label = QLabel("Rotaciones X, Y, Z (grados)")
         self.orient3_combo_X = QComboBox()
         self.orient3_combo_Y = QComboBox()
         self.orient3_combo_Z = QComboBox()
@@ -304,14 +318,14 @@ class InputDialog(QDialog):
         # -- Create a groupbox
         self.main_group_box1 = QGroupBox()
         # -- Name groupbox
-        self.main_group_box1.setTitle("IMU Orientation Data && Transformation")
+        self.main_group_box1.setTitle("Datos de orientación y transformación de la IMU")
         # -- Add layout to groupbox
         self.main_group_box1.setLayout(self.orient_layout)
 
 
         #------------------------------------------------------------------------------
         # Define 'Q' widgets
-        self.placement1_label = QLabel("Align IMU (name, axis)")
+        self.placement1_label = QLabel("Alinear IMU (nombre, eje)")
         self.placement1_combo_name = QComboBox()
         self.placement1_combo_axis = QComboBox()
         self.placement1_combo_axis.addItems(["x", "y", "z", "-x", "-y", "-z"])
@@ -328,7 +342,7 @@ class InputDialog(QDialog):
         # -- Create a groupbox
         self.main_group_box2 = QGroupBox()
         # -- Name groupbox
-        self.main_group_box2.setTitle("IMU Placement/Heading Correction (Optional)")
+        self.main_group_box2.setTitle("Colocación de IMU/corrección de rumbo (opcional)")
         # -- Add layout to groupbox
         self.main_group_box2.setLayout(self.main_layout2)
 
@@ -336,9 +350,9 @@ class InputDialog(QDialog):
 
         #------------------------------------------------------------------------------
         # Define 'Q' widgets
-        self.runbutt_button_run = QPushButton("Run")
-        self.runbutt_button_close = QPushButton("Close")
-        self.runbutt_button_save = QPushButton("Save")
+        self.runbutt_button_run = QPushButton("Ejecutar")
+        self.runbutt_button_close = QPushButton("Cerrar")
+        self.runbutt_button_save = QPushButton("Guardar")
         
         self.runbutt_button_run.setStyleSheet(GLOBAL_BUTTON_STYLE) 
         self.runbutt_button_close.setStyleSheet(GLOBAL_BUTTON_STYLE)
@@ -461,7 +475,7 @@ class InputDialogIK(QDialog):
         self.setWindowIcon(QtGui.QIcon('./artwork/icons/dot.png'))
         
         #-----input model-----------------------------------------------------------------------------
-        self.input_model_label = QLabel("Calibrated model")
+        self.input_model_label = QLabel("Modelo calibrado")
         self.input_model_text_input = QLineEdit()
         self.input_model_button = QPushButton()
         self.input_model_button.setStyleSheet(GLOBAL_BUTTON_DIRECTORY_STYLE) # width: 20px;height: 20px;
@@ -474,12 +488,12 @@ class InputDialogIK(QDialog):
         self.input_model_zero_line_layout.addWidget(self.input_model_button)
            
         #-----transform-----------------------------------------------------------------------------
-        self.transform_head_label = QLabel("Spaced fixed Euler angles (XYZ) order from DOT IMU Space to openSIM Space")
+        self.transform_head_label = QLabel("Orden de ángulos de Euler fijos espaciados (XYZ) desde el espacio DOT IMU hasta el espacio openSIM")
         self.transform_zero_line_layout = QHBoxLayout()
         self.transform_zero_line_layout.addWidget(self.transform_head_label)
         #------------------------------------------------------------------------------------------
         #------------------------------------------------------------------------------------------
-        self.transform_label = QLabel("Rotations X, Y, Z (degrees)")
+        self.transform_label = QLabel("Rotaciones X, Y, Z (grados)")
         self.transform_combo_X = QComboBox()
         self.transform_combo_Y = QComboBox()
         self.transform_combo_Z = QComboBox()
@@ -504,7 +518,7 @@ class InputDialogIK(QDialog):
         #------------------------------------------------------------------------------------------
         
         
-        self.iktrial_label = QLabel("Sensor orientation file (quaternions)")
+        self.iktrial_label = QLabel("Archivo de orientación del sensor (cuaterniones)")
         
         self.iktrial_zero_line_layout = QHBoxLayout()
         self.iktrial_zero_line_layout.addWidget(self.iktrial_label)
@@ -517,7 +531,7 @@ class InputDialogIK(QDialog):
         self.iktrial_data_input_button.clicked.connect(lambda: self.btn_select_file_pressed("*.sto"))
         
         
-        self.iktrial_visualize_checkbox = QCheckBox("Visualize IK?")
+        self.iktrial_visualize_checkbox = QCheckBox("¿Visualizar IK?")
         
         # TO BE ADDED AT A LATER DATE
         # self.iktrial_data_input_button2 = QPushButton()
@@ -526,14 +540,14 @@ class InputDialogIK(QDialog):
         # self.iktrial_data_checkbox = QCheckBox()
         # self.iktrial_data_checkbox.setText('Report orientation errors')
         
-        self.iktrial_label_time_range = QLabel("Time range")
+        self.iktrial_label_time_range = QLabel("Intervalo de tiempo")
         self.iktrial_input_from = QLineEdit("-1")
         self.iktrial_label_to = QLabel("to")
         self.iktrial_input_to = QLineEdit("-1")
-        self.iktrial_max_length = QLabel("Max time range:")
+        self.iktrial_max_length = QLabel("Rango de tiempo máximo:")
         
         
-        self.output_label = QLabel("Motion file")  
+        self.output_label = QLabel("Archivo de movimiento")  
         self.output_data_input = QLineEdit()
         self.output_data_input_button = QPushButton()
         self.output_data_input_button.setStyleSheet(GLOBAL_BUTTON_DIRECTORY_STYLE) # width: 20px;height: 20px;
@@ -615,12 +629,12 @@ class InputDialogIK(QDialog):
         
         
         self.main_group_box0 = QGroupBox()
-        self.main_group_box0.setTitle("Data Transformation")
+        self.main_group_box0.setTitle("Transformación de datos")
         self.main_group_box0.setLayout(self.choose_model_file_layout_0)
             
         self.main_group_box1 = QGroupBox()
         # self.main_group_box.setStyleSheet("QGroupBox{font-size: 12px}")
-        self.main_group_box1.setTitle("IK Trial")
+        self.main_group_box1.setTitle("Prueba de IK")
         self.main_group_box1.setLayout(self.choose_model_file_layout_1)
       
         # self.main_group_box2 = QGroupBox()
@@ -652,14 +666,14 @@ class InputDialogIK(QDialog):
         
         
         #------------------------------------------------------------------------------
-        self.orient2_label = QLabel("Spaced fixed Euler angles (XYZ) order from DOT IMU Space to openSIM Space")
+        self.orient2_label = QLabel("Orden de ángulos de Euler fijos espaciados (XYZ) desde el espacio DOT IMU hasta el espacio openSIM")
         self.orient_second_line_layout = QHBoxLayout()
         self.orient_second_line_layout.addWidget(self.orient2_label)
         #------------------------------------------------------------------------------
         
         
         #------------------------------------------------------------------------------
-        self.orient3_label = QLabel("Rotations X, Y, Z (degrees)")
+        self.orient3_label = QLabel("Rotaciones X, Y, Z (grados)")
         self.orient3_combo_X = QComboBox()
         self.orient3_combo_Y = QComboBox()
         self.orient3_combo_Z = QComboBox()
@@ -683,7 +697,7 @@ class InputDialogIK(QDialog):
         self.orient_third_line_layout.addWidget(self.orient3_combo_Z)
 
 
-        self.placement1_label = QLabel("Align IMU (name, axis)")
+        self.placement1_label = QLabel("Alinear IMU (nombre, eje)")
         self.placement1_combo_name = QComboBox()
         self.placement1_combo_axis = QComboBox()
         self.placement1_combo_axis.addItems(["x", "y", "z", "-x", "-y", "-z"])
@@ -696,8 +710,8 @@ class InputDialogIK(QDialog):
         self.placement_first_line.addWidget(self.placement1_combo_axis)                                         
 
         
-        self.runbutt_button_run_IK = QPushButton("Run")
-        self.runbutt_button_close = QPushButton("Close")
+        self.runbutt_button_run_IK = QPushButton("Ejecutar")
+        self.runbutt_button_close = QPushButton("Cerrar")
         ## ADD LATER
         # self.runbutt_button_save = QPushButton("Save")
         
@@ -735,7 +749,7 @@ class InputDialogIK(QDialog):
         #Main group box
         self.main_group_box = QGroupBox()
         # self.main_group_box.setStyleSheet("QGroupBox{font-size: 12px}")
-        self.main_group_box.setTitle("IMU Orientation Data && Transformation")
+        self.main_group_box.setTitle("Datos de orientación y transformación de la IMU")
         self.main_group_box.setLayout(self.main_layout)
 
             
@@ -814,7 +828,7 @@ class InputDialogIK(QDialog):
         self.output_data_input.setText(self.paths)
 
     def save(self):
-        save_path = QFileDialog.getSaveFileName(self, "Save osim","","opensim (*.osim)")[0]
+        save_path = QFileDialog.getSaveFileName(self, "Guardar osim","","opensim (*.osim)")[0]
         self.model.printToXML(save_path)
            
     def runIK(self): 
@@ -846,7 +860,7 @@ class InputDialogALL(QDialog):
         
         #------------------------------------------------------------------------------
         #-- Define'Q' widgets
-        self.model_label = QLabel("Model")
+        self.model_label = QLabel("Modelo")
         self.model_input = QLineEdit()
         self.model_input_button = QPushButton()
         self.model_input_button.setStyleSheet(GLOBAL_BUTTON_DIRECTORY_STYLE)
@@ -860,7 +874,7 @@ class InputDialogALL(QDialog):
         #-- Create a groubox
         self.main_group_box0 = QGroupBox()
         # -- Name groupbox
-        self.main_group_box0.setTitle("Model File")
+        self.main_group_box0.setTitle("Archivo de modelo")
         #-- Add to layout to groupbox
         self.main_group_box0.setLayout(self.choose_model_file_layout_0)
            
@@ -869,7 +883,7 @@ class InputDialogALL(QDialog):
         # Define 'Q' widgets
         self.orient_text = QLineEdit()
         self.orient_text.setReadOnly(True)
-        self.orient_label = QLabel("Orientation file at placement pose")
+        self.orient_label = QLabel("Archivo de orientación en la pose de colocación")
         self.orient_label.setStyleSheet("QLabel {color : black}")
         self.orient_button = QPushButton()
         self.orient_button.setStyleSheet(GLOBAL_BUTTON_DIRECTORY_STYLE) # width: 20px;height: 20px;
@@ -881,11 +895,11 @@ class InputDialogALL(QDialog):
         self.orient_first_line_layout.addWidget(self.orient_text)
         self.orient_first_line_layout.addWidget(self.orient_button)
        
-        self.orient2_label = QLabel("Spaced fixed Euler angles (XYZ) order from DOT IMU Space to openSIM Space")
+        self.orient2_label = QLabel("Orden de ángulos de Euler fijos espaciados (XYZ) desde el espacio DOT IMU hasta el espacio openSIM")
         self.orient_second_line_layout = QHBoxLayout()
         self.orient_second_line_layout.addWidget(self.orient2_label)
   
-        self.orient3_label = QLabel("Rotations X, Y, Z (degrees)")
+        self.orient3_label = QLabel("Rotaciones X, Y, Z (grados)")
         self.orient3_combo_X = QComboBox()
         self.orient3_combo_Y = QComboBox()
         self.orient3_combo_Z = QComboBox()
@@ -916,14 +930,14 @@ class InputDialogALL(QDialog):
         # -- Create a groupbox
         self.main_group_box1 = QGroupBox()
         # -- Name groupbox
-        self.main_group_box1.setTitle("IMU Orientation Data && Transformation")
+        self.main_group_box1.setTitle("Datos de orientación y transformación de la IMU")
         # -- Add layout to groupbox
         self.main_group_box1.setLayout(self.orient_layout)
 
 
         #------------------------------------------------------------------------------
         # Define 'Q' widgets
-        self.placement1_label = QLabel("Align IMU (name, axis)")
+        self.placement1_label = QLabel("Alinear IMU (nombre, eje)")
         self.placement1_combo_name = QComboBox()
         self.placement1_combo_axis = QComboBox()
         self.placement1_combo_axis.addItems(["x", "y", "z", "-x", "-y", "-z"])
@@ -940,7 +954,7 @@ class InputDialogALL(QDialog):
         # -- Create a groupbox
         self.main_group_box2 = QGroupBox()
         # -- Name groupbox
-        self.main_group_box2.setTitle("IMU Placement/Heading Correction (Optional)")
+        self.main_group_box2.setTitle("Colocación de IMU/corrección de rumbo (opcional)")
         # -- Add layout to groupbox
         self.main_group_box2.setLayout(self.main_layout2)
 
@@ -948,9 +962,9 @@ class InputDialogALL(QDialog):
 
         #------------------------------------------------------------------------------
         # Define 'Q' widgets
-        self.runbutt_button_run = QPushButton("Run")
-        self.runbutt_button_close = QPushButton("Close")
-        self.runbutt_button_save = QPushButton("Save")
+        self.runbutt_button_run = QPushButton("Ejecutar")
+        self.runbutt_button_close = QPushButton("Cerrar")
+        self.runbutt_button_save = QPushButton("Guardar")
         
         self.runbutt_button_run.setStyleSheet(GLOBAL_BUTTON_STYLE) 
         self.runbutt_button_close.setStyleSheet(GLOBAL_BUTTON_STYLE)
@@ -987,7 +1001,7 @@ class InputDialogALL(QDialog):
         
         #------------------------------------------------------------------------------
         # Define 'Q' widgets
-        self.input_model_label = QLabel("Calibrated model")
+        self.input_model_label = QLabel("Modelo calibrado")
         self.input_model_text_input = QLineEdit()
         self.input_model_button = QPushButton()
         self.input_model_button.setStyleSheet(GLOBAL_BUTTON_DIRECTORY_STYLE) # width: 20px;height: 20px;
@@ -1009,7 +1023,7 @@ class InputDialogALL(QDialog):
   
         #------------------------------------------------------------------------------
         # Define 'Q' widgets
-        self.iktrial_label = QLabel("Sensor orientation file (quaternions)")
+        self.iktrial_label = QLabel("Archivo de orientación del sensor (cuaterniones)")
         
         self.iktrial_zero_line_layout = QHBoxLayout()
         self.iktrial_zero_line_layout.addWidget(self.iktrial_label)
@@ -1022,7 +1036,7 @@ class InputDialogALL(QDialog):
         self.iktrial_data_input_button.clicked.connect(lambda: self.btn_select_file_pressed("*.sto"))
         
         
-        self.iktrial_visualize_checkbox = QCheckBox("Visualize IK?")
+        self.iktrial_visualize_checkbox = QCheckBox("¿Visualizar IK?")
         
         # TO BE ADDED AT A LATER DATE
         # self.iktrial_data_input_button2 = QPushButton()
@@ -1031,11 +1045,11 @@ class InputDialogALL(QDialog):
         # self.iktrial_data_checkbox = QCheckBox()
         # self.iktrial_data_checkbox.setText('Report orientation errors')
         
-        self.iktrial_label_time_range = QLabel("Time range")
+        self.iktrial_label_time_range = QLabel("Intervalo de tiempo")
         self.iktrial_input_from = QLineEdit("-1")
         self.iktrial_label_to = QLabel("to")
         self.iktrial_input_to = QLineEdit("-1")
-        self.iktrial_max_length = QLabel("Max time range:")
+        self.iktrial_max_length = QLabel("Rango de tiempo máximo:")
     
         self.iktrial_first_line_layout = QHBoxLayout()
         self.iktrial_first_line_layout.addWidget(self.iktrial_data_input)
@@ -1072,7 +1086,7 @@ class InputDialogALL(QDialog):
         # -- Create a groupbox
         self.main_group_box11 = QGroupBox()
         # -- Name groupbox
-        self.main_group_box11.setTitle("IK Trial")
+        self.main_group_box11.setTitle("Prueba de IK")
         # -- Add layout to groupbox
         self.main_group_box11.setLayout(self.choose_model_file_layout_1)
   
@@ -1169,7 +1183,7 @@ class InputDialogCSVCONVERT(QDialog):
         
         self.setWindowIcon(QtGui.QIcon('./artwork/icons/dot.png'))
         
-        self.input_model_button = QPushButton("Select folder ...")
+        self.input_model_button = QPushButton("Seleccionar archivos ...")
         self.input_model_button.setStyleSheet(GLOBAL_BUTTON_STYLE) # width: 20px;height: 20px;
         self.input_model_button.setFixedSize(150,30) 
         self.input_model_button.clicked.connect(lambda: self.btn_select_file_pressed("*.csv"))
@@ -1193,15 +1207,15 @@ class InputDialogCSVCONVERT(QDialog):
         # self.select_csvs_layout.addWidget(self.input_model_text_input)
         
         
-        self.main_group_box00 = QGroupBox("Select files")
+        self.main_group_box00 = QGroupBox("Archivos")
         self.main_group_box00.setLayout(self.select_csvs_layout)
         
         
         ##------------------------------------------------------------
         
-        self.runbutt_button_run = QPushButton("Run")
-        self.runbutt_button_close = QPushButton("Close")
-        self.runbutt_button_save = QPushButton("Save")
+        self.runbutt_button_run = QPushButton("Ejecutar")
+        self.runbutt_button_close = QPushButton("Cerrar")
+        self.runbutt_button_save = QPushButton("Guadar")
         
         # self.runbutt_button_run.setCheckable(True) 
         # self.runbutt_button_run.toggle()
@@ -1254,7 +1268,7 @@ class InputDialogCSVCONVERT(QDialog):
         widget.setLayout(layout)
 
     def btn_select_file_pressed(self, file_extension):
-        self.paths = QFileDialog.getOpenFileNames(self, "Open", "C:/Users/Scott/Dropbox/__PROJECTS__/BERNSTEIN/data/Still/", file_extension )[0]
+        self.paths = QFileDialog.getOpenFileNames(self, "Abrir", "C:/Users/Scott/Dropbox/__PROJECTS__/BERNSTEIN/data/Still/", file_extension )[0]
         self.filename = self.paths[0].split('/')[-1]
         # Sanity check
         print(self.paths[0])
@@ -1276,6 +1290,7 @@ class InputDialogCSVCONVERT(QDialog):
             
     def convert_cvss(self):
        
+
         # Long-winded way of finding minimum number of rows
         readFiles = []
         for z in self.paths:
@@ -1297,18 +1312,23 @@ class InputDialogCSVCONVERT(QDialog):
             self.readFiles = readFiles
             self.minRows = minRows
             self.minRecordingLengthSecs = math.floor((minRows/60.00))
-            print("min rec len", self.minRecordingLengthSecs)        
+            print("min rec len", self.minRecordingLengthSecs)
+        
     
     def create_opensim(self, file_type):
         
-        print("create opensim")
-                
+        print("Create opensim")
+        
+         
         ## FIX THIS. It is incorrect.
+        
         paths = self.paths
         minRows = self.minRows
         minRecordingLengthSecs = self.minRecordingLengthSecs
+       
         print(paths)
-        save_path = QFileDialog.getSaveFileName(self, "Export","","Storage Files (*.sto)")[0]
+        save_path = QFileDialog.getSaveFileName(self, "Exportar","","Storage Files (*.sto)")[0]
+        
         
         if save_path:
             
@@ -1406,8 +1426,9 @@ class InputDialogCSVCONVERT(QDialog):
             # fnmae.truncate()
             fnmae.write("\n")
                 
-        fnmae.close()       
-        # self.populate_plotting_dropdown(DF) 
+        fnmae.close()   
+        
+        
 
 class InputDialogONECLICK(QDialog):
     def __init__(self, parent=None):
@@ -1521,8 +1542,8 @@ class InputDialogONECLICK(QDialog):
 
         #------------------------------------------------------------------------------
         # Define 'Q' widgets
-        self.runbutt_button_run = QPushButton("Run")
-        self.runbutt_button_close = QPushButton("Close")
+        self.runbutt_button_run = QPushButton("Ejecutar")
+        self.runbutt_button_close = QPushButton("Cerrar")
         # self.runbutt_button_save = QPushButton("Save")
         
         self.runbutt_button_run.setStyleSheet(GLOBAL_BUTTON_STYLE) 
@@ -1551,6 +1572,7 @@ class InputDialogONECLICK(QDialog):
 
         # -- Create groupbox
         self.main_group_box3 = QGroupBox()
+        
         # -- Name groupbox
         self.main_group_box3.setStyleSheet("padding:0; margin:0; border:none;") # width: 20px;height: 20px;
         # -- Add layout to groupbox
@@ -1560,7 +1582,7 @@ class InputDialogONECLICK(QDialog):
         
         #------------------------------------------------------------------------------
         # Define 'Q' widgets
-        self.input_model_label = QLabel("Calibrated model")
+        self.input_model_label = QLabel("Modelo calibrado")
         self.input_model_text_input = QLineEdit()
         self.input_model_button = QPushButton()
         self.input_model_button.setStyleSheet(GLOBAL_BUTTON_DIRECTORY_STYLE) # width: 20px;height: 20px;
@@ -1582,7 +1604,7 @@ class InputDialogONECLICK(QDialog):
   
         #------------------------------------------------------------------------------
         # Define 'Q' widgets
-        self.iktrial_label = QLabel("Sensor orientation file (quaternions)")
+        self.iktrial_label = QLabel("Archivo de orientación del sensor (cuaterniones)")
         
         self.iktrial_zero_line_layout = QHBoxLayout()
         self.iktrial_zero_line_layout.addWidget(self.iktrial_label)
@@ -1677,13 +1699,7 @@ class InputDialogONECLICK(QDialog):
         # -- Add layout to groupbox
         self.main_group_box33.setLayout(self.orient_layout)
   
-    
-  
-    
-  
-    
-  
-    
+       
         # -- CREATE A VERTICAL LAYOUT TO ACCOMODATE ALL THE GROUPBOXES
         self.outer_main_layout = QVBoxLayout()
         self.outer_main_layout.addWidget(self.main_group_box0)
@@ -1961,7 +1977,7 @@ class InputDialogONECLICK(QDialog):
            
     def run_calibrate(self): 
             
-        # self.runbutt_button_run.setEnabled(False)
+        self.runbutt_button_run.setEnabled(False)
         # # self.thread.start()
         # # self.runbutt_button_run.setEnabled(False)
         
@@ -1972,7 +1988,7 @@ class InputDialogONECLICK(QDialog):
         
     def calibrate_process_thread(self):
         self.model_calibrated = opensense_calibrate_model(self,  self.model_name_path, self.output_directory + '/' + self.output_directory.split('/')[-1] + '_' + 'quieto.sto', ['-90', '0', '0'],'torso_imu', 'z')
-        time.sleep(1)
+        # time.sleep(1)
         return self.model_calibrated
     
     def calibrate_thread_finished(self,s):
@@ -1984,7 +2000,7 @@ class InputDialogONECLICK(QDialog):
         self.runIK()
         
     def runIK(self): 
-        # self.runbutt_button_run_IK.setEnabled(False)
+        self.runbutt_button_run.setEnabled(False)
         worker = Worker(self.process_thread)
         self.prnt_thrdpl.start(worker)
         worker.signals.result.connect(self.thread_finished)
@@ -1993,10 +2009,16 @@ class InputDialogONECLICK(QDialog):
         # self.model = opensense_orientation_tracking(self, self.model_name_file_path, self.iktrial_orientation_file_path, [self.orient3_combo_X.currentText(), self.orient3_combo_Y.currentText(), self.orient3_combo_Z.currentText()], str(self.iktrial_input_from.text()), str(self.iktrial_input_to.text()),self.output_data_file_path, self.iktrial_visualize_checkbox.isChecked()) 
     def process_thread(self):
         self.model = opensense_orientation_tracking(self, self.output_directory + '/' +  self.output_directory.split('/')[-1] + '_modelo_calibrado.osim', self.output_directory + '/' + self.output_directory.split('/')[-1] + '_' + 'movimiento.sto', ['-90', '0', '0'], str(self.iktrial_input_from.text()), str(self.iktrial_input_to.text()), self.output_directory + '/' + self.output_directory.split('/')[-1] + '_' + 'archivo_de_movimiento.mot', self.iktrial_visualize_checkbox.isChecked(), str(round(self.minRecordingLengthSecs,2))) 
-
+        self.imported_MOT = pd.read_csv(self.output_directory + '/' + 'ik_' + self.output_directory.split('/')[-1] + '_' + 'movimiento.mot',skiprows=6,sep='\t')
+        print(self.output_directory + '/')
+        print(self.imported_MOT)
+        self.imported_MOT.to_csv(self.output_directory + '/'  + self.output_directory.split('/')[-1] + 'movimiento.csv', sep=',')
+       
+        
     def thread_finished(self, s):
         print("IK thread finished")
-        # self.runbutt_button_run_IK.setEnabled(True)
+        self.runbutt_button_run.setEnabled(True)
+        
         # print(s)
         # procesamiento
 
@@ -2104,6 +2126,11 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         
         QtWidgets.QApplication.setAttribute(QtCore.Qt.AA_EnableHighDpiScaling, True) #enable highdpi scaling
         QtWidgets.QApplication.setAttribute(QtCore.Qt.AA_UseHighDpiPixmaps, True) #use highdpi icons
+                
+        os.environ["QT_ENABLE_HIGHDPI_SCALING"] = "1"
+        
+        
+        
         
         self.setWindowFlag(Qt.WindowMaximizeButtonHint) 
         self.setWindowFlag(Qt.WindowMinimizeButtonHint)
@@ -2159,15 +2186,14 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         gui.setup(self)
         
         # Setup GUI elements
-        self.ui.btn_export_data_csv.setStyleSheet(GLOBAL_BUTTON_STYLE)
-        self.ui.btn_reset_x_axis.setStyleSheet(GLOBAL_RESET_BUTTON_STYLE)
-        self.ui.btn_reset_y_axis.setStyleSheet(GLOBAL_RESET_BUTTON_STYLE)
-        self.ui.btn_reset_arriba.setStyleSheet(GLOBAL_RESET_BUTTON_STYLE)
-        self.ui.btn_reset_abajo.setStyleSheet(GLOBAL_RESET_BUTTON_STYLE)
+        # self.ui.btn_export_data_csv.setStyleSheet(GLOBAL_BUTTON_STYLE)
+
         self.ui.btn_one_button.setStyleSheet(ONE_CLICK_BUTTON_STYLE)                
         
-        self.ui.tgl_arriba_rDa.setChecked(True)
-        self.ui.tgl_abajo_rDa.setChecked(True)
+        with QtCore.QSignalBlocker(self.ui.tgl_arriba_rDa):
+            self.ui.tgl_arriba_rDa.setChecked(True)
+        with QtCore.QSignalBlocker(self.ui.tgl_abajo_rDa):
+            self.ui.tgl_abajo_rDa.setChecked(True)
 
 
         # Enter participant ID text field
@@ -2181,10 +2207,19 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         #self.sessionSaveName = ''
         
         
+        # DISABLE ALL GROUPBOXES ON STARTUP
+        self.ui._graficando_variables_.setEnabled(False)
+        self.ui._graficando_variables_.setStyleSheet("QGroupBox::title{ color: gray }")
+        self.ui._graficando_tab_.setEnabled(False)
+        self.ui._limites_de_eje_.setEnabled(False)
+        self.ui._limites_de_eje_.setStyleSheet("QGroupBox::title{ color: gray }")
+        self.ui._limites_de_rango_.setEnabled(False)
+        self.ui._limites_de_rango_.setStyleSheet("QGroupBox::title{ color: gray }")
 
-
-
-        
+        self.ui.btn_reset_x_axis.setStyleSheet(GLOBAL_RESET_BUTTON_STYLE_DISABLED)
+        self.ui.btn_reset_y_axis.setStyleSheet(GLOBAL_RESET_BUTTON_STYLE_DISABLED)
+        self.ui.btn_reset_arriba.setStyleSheet(GLOBAL_RESET_BUTTON_STYLE_DISABLED)
+        self.ui.btn_reset_abajo.setStyleSheet(GLOBAL_RESET_BUTTON_STYLE_DISABLED)
        
 
         
@@ -2290,7 +2325,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         print("load metawear csv")
         
         # Prompt user for paths
-        paths = QFileDialog.getOpenFileNames(self, "Open", "C:\\Users\\Scott\\Dropbox\\__PROJECTS__\\metawear_openSIM", "*.csv" )[0]
+        paths = QFileDialog.getOpenFileNames(self, "Abrir", "C:\\Users\\Scott\\Dropbox\\__PROJECTS__\\metawear_openSIM", "*.csv" )[0]
         
         # Long-winded way of finding minimum number of rows
         readFiles = []
@@ -2553,9 +2588,9 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         print("populate ok")
         
         
-    def save_csv(self):
+    def save_csv(self, savepath):
         try: 
-            savepath = QFileDialog.getSaveFileName(self, "Guardar csv","","*.csv")[0]
+            # savepath = QFileDialog.getSaveFileName(self, "Guardar csv","","*.csv")[0]
             self.imported_MOT.to_csv(savepath, sep=',')           
         except:
             pass
@@ -2563,7 +2598,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
     def load_dot_mot(self):
         
         # This import .mot file in for plotting
-        path = QFileDialog.getOpenFileNames(self, "Open", "C:/Users/Scott/Dropbox/Model90_1_snapshots", "*.mot" )[0]
+        path = QFileDialog.getOpenFileNames(self, "Abrir", "C:/Users/Scott/Dropbox/Model90_1_snapshots", "*.mot" )[0]
         # path = QFileDialog.getOpenFileNames(self, "Open", "./data/testdirs", "*.mot" )[0]
         
         # Read mot file 
@@ -2573,16 +2608,18 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         # Initialize the plot size variables
         self.initialize_graph_sizes()
         
+        # Initialize plotting widgets
+        self.initialize_plotting_widgets()
+
+        
         #This is called the first time the combo box is loaded
         self.plot_mot()
                         
         
     def plot_spinbox_changed(self):  
         #This is called the first time the combo box is loaded
-        
-        # self.rect.remove()
         self.plot_mot()
-        # print("-- plot_spinbox_changed --")
+
         
                 
 
@@ -2592,7 +2629,10 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         x_plot_offset = 3
         self.ui.form_btm_graph.setStyleSheet("background-color: white;")
         
-        
+        self.ui.btn_reset_x_axis.setStyleSheet(GLOBAL_RESET_BUTTON_STYLE)
+        self.ui.btn_reset_y_axis.setStyleSheet(GLOBAL_RESET_BUTTON_STYLE)
+        self.ui.btn_reset_arriba.setStyleSheet(GLOBAL_RESET_BUTTON_STYLE)
+        self.ui.btn_reset_abajo.setStyleSheet(GLOBAL_RESET_BUTTON_STYLE)
         
 
         # Get list of column names
@@ -2607,9 +2647,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         self.toolbar.setVisible(True)        
         self.myFigTop.setVisible(True)
         
-        self.myFigTop.axes.cla()
-
-     
+        
 
         df = pd.DataFrame(self.imported_MOT, columns = ['time', self.ui.cbx_imported_mot_y.currentText()])
         
@@ -2617,26 +2655,30 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         self.minnY = round((df.loc[:,self.ui.cbx_imported_mot_y.currentText()].min()) - x_plot_offset)
         self.maxxX = (df.loc[:,'time'].max()) + x_plot_offset
         self.minnX = (df.loc[:,'time'].min()) - x_plot_offset
-        self.arriba_range_max = self.ui.RdAa_max.value()
-        self.arriba_range_limit = self.ui.RdAa_limite.value()
-        self.arriba_range_min = self.ui.RdAa_min.value()
+       
         
-        self.abajo_range_max = self.ui.RdAaB_max.value()
-        self.abajo_range_limit = self.ui.RdAaB_limite.value()
-        self.abajo_range_min = self.ui.RdAaB_min.value()
-        
-        
-        
-        # print('minnx', self.minnX)
-        # print('maxxx', self.maxxX)
-        # print('minny', self.maxxY)
-        # print('maxxy', self.minnY)
-        
-        
+       
         # Set limits on plot
         self.myFigTop.axes.set_ylim(self.minnY, self.maxxY)
         self.myFigTop.axes.set_xlim(self.minnX, self.maxxX)
         
+        
+
+        
+        # SET UP ARROWS
+        # TOP
+        self.ui.dsb_x_pos_arrow_top.setValue(0.8)
+        self.ui.dsb_y_pos_arrow_top.setValue(0.75)
+        self.ui.dsb_length_arrow_top.setValue(0.5)
+        self.ui.led_flecha_arriba.setText('Marcador de posición')
+        self.ui.cbx_show_flecha.setCheckState(False)
+        
+        self.ui.dsb_x_pos_arrow_bottom.setValue(0.8)
+        self.ui.dsb_y_pos_arrow_bottom.setValue(0.25)
+        self.ui.dsb_length_arrow_bottom.setValue(0.5)
+        self.ui.led_flecha_abajo.setText('Marcador de posición')
+        self.ui.cbx_show_flecha.setCheckState(False)
+                  
         # Setting the values in the comboboxes   
        
         with QtCore.QSignalBlocker(self.ui.dsb_y_axis_max):
@@ -2649,14 +2691,24 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         self.ui.dsb_x_axis_min.setValue(self.minnX)
         self.ui.RdAaB_min.setValue(self.minnY)
         
+        self.myFigTop.axes.cla() 
+        
         # self.maxxX = self.myFigTop.axes.get_xlim()[1]
         # self.minnX = self.myFigTop.axes.get_xlim()[0]
        
                 
         ### THE PLOTTING ###
-        df.plot(ax = self.myFigTop.axes, x='time', y=self.ui.cbx_imported_mot_y.currentText(), linewidth=self.ui.spb_thickness_of_line.value())
+        self.de_plot = df.plot(ax = self.myFigTop.axes, x='time', y=self.ui.cbx_imported_mot_y.currentText(), linewidth=self.ui.spb_thickness_of_line.value())
+        
+        
+        
+        self.ui.led_legend_text.setText(self.ui.cbx_imported_mot_y.currentText())
+        self.myFigTop.axes.legend([self.ui.led_legend_text.text()], fontsize=self.ui.spb_legend_text_size.value(), loc='upper right')
+
         
         self.myFigTop.axes.axes.grid(True)
+        
+
        
         # ('Tiempo (s)', fontsize=self.ui.spb_label_size.value())
         self.myFigTop.axes.set_xlabel('Tiempo (s)', fontsize=self.ui.spb_label_size.value())
@@ -2675,44 +2727,30 @@ class ApplicationWindow(QtWidgets.QMainWindow):
          #               (xy)---- width -----+
         
         
-        self.range_offset = round(abs((self.maxxY) + abs(self.minnY))/5)
-        print('range OS', self.range_offset)
+        y_axis_plot_range =  round(abs((self.maxxY) + abs(self.minnY)))
         
-        
-        
-        # Initialize horizontal boundary line
-        self.boundary_line = self.myFigTop.axes.axhline(y = self.maxxY - self.range_offset,color = 'r', linestyle = '-')
-        self.boundary_line_lower = self.myFigTop.axes.axhline(y = self.minnY + self.range_offset, color = 'r', linestyle = '-')
-               
-        
-        
-        ## self.line = patches.Rectangle((self.minnX, (self.maxxY - self.range_offset)+self.ui.RdAa_limite.value()),  self.maxxX+10, 0.25, linewidth=0.25, facecolor='red')   
-        ## self.myFigTop.axes.add_patch(self.line)
-        
-        
-        
-        # self.myFigTop.axes.arrow(30s, self.maxxY - self.range_offset, 0, 2, color='b', head_width = 2, width = 2)
-        
-        # self.myFigTop.axes.annotate("Flexion (+)", xy= (0, self.maxxY - self.range_offset), xytext=(0, 0), arrowprops=dict(arrowstyle="-|>", mutation_scale=100, linewidth=6))
-        
+        self.range_offset = round((self.maxxY - self.minnY)/5)
+             
+                        
         self.rect = patches.Rectangle((self.minnX, self.maxxY),                         self.maxxX+10, -1*self.range_offset, linewidth=1, edgecolor='#ffa836', facecolor='#ffa836', alpha = 0.5)        
         self.rect2 = patches.Rectangle((self.minnX,  self.maxxY - self.range_offset),   self.maxxX+10, -1*self.range_offset, linewidth=1, edgecolor='#ffe060', facecolor='#ffe060', alpha = 0.5)
                
         self.rect3 = patches.Rectangle((self.minnX,  self.minnY + self.range_offset),  self.maxxX+10, (self.range_offset), linewidth=1, edgecolor='#ffe060', facecolor='#ffe060', alpha = 0.5)
         self.rect4 = patches.Rectangle((self.minnX,  self.minnY),                      self.maxxX+10, (self.range_offset), linewidth=1, edgecolor='#ffa836', facecolor='#ffa836', alpha = 0.5)
                 
-        self.myFigTop.axes.add_patch(self.rect)
-        self.myFigTop.axes.add_patch(self.rect2)
+        if self.ui.tgl_arriba_rDa.isChecked():         
+            self.myFigTop.axes.add_patch(self.rect)
+            self.boundary_line = self.myFigTop.axes.axhline(y = self.maxxY - self.range_offset,color = 'r', linestyle = '-')
+            self.myFigTop.axes.add_patch(self.rect2)
         
-        self.myFigTop.axes.add_patch(self.rect3)
-        self.myFigTop.axes.add_patch(self.rect4)
-               
+        if self.ui.tgl_abajo_rDa.isChecked():  
+            self.myFigTop.axes.add_patch(self.rect3)
+            self.boundary_line_lower = self.myFigTop.axes.axhline(y = self.minnY + self.range_offset, color = 'r', linestyle = '-')
+            self.myFigTop.axes.add_patch(self.rect4)
+                       
         self.show()
 
        
-        # self.ui.RdAa_limite.setMaximum(self.range_offset)
-       
-        
         # Set some  intial values for rectangles
         self.inital_upper_boundary = self.maxxY - self.range_offset 
         self.ui.RdAa_limite.setValue(self.inital_upper_boundary)
@@ -2721,8 +2759,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         
         self.initial_rect2_bottom_limit = self.maxxY - 2*self.range_offset
         self.ui.RdAa_min.setValue(self.initial_rect2_bottom_limit) 
-        
-        
+                
         self.initial_rect3_top_limit = self.minnY + 2*self.range_offset
         self.ui.RdAaB_max.setValue(self.initial_rect3_top_limit) 
         
@@ -2733,27 +2770,53 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         self.ui.led_titulo_text.setText(self.ui.cbx_imported_mot_y.currentText())
         self.myFigTop.axes.set_title(self.ui.led_titulo_text.text(), fontsize=self.ui.spb_titulo_text_size.value())
     
-        self.ui.led_legend_text.setText(self.ui.cbx_imported_mot_y.currentText())
-        self.myFigTop.axes.legend([self.ui.led_legend_text.text()], fontsize=self.ui.spb_legend_text_size.value(), loc='upper right')
+                   
+        self.arriba_range_max = self.ui.RdAa_max.value()
+        self.arriba_range_limit = self.ui.RdAa_limite.value()
+        self.arriba_range_min = self.ui.RdAa_min.value()
         
+        print(self.arriba_range_max)
+        print(self.arriba_range_limit)
+        print(self.arriba_range_min)
         
                 
+        self.abajo_range_max = self.ui.RdAaB_max.value()
+        self.abajo_range_limit = self.ui.RdAaB_limite.value()
+        self.abajo_range_min = self.ui.RdAaB_min.value()
+        
+        print(self.abajo_range_max)
+        print(self.abajo_range_limit)
+        print(self.abajo_range_min)
+            
+        self.main_reset_y_axis()
+        
         self.myFigTop.draw()
          
     
     def initialize_graph_sizes(self):
-        # Initialize    
-        for z in self.ui._GRAFICANDO_.findChildren(QtWidgets.QSpinBox):
-            z.setValue(12)
-            z.setMaximum(18)
-            z.setMinimum(9)
                 
         self.ui.spb_thickness_of_line.setMaximum(6)
         self.ui.spb_thickness_of_line.setMinimum(2)
         self.ui.spb_thickness_of_line.setValue(2)
         # Set default number in item list
         self.ui.cbx_imported_mot_y.setCurrentIndex(0)
-       
+    
+        
+    def initialize_plotting_widgets(self):
+    
+        # ENABLE ALL WIDGETS ON MOT IMPORT
+        self.ui._graficando_variables_.setEnabled(True)
+        self.ui._graficando_variables_.setStyleSheet("QGroupBox::title{ color: black}")
+        self.ui._graficando_tab_.setEnabled(True)
+        self.ui._limites_de_eje_.setEnabled(True)
+        self.ui._limites_de_eje_.setStyleSheet("QGroupBox::title{ color: black}")
+        self.ui._limites_de_rango_.setEnabled(True)
+        self.ui._limites_de_rango_.setStyleSheet("QGroupBox::title{ color: black}")
+
+        self.ui.btn_reset_x_axis.setStyleSheet(GLOBAL_RESET_BUTTON_STYLE)
+        self.ui.btn_reset_y_axis.setStyleSheet(GLOBAL_RESET_BUTTON_STYLE)
+        self.ui.btn_reset_arriba.setStyleSheet(GLOBAL_RESET_BUTTON_STYLE)
+        self.ui.btn_reset_abajo.setStyleSheet(GLOBAL_RESET_BUTTON_STYLE_DISABLED)
     
     def update_medio_top_state(self):
         if self.ui.cbx_MEDIO.isChecked():
@@ -2762,7 +2825,8 @@ class ApplicationWindow(QtWidgets.QMainWindow):
             print('not checked')
     
     def rango_de_articulacion_arriba_max(self):
-        print("boo")
+        print("rango_de_articulacion_arriba_max")
+        pass
     
     
     def rango_de_articulacion_arriba_limite(self):
@@ -2782,7 +2846,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         
         
         
-        print( self.ui.RdAa_limite.value())
+        # print( self.ui.RdAa_limite.value())
         self.boundary_line = self.myFigTop.axes.axhline(y = self.ui.RdAa_limite.value(), color  = 'r', linestyle = '-')
         
        
@@ -2796,7 +2860,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         self.rect = patches.Rectangle((self.minnX, self.ui.dsb_y_axis_max.value()),  self.maxxX+10, -1*(self.ui.dsb_y_axis_max.value() - self.ui.RdAa_limite.value()), linewidth=1, edgecolor='#ffa836', facecolor='#ffa836', alpha = 0.5)   
         self.rect2 = patches.Rectangle((self.minnX,self.ui.RdAa_limite.value()), self.maxxX+10, self.ui.RdAa_min.value() - self.ui.RdAa_limite.value(), linewidth=1, edgecolor='#ffe060', facecolor='#ffe060', alpha = 0.5)
         
-        print('self.inital_upper_boundary',self.inital_upper_boundary)
+        # print('self.inital_upper_boundary',self.inital_upper_boundary)
         
 
         
@@ -2827,13 +2891,13 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         # rect = patches.Rectangle((self.minnX, self.maxxY+10),  self.maxxX+10, self.extremo_min.value() , linewidth=1, edgecolor='r', facecolor='r', alpha = 0.5)
         # self.myFigTop.axes.add_patch(rect)
        
-        print('init rect2 bottom',self.initial_rect2_bottom_limit)
-        print('---',self.ui.RdAa_min.value())
+        # print('init rect2 bottom',self.initial_rect2_bottom_limit)
+        # print('---',self.ui.RdAa_min.value())
                
        
         # self.current_rango_de_art_arriba_min = self.ui.RdAa_min.value() - self.range_offset
        
-        print("extremo_min_change")
+        # print("extremo_min_change")
         self.rect2.remove()
         
         self.rect2 = patches.Rectangle((self.minnX,   self.ui.RdAa_limite.value()),  self.maxxX+10, -1*(self.ui.RdAa_limite.value()  - self.ui.RdAa_min.value() ) , linewidth=1, edgecolor='#ffe060', facecolor='#ffe060', alpha = 0.5)
@@ -2910,7 +2974,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         # self.plot_mot()
         self.myFigTop.axes.lines[0].set_linewidth(self.ui.spb_thickness_of_line.value())
         self.myFigTop.draw()
-        
+
         
     def y_axis_max_change(self):
               
@@ -2920,7 +2984,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         
         current = self.ui.dsb_y_axis_max.value()
         self.ui.RdAa_max.setValue(current)
-        print('change',current)
+        print('y_axis_max_change',current)
        
         self.rect.remove()
         self.rect = patches.Rectangle((self.minnX, self.ui.dsb_y_axis_max.value()),  self.maxxX+10, (self.ui.RdAa_limite.value()-self.ui.dsb_y_axis_max.value()), linewidth=1, edgecolor='#ffa836', facecolor='#ffa836', alpha = 0.5)
@@ -2930,7 +2994,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
     def y_axis_max_change2(self):
         current = self.ui.RdAa_max.value()
         self.ui.dsb_y_axis_max.setValue(current)
-        print('change2',current)
+        print('y_axis_max_change2',current)
         
         
     def y_axis_min_change(self):
@@ -2957,6 +3021,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         current = self.ui.RdAaB_min.value()
         self.ui.dsb_y_axis_min.setValue(current)
         print('change2',current)
+        self.myFigTop.draw()
               
    
     # def y_axis_min_change(self):
@@ -2971,7 +3036,180 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         self.myFigTop.axes.set_xlim(self.ui.dsb_x_axis_min.value(), self.ui.dsb_x_axis_max.value())
         self.myFigTop.draw_idle() 
     
-   
+    def x_pos_arrow_top_change(self):
+        
+        self.top_arrow.remove()   
+      
+        self.top_arrow =  self.myFigTop.axes.annotate(self.ui.led_flecha_arriba.text(),
+            xy=(self.ui.dsb_x_pos_arrow_top.value(),self.ui.dsb_y_pos_arrow_top.value()), xycoords='axes fraction',
+            xytext=(self.ui.dsb_x_pos_arrow_top.value(), self.ui.dsb_length_arrow_top.value()), textcoords='axes fraction',
+            fontsize=self.ui.spb_size_top_arrow_text.value(),
+            arrowprops=dict(facecolor='black', shrink=0.05),
+            horizontalalignment='left', verticalalignment='top')
+        
+
+        
+        self.myFigTop.draw()
+    
+    def x_pos_arrow_bottom_change(self):
+        
+        self.bottom_arrow.remove()   
+      
+        self.bottom_arrow =  self.myFigTop.axes.annotate(self.ui.led_flecha_abajo.text(),
+            xy=(self.ui.dsb_x_pos_arrow_bottom.value(),self.ui.dsb_y_pos_arrow_bottom.value()), xycoords='axes fraction',
+            xytext=(self.ui.dsb_x_pos_arrow_bottom.value(), self.ui.dsb_length_arrow_bottom.value()), textcoords='axes fraction',
+            fontsize=self.ui.spb_size_bottom_arrow_text.value(),
+            arrowprops=dict(facecolor='black', shrink=0.05),
+            horizontalalignment='left', verticalalignment='top')
+        
+        
+        
+        self.myFigTop.draw()
+    
+    def y_pos_arrow_top_change(self):
+        
+        self.top_arrow.remove()  
+        
+        self.top_arrow =  self.myFigTop.axes.annotate(self.ui.led_flecha_arriba.text(),
+            xy=(self.ui.dsb_x_pos_arrow_top.value(), self.ui.dsb_y_pos_arrow_top.value()), xycoords='axes fraction',
+            xytext=(self.ui.dsb_x_pos_arrow_top.value(), self.ui.dsb_length_arrow_top.value()), textcoords='axes fraction',
+            fontsize=self.ui.spb_size_top_arrow_text.value(),
+            arrowprops=dict(facecolor='black', shrink=0.05),
+            horizontalalignment='left', verticalalignment='top')
+        
+        len_line = round(self.ui.dsb_y_pos_arrow_top.value()-self.ui.dsb_length_arrow_top.value(),2);
+        self.ui.led_arrow_size_top.setText(str(len_line))
+        
+        self.myFigTop.draw()
+    
+    def y_pos_arrow_bottom_change(self):
+        
+        self.bottom_arrow.remove()  
+        
+        self.bottom_arrow =  self.myFigTop.axes.annotate(self.ui.led_flecha_abajo.text(),
+            xy=(self.ui.dsb_x_pos_arrow_bottom.value(), self.ui.dsb_y_pos_arrow_bottom.value()), xycoords='axes fraction',
+            xytext=(self.ui.dsb_x_pos_arrow_bottom.value(), self.ui.dsb_length_arrow_bottom.value()), textcoords='axes fraction',
+            fontsize=self.ui.spb_size_bottom_arrow_text.value(),
+            arrowprops=dict(facecolor='black', shrink=0.05),
+            horizontalalignment='left', verticalalignment='top')
+        
+        len_line = round(self.ui.dsb_y_pos_arrow_bottom.value()-self.ui.dsb_length_arrow_bottom.value(),2);
+        self.ui.led_arrow_size_bottom.setText(str(len_line))
+        
+
+        
+        self.myFigTop.draw()
+     
+    def x_text_arrow_change(self):
+        
+        self.top_arrow.remove()  
+        
+        self.top_arrow =  self.myFigTop.axes.annotate(self.ui.led_flecha_arriba.text(),
+            xy=(self.ui.dsb_x_pos_arrow_top.value(), self.ui.dsb_y_pos_arrow_top.value()), xycoords='axes fraction',
+            xytext=(self.ui.dsb_x_pos_arrow_top.value(), self.ui.dsb_length_arrow_top.value()), textcoords='axes fraction',
+            fontsize=self.ui.spb_size_top_arrow_text.value(),
+            arrowprops=dict(facecolor='black', shrink=0.05),
+            horizontalalignment='left', verticalalignment='top')
+        
+        self.myFigTop.draw()
+        
+        
+    def x_text_arrow_change_abajo(self):
+        
+        self.bottom_arrow.remove()  
+        
+        self.bottom_arrow =  self.myFigTop.axes.annotate(self.ui.led_flecha_abajo.text(),
+            xy=(self.ui.dsb_x_pos_arrow_bottom.value(), self.ui.dsb_y_pos_arrow_bottom.value()), xycoords='axes fraction',
+            xytext=(self.ui.dsb_x_pos_arrow_bottom.value(), self.ui.dsb_length_arrow_bottom.value()), textcoords='axes fraction',
+            fontsize=self.ui.spb_size_bottom_arrow_text.value(),
+            arrowprops=dict(facecolor='black', shrink=0.05),
+            horizontalalignment='left', verticalalignment='top')
+        
+        self.myFigTop.draw()
+        
+    def length_arrow_top_change(self):
+        
+        self.top_arrow.remove()  
+        
+        self.top_arrow =  self.myFigTop.axes.annotate(self.ui.led_flecha_arriba.text(),
+            xy=(self.ui.dsb_x_pos_arrow_top.value(), self.ui.dsb_y_pos_arrow_top.value()), xycoords='axes fraction',
+            xytext=(self.ui.dsb_x_pos_arrow_top.value(), self.ui.dsb_length_arrow_top.value()), textcoords='axes fraction',
+            fontsize=self.ui.spb_size_top_arrow_text.value(),
+            arrowprops=dict(facecolor='black', shrink=0.05),
+            horizontalalignment='left', verticalalignment='top')
+        
+        len_line =round(self.ui.dsb_y_pos_arrow_top.value()-self.ui.dsb_length_arrow_top.value(),2);
+        self.ui.led_arrow_size_top.setText(str(len_line))
+        
+        self.myFigTop.draw()
+    
+    def length_arrow_bottom_change(self):
+        
+        self.bottom_arrow.remove()  
+        
+        self.bottom_arrow =  self.myFigTop.axes.annotate(self.ui.led_flecha_abajo.text(),
+            xy=(self.ui.dsb_x_pos_arrow_bottom.value(), self.ui.dsb_y_pos_arrow_bottom.value()), xycoords='axes fraction',
+            xytext=(self.ui.dsb_x_pos_arrow_bottom.value(), self.ui.dsb_length_arrow_bottom.value()), textcoords='axes fraction',
+            fontsize=self.ui.spb_size_bottom_arrow_text.value(),
+            arrowprops=dict(facecolor='black', shrink=0.05),
+            horizontalalignment='left', verticalalignment='top')
+        
+        len_line = round(self.ui.dsb_y_pos_arrow_bottom.value()-self.ui.dsb_length_arrow_bottom.value(),2);
+        self.ui.led_arrow_size_bottom.setText(str(len_line))
+        
+        self.myFigTop.draw()
+        
+        
+    def arrow_top_visibility(self):
+        if self.ui.cbx_show_flecha.isChecked():       
+            self.top_arrow =  self.myFigTop.axes.annotate(self.ui.led_flecha_arriba.text(),
+                xy=(self.ui.dsb_x_pos_arrow_top.value(),self.ui.dsb_y_pos_arrow_top.value()), xycoords='axes fraction',
+                xytext=(self.ui.dsb_x_pos_arrow_top.value(), self.ui.dsb_length_arrow_top.value()), textcoords='axes fraction', 
+                fontsize=self.ui.spb_size_top_arrow_text.value(),
+                arrowprops=dict(facecolor='black', shrink=0.05),
+                horizontalalignment='left', verticalalignment='top')
+            
+            len_line = round(self.ui.dsb_y_pos_arrow_top.value()-self.ui.dsb_length_arrow_top.value(),2);
+            self.ui.led_arrow_size_top.setText(str(len_line))
+            
+            
+            self.bottom_arrow =  self.myFigTop.axes.annotate(self.ui.led_flecha_abajo.text(),
+                xy=(self.ui.dsb_x_pos_arrow_bottom.value(),self.ui.dsb_y_pos_arrow_bottom.value()), xycoords='axes fraction',
+                xytext=(self.ui.dsb_x_pos_arrow_bottom.value(), self.ui.dsb_length_arrow_bottom.value()), textcoords='axes fraction', 
+                fontsize=self.ui.spb_size_bottom_arrow_text.value(),
+                arrowprops=dict(facecolor='black', shrink=0.05),
+                horizontalalignment='left', verticalalignment='top')
+            
+            len_line = round(self.ui.dsb_y_pos_arrow_bottom.value()-self.ui.dsb_length_arrow_bottom.value(),2);
+            self.ui.led_arrow_size_bottom.setText(str(len_line))
+        else:
+            self.top_arrow.remove()
+            self.bottom_arrow.remove()
+            
+        self.myFigTop.draw()
+        
+        
+    def top_arrow_size_change(self):
+        self.top_arrow.remove()  
+        self.top_arrow =  self.myFigTop.axes.annotate(self.ui.led_flecha_arriba.text(),
+            xy=(self.ui.dsb_x_pos_arrow_top.value(),self.ui.dsb_y_pos_arrow_top.value()), xycoords='axes fraction',
+            xytext=(self.ui.dsb_x_pos_arrow_top.value(), self.ui.dsb_length_arrow_top.value()), textcoords='axes fraction', 
+            fontsize=self.ui.spb_size_top_arrow_text.value(),
+            arrowprops=dict(facecolor='black', shrink=0.05),
+            horizontalalignment='left', verticalalignment='top')
+        self.myFigTop.draw()
+    
+    def bottom_arrow_size_change(self):
+        self.bottom_arrow.remove()  
+        self.bottom_arrow =  self.myFigTop.axes.annotate(self.ui.led_flecha_abajo.text(),
+            xy=(self.ui.dsb_x_pos_arrow_bottom.value(),self.ui.dsb_y_pos_arrow_bottom.value()), xycoords='axes fraction',
+            xytext=(self.ui.dsb_x_pos_arrow_bottom.value(), self.ui.dsb_length_arrow_bottom.value()), textcoords='axes fraction', 
+            fontsize=self.ui.spb_size_bottom_arrow_text.value(),
+            arrowprops=dict(facecolor='black', shrink=0.05),
+            horizontalalignment='left', verticalalignment='top')
+        self.myFigTop.draw()
+
+        
     
    
     def main_reset_x_axis(self):
@@ -2981,6 +3219,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         self.myFigTop.draw()
         
     def main_reset_y_axis(self):
+        print("boo")
         self.myFigTop.axes.set_ylim(self.minnY, self.maxxY)
         self.ui.dsb_y_axis_max.setValue(self.maxxY)
         self.ui.dsb_y_axis_min.setValue(self.minnY)
@@ -3046,31 +3285,116 @@ class ApplicationWindow(QtWidgets.QMainWindow):
   
     def csv_converter(self):
         dialog = InputDialogCSVCONVERT()
-        dialog.setWindowTitle("Movella DOT csv conversion")
-        dialog.resize(500,230)
+        dialog.setWindowTitle("Conversión de csv Movella DOT")
+        dialog.setStyleSheet("""QLabel{
+            font-size:12px;
+            font-family:Helvetica;
+        }
+            QLineEdit{
+            font-size:12px;
+            font-family:Helvetica;
+        }
+            QGroupBox{
+            font-size:12px;
+            font-family:Helvetica;
+        }
+            QCheckBox{
+            font-size:12px;
+            font-family:Helvetica;
+        }
+        """)
+        dialog.resize(800,230)
         dialog.exec()
     
     def imu_placer(self):
         dialog = InputDialog(self)
-        dialog.setWindowTitle("IMU Placer Tool")
+        dialog.setWindowTitle("IMU Posicionamiento")
+        dialog.setStyleSheet("""QLabel{
+            font-size:12px;
+            font-family:Helvetica;
+        }
+            QLineEdit{
+            font-size:12px;
+            font-family:Helvetica;
+        }
+            QGroupBox{
+            font-size:12px;
+            font-family:Helvetica;
+        }
+            QCheckBox{
+            font-size:12px;
+            font-family:Helvetica;
+        }
+        """)
         dialog.resize(400,230)
         dialog.exec()
 
     
     def imu_ik(self):
         dialog = InputDialogIK(self)
-        dialog.setWindowTitle("IMU Inverse Kinematics Tool")
+        dialog.setWindowTitle("IMU Cinemática inversa")
+        dialog.setStyleSheet("""QLabel{
+            font-size:12px;
+            font-family:Helvetica;
+        }
+            QLineEdit{
+            font-size:12px;
+            font-family:Helvetica;
+        }
+            QGroupBox{
+            font-size:12px;
+            font-family:Helvetica;
+        }
+            QCheckBox{
+            font-size:12px;
+            font-family:Helvetica;
+        }
+        """)
         dialog.resize(400,330)
         dialog.exec()
         
     def imu_placer_imu_ik(self):
         dialog = InputDialogALL(self)
-        dialog.setWindowTitle("IMU Placer & Inverse Kinematics Tool")
+        dialog.setStyleSheet("""QLabel{
+            font-size:12px;
+            font-family:Helvetica;
+        }
+            QLineEdit{
+            font-size:12px;
+            font-family:Helvetica;
+        }
+            QGroupBox{
+            font-size:12px;
+            font-family:Helvetica;
+        }
+            QCheckBox{
+            font-size:12px;
+            font-family:Helvetica;
+        }
+        """)
+        dialog.setWindowTitle("Cinemática inversa y de posicionamiento de IMU")
         dialog.resize(500,430)
         dialog.exec()
    
     def one_click(self):
         dialog = InputDialogONECLICK(self)
+        dialog.setStyleSheet("""QLabel{
+            font-size:12px;
+            font-family:Helvetica;
+        }
+            QLineEdit{
+            font-size:12px;
+            font-family:Helvetica;
+        }
+            QGroupBox{
+            font-size:12px;
+            font-family:Helvetica;
+        }
+            QCheckBox{
+            font-size:12px;
+            font-family:Helvetica;
+        }
+        """)
         dialog.setWindowTitle("Un clic Posicionamiento & Cinemática inversa")
         dialog.resize(650,390)
         dialog.exec()    

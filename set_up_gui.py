@@ -60,7 +60,7 @@ def setup(self):
         self.tools_menu.excelProcessing_action = QAction("&Add EXCEL expression")
         self.tools_menu.imuPlacer_action = QAction("&IMU Posicionamiento")
         self.tools_menu.imuIK_action = QAction("&IMU Cinemática inversa")
-        self.tools_menu.imuPlacer_imuIK_action = QAction("&IMU Placer && Inverse Kinematics")
+        self.tools_menu.imuPlacer_imuIK_action = QAction("&Cinemática inversa y de posicionamiento de IMU")
         
                 
         
@@ -321,7 +321,7 @@ def setup(self):
         
         
         
-        self.ui.btn_export_data_csv.clicked.connect(self.save_csv)
+        # self.ui.btn_export_data_csv.clicked.connect(self.save_csv)
         
         # _GRAFICANDO_
         self.ui.spb_label_size.valueChanged.connect(self.label_size_change)
@@ -367,4 +367,24 @@ def setup(self):
         
        
         self.ui.btn_one_button.clicked.connect(self.one_button_click)
+        
+        
+        # ARROW TAB
+        self.ui.led_flecha_arriba.textEdited.connect(self.x_text_arrow_change)
+        self.ui.led_flecha_abajo.textEdited.connect(self.x_text_arrow_change_abajo)
+        
+        self.ui.dsb_x_pos_arrow_top.valueChanged.connect(self.x_pos_arrow_top_change)
+        self.ui.dsb_y_pos_arrow_top.valueChanged.connect(self.y_pos_arrow_top_change)
+        self.ui.dsb_length_arrow_top.valueChanged.connect(self.length_arrow_top_change)
+        self.ui.cbx_show_flecha.stateChanged.connect(self.arrow_top_visibility)
+        self.ui.spb_size_top_arrow_text.valueChanged.connect(self.top_arrow_size_change)
+        # BOTTOM
+        self.ui.dsb_x_pos_arrow_bottom.valueChanged.connect(self.x_pos_arrow_bottom_change)
+        self.ui.dsb_y_pos_arrow_bottom.valueChanged.connect(self.y_pos_arrow_bottom_change)
+        self.ui.dsb_length_arrow_bottom.valueChanged.connect(self.length_arrow_bottom_change)
+        self.ui.spb_size_bottom_arrow_text.valueChanged.connect(self.bottom_arrow_size_change)
+        
+        
+        
 
+        
