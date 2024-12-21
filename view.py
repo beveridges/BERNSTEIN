@@ -72,9 +72,9 @@ import matplotlib.patches as patches
 
 # BMC version
 VERSIONNUMBER = "24.12-alpha.01"
-BUILDNUMBER = "24.12-alpha.01.01"
+BUILDNUMBER = "24.12-alpha.01.15"
 GITREVHEAD = "8941819" # last entry from 'git rev-parse --short HEAD'
-VERSIONNAME = "MOTUS.24.12-alpha.01"
+VERSIONNAME = "MOTUS.24.12-alpha.01.15"
 FRIENDLYVERSIONNAME = "MOTUS"
 
 
@@ -84,7 +84,7 @@ FRIENDLYVERSIONNAME = "MOTUS"
 ONE_CLICK_BUTTON_STYLE = """
                         QPushButton {
                         border: 1px solid #E5E4E2;
-                        background-image : url(./artwork/icons/one_clic_arm_large.png);
+                        background-image : url(./resources/images/one_clic_arm_large.png);
                         background-position: center;
                         background-repeat: no-repeat;
                         background-color: white;
@@ -118,11 +118,11 @@ GLOBAL_BUTTON_STYLE = """
                             background-color: black;
                             }
                         """
-
+# border-image : url(./artwork/icons/reset_g.png);
 GLOBAL_RESET_BUTTON_STYLE = """
                         QPushButton {
                         border: 1px solid black;
-                        border-image : url(./artwork/icons/reset_g.png);
+                        border-image : url(./resources/images/reset_g.png);
                         background-position: center;
                         background-repeat: no-repeat;
                         }
@@ -135,21 +135,21 @@ GLOBAL_RESET_BUTTON_STYLE = """
                         border:1px solid #0078d4;
                             }
                         """
-
+# border-image : url(./artwork/icons/reset_g_disabled.png);
 GLOBAL_RESET_BUTTON_STYLE_DISABLED = """
                         QPushButton {
-                        border: 1px solid black;
-                        border-image : url(./artwork/icons/reset_g_disabled.png);
+                        border: 1px solid black;                        
+                        border-image : url(./resources/images/reset_g_disabled.png);
                         background-position: center;
                         background-repeat: no-repeat;
                         }                           
                         """
 
-                        
+# border-image : url(./artwork/icons/folder.png);                        
 GLOBAL_BUTTON_DIRECTORY_STYLE = """
                         QPushButton {
-                        border: 1px solid black;
-                        border-image : url(./artwork/icons/folder.png);
+                        border: 1px solid black;                        
+                        border-image : url(./resources/images/folder.png);
                         padding:0; 
                         margin:0; 
                         border:none;
@@ -168,6 +168,15 @@ GLOBAL_BUTTON_DIRECTORY_STYLE = """
 '''
     pyuic5 -x file.ui -o file.py
 '''
+# #https://stackoverflow.com/questions/31836104/pyinstaller-and-onefile-how-to-include-an-image-in-the-exe-file
+# def resource_path(relative_path):
+#     try:
+#         base_path = sys._MEIPASS
+#     except Exception:
+#         base_path = os.path.abspath(".")
+
+#     return os.path.join(base_path, relative_path)
+
 
 class WorkerSignals(QObject):
     '''
@@ -244,9 +253,12 @@ class InputDialog(QDialog):
         
         self.model_name_path = None
         self.orientation_file_path = None
+        self.model = None
         
         
-        self.setWindowIcon(QtGui.QIcon('./artwork/icons/dot.png'))
+        # self.setWindowIcon(QtGui.QIcon('./artwork/icons/dot.png'))
+        
+        self.setWindowIcon(QtGui.QIcon('./resources/images/dot.png'))
         
         self.prnt_thrdpl = parent.threadpool
         
@@ -408,17 +420,18 @@ class InputDialog(QDialog):
         self.thread.quit()
         self.thread.wait()
         self.runbutt_button_run.setEnabled(True)
-        print("calibrate complete")
+        print("Calibrate complete")
       
     def text_changed(self, s): # s is a str
-        print(s)
-        print("CHECK WHY THIS IS HERE")
+        pass
+        # print(s)
+        # print("CHECK WHY THIS IS HERE")
     
     def btn_select_file_pressed(self, file_extension):
         self.paths = QFileDialog.getOpenFileNames(self, "Abrir", "C:/Users/Scott/Dropbox/Model90_1_snapshots/", file_extension )[0]
         self.filename = self.paths[0].split('/')[-1]
         # Sanity check
-        print(self.paths[0])
+        # print(self.paths[0])
         
         # Here we're just reflecting the choice in the relevant text box
         if file_extension == "*.osim":
@@ -437,32 +450,31 @@ class InputDialog(QDialog):
 
     def save(self):
         save_path = QFileDialog.getSaveFileName(self, "Save osim","","opensim (*.osim)")[0]
+        if self.model is None:
+            print("\tWARNING: Error: empty list 'model'")
+            return
         self.model.printToXML(save_path)
            
     def run_calibrate(self): 
-        self.runbutt_button_run.setEnabled(False)
-        # self.thread.start()
-        # self.runbutt_button_run.setEnabled(False)
-        worker = Worker(self.process_thread)
-        self.prnt_thrdpl.start(worker)
-        worker.signals.result.connect(self.thread_finished)
-        print(self.prnt_thrdpl)
-        
-        
-        # self.model = opensense_calibrate_model(self,  self.model_name_path, self.orientation_file_path, [self.orient3_combo_X.currentText(), self.orient3_combo_Y.currentText(), self.orient3_combo_Z.currentText()], self.placement1_combo_name.currentText(), self.placement1_combo_axis.currentText()) 
-        # print("RUN CALIBRATE ENDED")
-        
+            worker = Worker(self.process_thread)
+            self.prnt_thrdpl.start(worker)
+            worker.signals.result.connect(self.thread_finished)
+            self.runbutt_button_run.setEnabled(False)
+       
     def process_thread(self):
-        self.model = opensense_calibrate_model(self,  self.model_name_path, self.orientation_file_path, [self.orient3_combo_X.currentText(), self.orient3_combo_Y.currentText(), self.orient3_combo_Z.currentText()], self.placement1_combo_name.currentText(), self.placement1_combo_axis.currentText())
-        time.sleep(1)
-        return self.model
+        try:
+            self.model = opensense_calibrate_model(self,  self.model_name_path, self.orientation_file_path, [self.orient3_combo_X.currentText(), self.orient3_combo_Y.currentText(), self.orient3_combo_Z.currentText()], self.placement1_combo_name.currentText(), self.placement1_combo_axis.currentText())
+            # time.sleep(1)
+            return self.model
+        except Exception as err:
+            print(Exception, err)
+            print("\tWARNING: Error: traceback error")
+            self.runbutt_button_run.setEnabled(True)
+            return
     
     def thread_finished(self,s):
         self.runbutt_button_run.setEnabled(True)
-        print("foo")
-        print(s)
-        print(self.model)
-        print("RUN CALIBRATE ENDED")
+        # print("Calibrate complete")
     
 #=================================================================================                                                                                                           
        
@@ -476,7 +488,7 @@ class InputDialogIK(QDialog):
         
         self.prnt_thrdpl = parent.threadpool
         
-        self.setWindowIcon(QtGui.QIcon('./artwork/icons/dot.png'))
+        self.setWindowIcon(QtGui.QIcon('./resources/images/dot.png'))
         
         #-----input model-----------------------------------------------------------------------------
         self.input_model_label = QLabel("Modelo calibrado")
@@ -794,7 +806,8 @@ class InputDialogIK(QDialog):
         widget.setLayout(layout)
         
     def ik_complete(self):
-        print("boo")
+        pass
+        # print("boo")
         # self.thread.quit()
         # self.thread.wait()
         # self.runbutt_button_run_IK.setEnabled(True)
@@ -802,7 +815,8 @@ class InputDialogIK(QDialog):
         
     
     def text_changed(self, s): # s is a str
-        print(s)
+        # print(s)
+        pass
 
     # def getInputs(self):
     #     return (self.first.text())
@@ -811,7 +825,7 @@ class InputDialogIK(QDialog):
         self.paths = QFileDialog.getOpenFileNames(self, "Abrir", "C:/Users/Scott/Dropbox/Model90_1_snapshots/", file_extension )[0]
         self.filename = self.paths[0].split('/')[-1]
         # Sanity check
-        print(self.paths[0])
+        # print(self.paths[0])
         
         # Here we're just reflecting the choice in the relevant text box
         if file_extension == "*.osim":
@@ -843,13 +857,19 @@ class InputDialogIK(QDialog):
         
         # self.thread.start()   
         # self.model = opensense_orientation_tracking(self, self.model_name_file_path, self.iktrial_orientation_file_path, [self.orient3_combo_X.currentText(), self.orient3_combo_Y.currentText(), self.orient3_combo_Z.currentText()], str(self.iktrial_input_from.text()), str(self.iktrial_input_to.text()),self.output_data_file_path, self.iktrial_visualize_checkbox.isChecked()) 
+    
     def process_thread(self):
-        self.model = opensense_orientation_tracking(self, self.model_name_file_path, self.iktrial_orientation_file_path, [self.orient3_combo_X.currentText(), self.orient3_combo_Y.currentText(), self.orient3_combo_Z.currentText()], str(self.iktrial_input_from.text()), str(self.iktrial_input_to.text()),self.output_data_file_path, self.iktrial_visualize_checkbox.isChecked()) 
-
+        try:
+            self.model = opensense_orientation_tracking(self, self.model_name_file_path, self.iktrial_orientation_file_path, [self.orient3_combo_X.currentText(), self.orient3_combo_Y.currentText(), self.orient3_combo_Z.currentText()], str(self.iktrial_input_from.text()), str(self.iktrial_input_to.text()),self.output_data_file_path, self.iktrial_visualize_checkbox.isChecked()) 
+        except Exception as err:
+            print(Exception, err)
+            print("\tWARNING: Error: traceback error")
+            self.runbutt_button_run_IK.setEnabled(True)
+            return    
+        
     def thread_finished(self, s):
-        print("IK thread finished")
         self.runbutt_button_run_IK.setEnabled(True)
-        print(s)
+        
 
 class InputDialogALL(QDialog):
     def __init__(self, parent=None):
@@ -857,8 +877,9 @@ class InputDialogALL(QDialog):
         
         self.model_name_path = None
         self.orientation_file_path = None
+        self.model = None
                 
-        self.setWindowIcon(QtGui.QIcon('./artwork/icons/dot.png'))
+        self.setWindowIcon(QtGui.QIcon('./resources/images/dot.png'))
         
         self.prnt_thrdpl = parent.threadpool
         
@@ -1128,14 +1149,15 @@ class InputDialogALL(QDialog):
         print("calibrate complete")
       
     def text_changed(self, s): # s is a str
-        print(s)
-        print("CHECK WHY THIS IS HERE")
+        # print(s)
+        # print("CHECK WHY THIS IS HERE")
+        pass
     
     def btn_select_file_pressed(self, file_extension):
         self.paths = QFileDialog.getOpenFileNames(self, "Open", "C:/Users/Scott/Dropbox/Model90_1_snapshots/", file_extension )[0]
         self.filename = self.paths[0].split('/')[-1]
         # Sanity check
-        print(self.paths[0])
+        # print(self.paths[0])
         
         # Here we're just reflecting the choice in the relevant text box
         if file_extension == "*.osim":
@@ -1153,6 +1175,9 @@ class InputDialogALL(QDialog):
     
 
     def save(self):
+        if self.model is None:
+            print("\tWARNING: Error: empty list 'model'")
+            return
         save_path = QFileDialog.getSaveFileName(self, "Save osim","","opensim (*.osim)")[0]
         self.model.printToXML(save_path)
            
@@ -1163,29 +1188,37 @@ class InputDialogALL(QDialog):
         worker = Worker(self.process_thread)
         self.prnt_thrdpl.start(worker)
         worker.signals.result.connect(self.thread_finished)
-        print(self.prnt_thrdpl)
+        # print(self.prnt_thrdpl)
         
         
         # self.model = opensense_calibrate_model(self,  self.model_name_path, self.orientation_file_path, [self.orient3_combo_X.currentText(), self.orient3_combo_Y.currentText(), self.orient3_combo_Z.currentText()], self.placement1_combo_name.currentText(), self.placement1_combo_axis.currentText()) 
         # print("RUN CALIBRATE ENDED")
         
     def process_thread(self):
-        self.model = opensense_calibrate_model(self,  self.model_name_path, self.orientation_file_path, [self.orient3_combo_X.currentText(), self.orient3_combo_Y.currentText(), self.orient3_combo_Z.currentText()], self.placement1_combo_name.currentText(), self.placement1_combo_axis.currentText())
-        time.sleep(1)
-        return self.model
+        try:
+            self.model = opensense_calibrate_model(self,  self.model_name_path, self.orientation_file_path, [self.orient3_combo_X.currentText(), self.orient3_combo_Y.currentText(), self.orient3_combo_Z.currentText()], self.placement1_combo_name.currentText(), self.placement1_combo_axis.currentText())
+            time.sleep(1)
+            return self.model
+        except Exception as err:
+            print(Exception, err)
+            print("\tWARNING: Error: traceback error")
+            self.runbutt_button_run.setEnabled(True)
+            return  
     
     def thread_finished(self,s):
         self.runbutt_button_run.setEnabled(True)
-        print("foo")
-        print(s)
-        print(self.model)
-        print("RUN CALIBRATE ENDED")
+    
 
 class InputDialogCSVCONVERT(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
         
-        self.setWindowIcon(QtGui.QIcon('./artwork/icons/dot.png'))
+        self.paths = None
+        self.minRows = None
+        self.minRecordingLengthSecs = None
+        
+        # self.setWindowIcon(QtGui.QIcon('./artwork/icons/dot.png'))C:/Users/Scott/Dropbox/__PROJECTS__/BERNSTEIN/artwork/icons/folder.png
+        self.setWindowIcon(QtGui.QIcon('./resources/images/dot.png'))
         
         self.input_model_button = QPushButton("Seleccionar archivos ...")
         self.input_model_button.setStyleSheet(GLOBAL_BUTTON_STYLE) # width: 20px;height: 20px;
@@ -1272,10 +1305,15 @@ class InputDialogCSVCONVERT(QDialog):
         widget.setLayout(layout)
 
     def btn_select_file_pressed(self, file_extension):
+        
         self.paths = QFileDialog.getOpenFileNames(self, "Abrir", "C:/Users/Scott/Dropbox/__PROJECTS__/BERNSTEIN/data/Still/", file_extension )[0]
+        if not self.paths:
+            print("\tWARNING: Error: empty list 'paths'")
+            return
+                
         self.filename = self.paths[0].split('/')[-1]
         # Sanity check
-        print(self.paths[0])
+        # print(self.paths[0])
         
         # Here we're just reflecting the choice in the relevant text box
         if file_extension == "*.osim":
@@ -1284,7 +1322,7 @@ class InputDialogCSVCONVERT(QDialog):
             # Set model path
             self.model_name_path = self.paths[0]
         else:
-            print(self.paths)
+            # print(self.paths)
             self.input_model_file_view.clear()
             self.input_model_file_view.addItems(self.paths)
             # self.orient_text.setText(self.paths[0])
@@ -1294,21 +1332,23 @@ class InputDialogCSVCONVERT(QDialog):
             
     def convert_cvss(self):
        
-
+        if self.paths is None:
+            print("\tWARNING: AttributeError: object has no attribute 'paths'")
+            return
         # Long-winded way of finding minimum number of rows
         readFiles = []
         for z in self.paths:
             readFiles.append(len(pd.read_csv(z,skiprows=11)));
             minRows = min(readFiles)
-            print("combined data frame shape", minRows)
+            # print("combined data frame shape", minRows)
         
         # self.ui.txt_debugText.insertPlainText("\r" + "Loaded files:" )
         
         for i in self.paths:   
             # Retrieve filename
             filename = i.split('/')[-1].replace(" ","_")
-            print(i.split('/')[-1])
-            print(filename)
+            # print(i.split('/')[-1])
+            # print(filename)
             # self.ui.txt_debugText.insertPlainText("\r" + filename )
         
             ## MAKING EVERYTHING GLOBAL --- FIX ---
@@ -1316,21 +1356,26 @@ class InputDialogCSVCONVERT(QDialog):
             self.readFiles = readFiles
             self.minRows = minRows
             self.minRecordingLengthSecs = math.floor((minRows/60.00))
-            print("min rec len", self.minRecordingLengthSecs)
+            # print("min rec len", self.minRecordingLengthSecs)
         
     
     def create_opensim(self, file_type):
         
-        print("Create opensim")
-        
-         
-        ## FIX THIS. It is incorrect.
+        if self.paths is None:
+            print("\tWARNING: AttributeError: object has no attribute 'paths'")
+            return
+        if self.minRows is None:
+            print("\tWARNING: AttributeError: object has no attribute 'minRows'")
+            return                                                                                               
+        if self.minRecordingLengthSecs is None:
+            print("\tWARNING: AttributeError: object has no attribute 'minRecordingLengthSecs'")
+            return                                                                                               
         
         paths = self.paths
         minRows = self.minRows
         minRecordingLengthSecs = self.minRecordingLengthSecs
        
-        print(paths)
+        # print(paths)
         save_path = QFileDialog.getSaveFileName(self, "Exportar","","Storage Files (*.sto)")[0]
         
         
@@ -1345,24 +1390,24 @@ class InputDialogCSVCONVERT(QDialog):
                      
                 # Retrieve filename
                 filename = i.split('/')[-1].replace(" ","_")
-                print(i.split('/')[-1])
-                print(filename)
+                # print(i.split('/')[-1])
+                # print(filename)
                 # self.ui.txt_debugText.insertPlainText("\r" + filename )
                 
                 df = pd.read_csv(i,header=10)
                 data = df.loc[0:minRows][['Quat_W', 'Quat_X', 'Quat_Y', 'Quat_Z']]
              
                 total_data.append(data)    
-                print(data.head)
+                # print(data.head)
                 # paths(i).split('_')[0]
                 
                 # Extract data rate
                 df1 = pd.read_csv(i, nrows=9,skiprows = 1,on_bad_lines='skip')
                 fs = df1.iloc[[3],[1]].to_string()[-4:-2]
-                print(fs)
+                # print(fs)
                 
                 original_imu_name =df1.columns[1].replace(" ","_").lower()
-                print(" --- original name from csv:", original_imu_name)
+                # print(" --- original name from csv:", original_imu_name)
                            
                 match original_imu_name:
                     case "ante_brazo_derec" | "ante_brazo_derecho":
@@ -1391,12 +1436,12 @@ class InputDialogCSVCONVERT(QDialog):
                             
                                      
                         
-                print(" --- new name for .sto file", new_imu_name)
-                print(column_names)
+                # print(" --- new name for .sto file", new_imu_name)
+                # print(column_names)
                 
             
             combined_df = pd.concat(total_data, axis=1) 
-            print("combined data frame shape", combined_df.shape)  
+            # print("Combined data frame shape", combined_df.shape)  
                     
             # Create time vector - this is a bit of a bodge at the moment
             tmp_time = np.arange(0, minRows, 0.0167)
@@ -1438,10 +1483,11 @@ class InputDialogONECLICK(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
         
-        self.boo = None
         self.orientation_file_path = None
+        self.input_still_directory = None
                 
-        self.setWindowIcon(QtGui.QIcon('./artwork/icons/dot.png'))
+        # self.setWindowIcon(QtGui.QIcon('./artwork/icons/dot.png'))
+        self.setWindowIcon(QtGui.QIcon('./resources/images/dot.png'))
         
         self.prnt_thrdpl = parent.threadpool
         
@@ -1728,6 +1774,9 @@ class InputDialogONECLICK(QDialog):
     
     
     def run_one_click(self):
+        if self.input_still_directory is None:
+            print("\tWARNING: Error: object has no attribute 'input_still_directory'")
+            return
         self.get_min_rows_cvss(self.input_still_directory, 'still')
         self.get_min_rows_cvss(self.input_move_directory, 'move')
         self.create_opensim('still')
@@ -1757,7 +1806,7 @@ class InputDialogONECLICK(QDialog):
             self.get_min_rows_cvss(self.input_move_directory, 'move')
         elif sendingtag == 'output':
             self.output_directory = path
-            print(self.output_directory)
+            # print(self.output_directory)
             self.output_motion_text.setText(self.output_directory)
             
             
@@ -1787,7 +1836,7 @@ class InputDialogONECLICK(QDialog):
             
    
     def create_opensim(self, sendingtag):
-       print("create opensim")
+       # print("create opensim")
        
        if sendingtag == 'still':
            minRows = self.minRows_still
@@ -1913,14 +1962,15 @@ class InputDialogONECLICK(QDialog):
         print("calibrate complete")
       
     def text_changed(self, s): # s is a str
-        print(s)
-        print("CHECK WHY THIS IS HERE")
+        # print(s)
+        # print("CHECK WHY THIS IS HERE")
+        pass
     
     def btn_select_file_pressed(self, file_extension):
         self.paths = QFileDialog.getOpenFileNames(self, "Abrir", "./data/MODELS\Model90_1_snapshots", file_extension )[0]
         self.filename = self.paths[0].split('/')[-1]
         # Sanity check
-        print(self.paths[0])
+        # print(self.paths[0])
         
         # Here we're just reflecting the choice in the relevant text box
         if file_extension == "*.osim":
@@ -1988,7 +2038,7 @@ class InputDialogONECLICK(QDialog):
         worker_calibrate = Worker(self.calibrate_process_thread)
         self.prnt_thrdpl.start(worker_calibrate)
         worker_calibrate.signals.result.connect(self.calibrate_thread_finished)
-        print(self.prnt_thrdpl)
+        # print(self.prnt_thrdpl)
         
     def calibrate_process_thread(self):
         self.model_calibrated = opensense_calibrate_model(self,  self.model_name_path, self.output_directory + '/' + self.output_directory.split('/')[-1] + '_' + 'quieto.sto', ['-90', '0', '0'],'torso_imu', 'z')
@@ -1997,10 +2047,10 @@ class InputDialogONECLICK(QDialog):
     
     def calibrate_thread_finished(self,s):
         # self.runbutt_button_run.setEnabled(True)
-        print("thread finished")
+        # print("thread finished")
         # print(self.model_calibrated)
         self.model_calibrated.printToXML(self.output_directory + '/' +  self.output_directory.split('/')[-1] + '_modelo_calibrado.osim')
-        print("RUN CALIBRATE ENDED")
+        # print("Calibrate complete")
         self.runIK()
         
     def runIK(self): 
@@ -2014,13 +2064,13 @@ class InputDialogONECLICK(QDialog):
     def process_thread(self):
         self.model = opensense_orientation_tracking(self, self.output_directory + '/' +  self.output_directory.split('/')[-1] + '_modelo_calibrado.osim', self.output_directory + '/' + self.output_directory.split('/')[-1] + '_' + 'movimiento.sto', ['-90', '0', '0'], str(self.iktrial_input_from.text()), str(self.iktrial_input_to.text()), self.output_directory + '/' + self.output_directory.split('/')[-1] + '_' + 'archivo_de_movimiento.mot', self.iktrial_visualize_checkbox.isChecked(), str(round(self.minRecordingLengthSecs,2))) 
         self.imported_MOT = pd.read_csv(self.output_directory + '/' + 'ik_' + self.output_directory.split('/')[-1] + '_' + 'movimiento.mot',skiprows=6,sep='\t')
-        print(self.output_directory + '/')
-        print(self.imported_MOT)
+        # print(self.output_directory + '/')
+        # print(self.imported_MOT)
         self.imported_MOT.to_csv(self.output_directory + '/'  + self.output_directory.split('/')[-1] + 'movimiento.csv', sep=',')
        
         
     def thread_finished(self, s):
-        print("IK thread finished")
+        # print("IK thread finished")
         self.runbutt_button_run.setEnabled(True)
         
         # print(s)
@@ -2118,7 +2168,14 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         
         # Bring window to front
         self.activateWindow()      
-  
+        print("----------------------------------")
+        print('VERSION NUMBER:  ' + VERSIONNUMBER)
+        print('BUILD NUMBER:  ' + BUILDNUMBER) 
+        print('GITREVHEAD:  ' + GITREVHEAD)
+        print('VERSION NAME:  ' + VERSIONNAME)
+        print('FRIENDLY VERSION NAME:  ' + FRIENDLYVERSIONNAME)
+        print("----------------------------------")
+        
         # Set up Multithread Pool
         self.threadpool = QThreadPool()
         print("Multithreading with maximum %d threads" % self.threadpool.maxThreadCount())
@@ -2128,22 +2185,20 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         self.ui.setupUi(self)
         
         
-        QtWidgets.QApplication.setAttribute(QtCore.Qt.AA_EnableHighDpiScaling, True) #enable highdpi scaling
-        QtWidgets.QApplication.setAttribute(QtCore.Qt.AA_UseHighDpiPixmaps, True) #use highdpi icons
-                
-        os.environ["QT_ENABLE_HIGHDPI_SCALING"] = "1"
+
         
         
         
         
         self.setWindowFlag(Qt.WindowMaximizeButtonHint) 
         self.setWindowFlag(Qt.WindowMinimizeButtonHint)
-        self.showMaximized()
+        # self.showMaximized()
         # self.ui.limits.setVisible(False)
               
         self.workingTitleText = FRIENDLYVERSIONNAME
         self.setWindowTitle(self.workingTitleText)
-        self.setWindowIcon(QtGui.QIcon('./artwork/icons/B_trans.png'))
+        # self.setWindowIcon(QtGui.QIcon('./artwork/icons/B_trans.png'))
+        self.setWindowIcon(QtGui.QIcon('./resources/images/B_trans.png'))
            
         
         # Set right-hand layout
@@ -2224,6 +2279,12 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         self.ui.btn_reset_y_axis.setStyleSheet(GLOBAL_RESET_BUTTON_STYLE_DISABLED)
         self.ui.btn_reset_arriba.setStyleSheet(GLOBAL_RESET_BUTTON_STYLE_DISABLED)
         self.ui.btn_reset_abajo.setStyleSheet(GLOBAL_RESET_BUTTON_STYLE_DISABLED)
+        
+        self.toggle_graficando_anotaciones(False)
+              
+        
+        
+        
        
 
         
@@ -2283,7 +2344,54 @@ class ApplicationWindow(QtWidgets.QMainWindow):
            # self.save(file_type)           
 
 
-    
+    def toggle_graficando_anotaciones(self, toggleflag):
+        
+        self.ui.lbl_texto_de_flecha.setEnabled(toggleflag)
+        self.ui.led_flecha_arriba.setEnabled(toggleflag)
+        
+        
+        self.ui.lbl_text_size_top_arrow.setEnabled(toggleflag)
+        self.ui.spb_size_top_arrow_text.setEnabled(toggleflag)
+        
+        self.ui.lbl_posicion_de_la_flecha.setEnabled(toggleflag)
+        
+        self.ui.lbl_posicion_de_la_flecha_x.setEnabled(toggleflag)
+        self.ui.dsb_x_pos_arrow_top.setEnabled(toggleflag)
+        
+        self.ui.lbl_posicion_de_la_flecha_Y_cabeza.setEnabled(toggleflag)
+        self.ui.dsb_length_arrow_top.setEnabled(toggleflag)
+        
+        self.ui.lbl_posicion_de_la_flecha_y_cola.setEnabled(toggleflag)
+        self.ui.dsb_y_pos_arrow_top.setEnabled(toggleflag)
+        
+        self.ui.lbl_large_de_line_arriba.setEnabled(toggleflag)
+        self.ui.led_arrow_size_top.setEnabled(toggleflag)
+        
+        self.ui.lbl_posicion_de_la_flecha_abajo.setEnabled((toggleflag))
+        
+        self.ui.lbl_texto_de_flecha_abajo.setEnabled(toggleflag)
+        self.ui.led_flecha_abajo.setEnabled(toggleflag)
+        
+        self.ui.lbl_text_size_bottom_arrow.setEnabled(toggleflag)
+        self.ui.spb_size_bottom_arrow_text.setEnabled(toggleflag)
+        
+        self.ui.lbl_posicion_de_la_flecha_x_abajo.setEnabled(toggleflag)
+        self.ui.dsb_x_pos_arrow_bottom.setEnabled(toggleflag)
+        
+        self.ui.lbl_posicion_de_la_flecha_y_cola_abajo.setEnabled(toggleflag)
+        self.ui.dsb_length_arrow_bottom.setEnabled(toggleflag)
+        
+        self.ui.lbl_posicion_de_la_flecha_Y_cabeza_abajo.setEnabled(toggleflag)
+        self.ui.dsb_y_pos_arrow_bottom.setEnabled(toggleflag)
+
+        self.ui.lbl_large_de_line_abajo.setEnabled(toggleflag)
+        self.ui.led_arrow_size_bottom.setEnabled(toggleflag) 
+  
+    def flechas_state_changed(self):
+        if self.ui.cbx_show_flecha.isChecked():
+          self.toggle_graficando_anotaciones(True)
+        else:
+         self.toggle_graficando_anotaciones(False)
    
     
     @staticmethod  
@@ -2295,7 +2403,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         # TODO -> VECTORIZE
         
         # SANITY CHECK - DELETE
-        print("load dot csv")
+        # print("load dot csv")
         
         # self.file_path
         
@@ -2307,15 +2415,15 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         for z in paths:
             readFiles.append(len(pd.read_csv(z,skiprows=11)));
             minRows = min(readFiles)
-            print("combined data frame shape", minRows)
+            # print("combined data frame shape", minRows)
         
         # self.ui.txt_debugText.insertPlainText("\r" + "Loaded files:" )
         
         for i in paths:   
             # Retrieve filename
             filename = i.split('/')[-1].replace(" ","_")
-            print(i.split('/')[-1])
-            print(filename)
+            # print(i.split('/')[-1])
+            # print(filename)
             # self.ui.txt_debugText.insertPlainText("\r" + filename )
         
             ## MAKING EVERYTHING GLOBAL --- FIX ---
@@ -2323,10 +2431,10 @@ class ApplicationWindow(QtWidgets.QMainWindow):
             self.readFiles = readFiles
             self.minRows = minRows
             self.minRecordingLengthSecs = math.floor((minRows/60.00))
-            print("min rec len", self.minRecordingLengthSecs)
+            # print("min rec len", self.minRecordingLengthSecs)
             
     def load_metawear_csv(self):  
-        print("load metawear csv")
+        # print("load metawear csv")
         
         # Prompt user for paths
         paths = QFileDialog.getOpenFileNames(self, "Abrir", "C:\\Users\\Scott\\Dropbox\\__PROJECTS__\\metawear_openSIM", "*.csv" )[0]
@@ -2337,15 +2445,15 @@ class ApplicationWindow(QtWidgets.QMainWindow):
             readFiles.append(len(pd.read_csv(z)));
             minRows = min(readFiles)
         
-        print("combined data frame shape", minRows)
+        # print("combined data frame shape", minRows)
         
         # self.ui.txt_debugText.insertPlainText("\r" + "Loaded files:" )
         
         for i in paths:   
             # Retrieve filename
             filename = i.split('/')[-1].replace(" ","_")
-            print(i.split('/')[-1])
-            print(filename)
+            # print(i.split('/')[-1])
+            # print(filename)
             # self.ui.txt_debugText.insertPlainText("\r" + filename )
         
             ## MAKING EVERYTHING GLOBAL --- FIX ---
@@ -2353,12 +2461,12 @@ class ApplicationWindow(QtWidgets.QMainWindow):
             self.readFilesMW = readFiles
             self.minRowsMW = minRows
             self.minRecordingLengthSecsMW = math.floor((minRows/60.00))
-            print("min rec lenMW", self.minRecordingLengthSecsMW)
+            # print("min rec lenMW", self.minRecordingLengthSecsMW)
      
         
     def create_opensim(self, file_type):
         
-        print("create opensim")
+        # print("create opensim")
                 
         ## FIX THIS. It is incorrect.
         paths = self.paths
@@ -2378,24 +2486,24 @@ class ApplicationWindow(QtWidgets.QMainWindow):
                      
                 # Retrieve filename
                 filename = i.split('/')[-1].replace(" ","_")
-                print(i.split('/')[-1])
-                print(filename)
+                # print(i.split('/')[-1])
+                # print(filename)
                 # self.ui.txt_debugText.insertPlainText("\r" + filename )
                 
                 df = pd.read_csv(i,header=10)
                 data = df.loc[0:minRows][['Quat_W', 'Quat_X', 'Quat_Y', 'Quat_Z']]
              
                 total_data.append(data)    
-                print(data.head)
+                # print(data.head)
                 # paths(i).split('_')[0]
                 
                 # Extract data rate
                 df1 = pd.read_csv(i, nrows=9,skiprows = 1,on_bad_lines='skip')
                 fs = df1.iloc[[3],[1]].to_string()[-4:-2]
-                print(fs)
+                # print(fs)
                 
                 original_imu_name =df1.columns[1].replace(" ","_").lower()
-                print(" --- original name from csv:", original_imu_name)
+                # print(" --- original name from csv:", original_imu_name)
                            
                 match original_imu_name:
                     case "ante_brazo_derec" | "ante_brazo_derecho":
@@ -2420,16 +2528,16 @@ class ApplicationWindow(QtWidgets.QMainWindow):
                         # print("torso_imu")
                     case     _:
                         new_ime_name =  '__error__'
-                        print("__error__")
+                        # print("__error__")
                             
                                      
                         
-                print(" --- new name for .sto file", new_imu_name)
-                print(column_names)
+                # print(" --- new name for .sto file", new_imu_name)
+                # print(column_names)
                 
             
             combined_df = pd.concat(total_data, axis=1) 
-            print("combined data frame shape", combined_df.shape)  
+            # print("combined data frame shape", combined_df.shape)  
                     
             # Create time vector - this is a bit of a bodge at the moment
             tmp_time = np.arange(0, minRows, 0.0167)
@@ -2468,7 +2576,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
  
     def create_metawear(self, file_type):
         
-        print("create metawear")
+        # print("create metawear")
         
         ## FIX THIS. It is incorrect.
         paths = self.pathsMW
@@ -2488,8 +2596,8 @@ class ApplicationWindow(QtWidgets.QMainWindow):
                      
                 # Retrieve filename
                 filename = i.split('/')[-1].replace(" ","_")
-                print(i.split('/')[-1])
-                print(filename)
+                # print(i.split('/')[-1])
+                # print(filename)
                 # self.ui.txt_debugText.insertPlainText("\r" + filename )
             
                 # Long-winded way of finding minimum number of rows
@@ -2507,7 +2615,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
                 # original_imu_name = df1.columns[1].replace(" ","_")
                 oimuname = i.split('/')[len(i.split('/'))-1]
                 original_imu_name = oimuname.split('_')[1].replace("-","_")
-                print(" --- original name from csv:", original_imu_name)
+                # print(" --- original name from csv:", original_imu_name)
                                
                 match original_imu_name:
                         case "ante_brazo_derec" | "ante_brazo_derecho":
@@ -2532,13 +2640,13 @@ class ApplicationWindow(QtWidgets.QMainWindow):
                             # print("torso_imu")
                         case     _:
                             new_ime_name =  '__error__'
-                            print("__error__")
+                            # print("__error__")
                                         
                     # print(" --- new name for .sto file", new_imu_name)
                     # print(column_names)
                     
             combined_df = pd.concat(total_data, axis=1) 
-            print(combined_df.shape)  
+            # print(combined_df.shape)  
                 
             # Create time vector - this is a bit of a bodge at the moment
             time = np.arange(0, 0 + (minRows/100)*(minRows/100), 0.01)[:len(combined_df)] # Remember the sampleing frequency is fixed
@@ -2588,8 +2696,8 @@ class ApplicationWindow(QtWidgets.QMainWindow):
             fnmae.close()
     
     def populate_plotting_dropdown(self, dataframe):
-        
-        print("populate ok")
+        pass
+        # print("populate ok")
         
         
     def save_csv(self, savepath):
@@ -2604,15 +2712,17 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         # This import .mot file in for plotting
         path = QFileDialog.getOpenFileNames(self, "Abrir", "C:/Users/Scott/Dropbox/Model90_1_snapshots", "*.mot" )[0]
         # path = QFileDialog.getOpenFileNames(self, "Open", "./data/testdirs", "*.mot" )[0]
+        if not path:
+            print("\tWARNING: object has no attribute 'path'")
+            return
         
         # Read mot file 
         self.imported_MOT = pd.read_csv(path[0],skiprows=6,sep='\t')
         
-        
         # Initialize the plot size variables
         self.initialize_graph_sizes()
         
-        # Initialize plotting widgets
+        # Initialize plotting widgets6
         self.initialize_plotting_widgets()
 
         
@@ -2671,15 +2781,21 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         
         # SET UP ARROWS
         # TOP
-        self.ui.dsb_x_pos_arrow_top.setValue(0.8)
-        self.ui.dsb_y_pos_arrow_top.setValue(0.75)
-        self.ui.dsb_length_arrow_top.setValue(0.5)
+        with QtCore.QSignalBlocker(self.ui.dsb_x_pos_arrow_top) as blocker:
+            self.ui.dsb_x_pos_arrow_top.setValue(0.8)
+        with QtCore.QSignalBlocker(self.ui.dsb_y_pos_arrow_top) as blocker:
+            self.ui.dsb_y_pos_arrow_top.setValue(0.75)
+        with QtCore.QSignalBlocker(self.ui.dsb_length_arrow_top) as blocker:
+            self.ui.dsb_length_arrow_top.setValue(0.5)
         self.ui.led_flecha_arriba.setText('Marcador de posición')
         self.ui.cbx_show_flecha.setCheckState(False)
         
-        self.ui.dsb_x_pos_arrow_bottom.setValue(0.8)
-        self.ui.dsb_y_pos_arrow_bottom.setValue(0.25)
-        self.ui.dsb_length_arrow_bottom.setValue(0.5)
+        with QtCore.QSignalBlocker(self.ui.dsb_x_pos_arrow_bottom) as blocker:
+            self.ui.dsb_x_pos_arrow_bottom.setValue(0.8)
+        with QtCore.QSignalBlocker(self.ui.dsb_y_pos_arrow_bottom) as blocker:
+            self.ui.dsb_y_pos_arrow_bottom.setValue(0.25)
+        with QtCore.QSignalBlocker(self.ui.dsb_length_arrow_bottom) as blocker:
+            self.ui.dsb_length_arrow_bottom.setValue(0.5)
         self.ui.led_flecha_abajo.setText('Marcador de posición')
         self.ui.cbx_show_flecha.setCheckState(False)
                   
@@ -2690,7 +2806,8 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         
         
         self.ui.RdAa_max.setValue(self.maxxY)
-        self.ui.dsb_y_axis_min.setValue(self.minnY)
+        with QtCore.QSignalBlocker(self.ui.dsb_y_axis_min) as blocker:
+            self.ui.dsb_y_axis_min.setValue(self.minnY)
         self.ui.dsb_x_axis_max.setValue(self.maxxX)
         self.ui.dsb_x_axis_min.setValue(self.minnX)
         self.ui.RdAaB_min.setValue(self.minnY)
@@ -2779,18 +2896,18 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         self.arriba_range_limit = self.ui.RdAa_limite.value()
         self.arriba_range_min = self.ui.RdAa_min.value()
         
-        print(self.arriba_range_max)
-        print(self.arriba_range_limit)
-        print(self.arriba_range_min)
+        # print(self.arriba_range_max)
+        # print(self.arriba_range_limit)
+        # print(self.arriba_range_min)
         
                 
         self.abajo_range_max = self.ui.RdAaB_max.value()
         self.abajo_range_limit = self.ui.RdAaB_limite.value()
         self.abajo_range_min = self.ui.RdAaB_min.value()
         
-        print(self.abajo_range_max)
-        print(self.abajo_range_limit)
-        print(self.abajo_range_min)
+        # print(self.abajo_range_max)
+        # print(self.abajo_range_limit)
+        # print(self.abajo_range_min)
             
         self.main_reset_y_axis()
         
@@ -2816,20 +2933,26 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         self.ui._limites_de_eje_.setStyleSheet("QGroupBox::title{ color: black}")
         self.ui._limites_de_rango_.setEnabled(True)
         self.ui._limites_de_rango_.setStyleSheet("QGroupBox::title{ color: black}")
+        
+        
 
         self.ui.btn_reset_x_axis.setStyleSheet(GLOBAL_RESET_BUTTON_STYLE)
         self.ui.btn_reset_y_axis.setStyleSheet(GLOBAL_RESET_BUTTON_STYLE)
         self.ui.btn_reset_arriba.setStyleSheet(GLOBAL_RESET_BUTTON_STYLE)
         self.ui.btn_reset_abajo.setStyleSheet(GLOBAL_RESET_BUTTON_STYLE_DISABLED)
     
+
+    
     def update_medio_top_state(self):
         if self.ui.cbx_MEDIO.isChecked():
-           print('checked')
+           # print('checked')
+           pass
         else:
-            print('not checked')
+            pass
+            # print('not checked')
     
     def rango_de_articulacion_arriba_max(self):
-        print("rango_de_articulacion_arriba_max")
+        # print("rango_de_articulacion_arriba_max")
         pass
     
     
@@ -2988,7 +3111,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         
         current = self.ui.dsb_y_axis_max.value()
         self.ui.RdAa_max.setValue(current)
-        print('y_axis_max_change',current)
+        # print('y_axis_max_change',current)
        
         self.rect.remove()
         self.rect = patches.Rectangle((self.minnX, self.ui.dsb_y_axis_max.value()),  self.maxxX+10, (self.ui.RdAa_limite.value()-self.ui.dsb_y_axis_max.value()), linewidth=1, edgecolor='#ffa836', facecolor='#ffa836', alpha = 0.5)
@@ -2998,7 +3121,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
     def y_axis_max_change2(self):
         current = self.ui.RdAa_max.value()
         self.ui.dsb_y_axis_max.setValue(current)
-        print('y_axis_max_change2',current)
+        # print('y_axis_max_change2',current)
         
         
     def y_axis_min_change(self):
@@ -3012,8 +3135,11 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         # print('self.ui.dsb_y_axis_max.value()',self.ui.dsb_y_axis_max.value())
         
         
-        current = self.ui.dsb_y_axis_min.value()
-        self.ui.RdAaB_min.setValue(current)
+        with QtCore.QSignalBlocker(self.ui.dsb_y_axis_min) as blocker:
+            current = self.ui.dsb_y_axis_min.value()
+        
+        with QtCore.QSignalBlocker(self.ui.RdAaB_min) as blocker:
+            self.ui.RdAaB_min.setValue(current)
         
        
         self.rect4.remove()
@@ -3024,7 +3150,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
     def y_axis_min_change2(self):
         current = self.ui.RdAaB_min.value()
         self.ui.dsb_y_axis_min.setValue(current)
-        print('change2',current)
+        # print('change2',current)
         self.myFigTop.draw()
               
    
@@ -3212,10 +3338,8 @@ class ApplicationWindow(QtWidgets.QMainWindow):
             arrowprops=dict(facecolor='black', shrink=0.05),
             horizontalalignment='left', verticalalignment='top')
         self.myFigTop.draw()
-
-        
     
-   
+    
     def main_reset_x_axis(self):
         self.myFigTop.axes.set_xlim(self.minnX, self.maxxX)
         self.ui.dsb_x_axis_max.setValue(self.maxxX)
@@ -3223,7 +3347,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         self.myFigTop.draw()
         
     def main_reset_y_axis(self):
-        print("boo")
+        # print("boo")
         self.myFigTop.axes.set_ylim(self.minnY, self.maxxY)
         self.ui.dsb_y_axis_max.setValue(self.maxxY)
         self.ui.dsb_y_axis_min.setValue(self.minnY)
@@ -3445,7 +3569,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
             # Save the document
             # doc.save('document_with_header_table.docx')
             
-            print("Document created successfully!")
+            # print("Document created successfully!")
             # document = Document()
             # section = document.sections[0]
             # header = section.header
@@ -3530,14 +3654,16 @@ class ApplicationWindow(QtWidgets.QMainWindow):
   
     def show_about_dialog(self):
         self.qmb = QDialog()
-        self.qmb.setWindowIcon(QtGui.QIcon('./artwork/icons/B_trans.png'))
+        # self.qmb.setWindowIcon(QtGui.QIcon('./artwork/icons/B_trans.png'))
+        self.qmb.setWindowIcon(QtGui.QIcon('./resources/images/B_trans.png'))
         self.qmb.setWindowTitle("Acerca MOTUS")
         self.qmb.resize(400, 250)
         self.qmb.setStyleSheet("background-color: white;")
         
         # Set up message box 
         self.image_label = QLabel()
-        self.pixmap = QPixmap('./artwork/icons/about_image.png')
+        # self.pixmap = QPixmap('./artwork/icons/about_image.png')
+        self.pixmap = QPixmap('./resources/images/about_image.png')
         self.image_label.setPixmap(self.pixmap)
         self.git_number_label = QLabel('Control de versiones:  '+ GITREVHEAD)
         self.build_number_label = QLabel('Número de compilación:  '+ BUILDNUMBER)
@@ -4210,9 +4336,12 @@ class ApplicationWindow(QtWidgets.QMainWindow):
                 
 
 def main():
-
+    QtWidgets.QApplication.setAttribute(QtCore.Qt.AA_EnableHighDpiScaling, True) #enable highdpi scaling
+    QtWidgets.QApplication.setAttribute(QtCore.Qt.AA_UseHighDpiPixmaps, True) #use highdpi icons
+    os.environ["QT_ENABLE_HIGHDPI_SCALING"] = "1"
     app = QtWidgets.QApplication(sys.argv)
-    pixmap = QPixmap("./artwork/icons/bmc_logo_splash.png")
+    # pixmap = QPixmap("./artwork/icons/bmc_logo_splash.png")
+    pixmap = QPixmap("./resources/images/bmc_logo_splash.png")
     splash = QSplashScreen(pixmap)
     splash.show()
     time.sleep(0.75)

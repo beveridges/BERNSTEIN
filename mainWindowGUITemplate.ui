@@ -247,7 +247,7 @@
              <item row="1" column="0">
               <layout class="QHBoxLayout" name="horizontalLayout_24">
                <item>
-                <widget class="QLabel" name="label_15">
+                <widget class="QLabel" name="lbl_tic_de_grafico">
                  <property name="font">
                   <font>
                    <family>Helvetica</family>
@@ -526,9 +526,9 @@
               </layout>
              </item>
              <item row="2" column="0" colspan="2">
-              <layout class="QHBoxLayout" name="horizontalLayout_27">
+              <layout class="QHBoxLayout" name="lo_text_de_flecha_arriba">
                <item>
-                <widget class="QLabel" name="label_18">
+                <widget class="QLabel" name="lbl_texto_de_flecha">
                  <property name="font">
                   <font>
                    <family>Helvetica</family>
@@ -558,7 +558,7 @@
              <item row="3" column="0" colspan="2">
               <layout class="QHBoxLayout" name="horizontalLayout_3">
                <item>
-                <widget class="QLabel" name="label_12">
+                <widget class="QLabel" name="lbl_text_size_top_arrow">
                  <property name="font">
                   <font>
                    <family>Helvetica</family>
@@ -597,7 +597,7 @@
              <item row="4" column="0" colspan="2">
               <layout class="QVBoxLayout" name="verticalLayout_2">
                <item>
-                <widget class="QLabel" name="label_2">
+                <widget class="QLabel" name="lbl_posicion_de_la_flecha">
                  <property name="font">
                   <font>
                    <family>Helvetica</family>
@@ -625,7 +625,7 @@
                   </spacer>
                  </item>
                  <item>
-                  <widget class="QLabel" name="label_4">
+                  <widget class="QLabel" name="lbl_posicion_de_la_flecha_x">
                    <property name="font">
                     <font>
                      <family>Helvetica</family>
@@ -657,7 +657,7 @@
                   </widget>
                  </item>
                  <item>
-                  <widget class="QLabel" name="label_10">
+                  <widget class="QLabel" name="lbl_posicion_de_la_flecha_y_cola">
                    <property name="font">
                     <font>
                      <family>Helvetica</family>
@@ -689,7 +689,7 @@
                   </widget>
                  </item>
                  <item>
-                  <widget class="QLabel" name="label_6">
+                  <widget class="QLabel" name="lbl_posicion_de_la_flecha_Y_cabeza">
                    <property name="font">
                     <font>
                      <family>Helvetica</family>
@@ -727,7 +727,7 @@
              <item row="5" column="0" colspan="2">
               <layout class="QHBoxLayout" name="horizontalLayout_6">
                <item>
-                <widget class="QLabel" name="label_35">
+                <widget class="QLabel" name="lbl_large_de_line_arriba">
                  <property name="font">
                   <font>
                    <family>Helvetica</family>
@@ -767,7 +767,7 @@
              <item row="7" column="0" colspan="2">
               <layout class="QHBoxLayout" name="horizontalLayout_28">
                <item>
-                <widget class="QLabel" name="label_20">
+                <widget class="QLabel" name="lbl_texto_de_flecha_abajo">
                  <property name="font">
                   <font>
                    <family>Helvetica</family>
@@ -797,7 +797,7 @@
              <item row="8" column="0" colspan="2">
               <layout class="QHBoxLayout" name="horizontalLayout_4">
                <item>
-                <widget class="QLabel" name="label_13">
+                <widget class="QLabel" name="lbl_text_size_bottom_arrow">
                  <property name="font">
                   <font>
                    <family>Helvetica</family>
@@ -836,7 +836,7 @@
              <item row="9" column="0" colspan="2">
               <layout class="QVBoxLayout" name="verticalLayout_4">
                <item>
-                <widget class="QLabel" name="label_3">
+                <widget class="QLabel" name="lbl_posicion_de_la_flecha_abajo">
                  <property name="font">
                   <font>
                    <family>Helvetica</family>
@@ -864,7 +864,7 @@
                   </spacer>
                  </item>
                  <item>
-                  <widget class="QLabel" name="label_7">
+                  <widget class="QLabel" name="lbl_posicion_de_la_flecha_x_abajo">
                    <property name="font">
                     <font>
                      <family>Helvetica</family>
@@ -896,7 +896,7 @@
                   </widget>
                  </item>
                  <item>
-                  <widget class="QLabel" name="label_8">
+                  <widget class="QLabel" name="lbl_posicion_de_la_flecha_y_cola_abajo">
                    <property name="font">
                     <font>
                      <family>Helvetica</family>
@@ -928,7 +928,7 @@
                   </widget>
                  </item>
                  <item>
-                  <widget class="QLabel" name="label_11">
+                  <widget class="QLabel" name="lbl_posicion_de_la_flecha_Y_cabeza_abajo">
                    <property name="font">
                     <font>
                      <family>Helvetica</family>
@@ -966,7 +966,7 @@
              <item row="10" column="0" colspan="2">
               <layout class="QHBoxLayout" name="horizontalLayout_8">
                <item>
-                <widget class="QLabel" name="label_36">
+                <widget class="QLabel" name="lbl_large_de_line_abajo">
                  <property name="font">
                   <font>
                    <family>Helvetica</family>
@@ -1426,8 +1426,7 @@
                        </font>
                       </property>
                       <property name="styleSheet">
-                       <string notr="true">background-color: red;
-background-alpha: 0.5;</string>
+                       <string notr="true">background-color: red;</string>
                       </property>
                       <property name="minimum">
                        <double>-5000.000000000000000</double>
@@ -1463,8 +1462,7 @@ background-alpha: 0.5;</string>
                        </font>
                       </property>
                       <property name="styleSheet">
-                       <string notr="true">background-color: #ffe060;
-background-alpha: 0.5;</string>
+                       <string notr="true">background-color: #ffe060;</string>
                       </property>
                       <property name="minimum">
                        <double>-5000.000000000000000</double>
@@ -1568,8 +1566,7 @@ background-alpha: 0.5;</string>
                      </font>
                     </property>
                     <property name="styleSheet">
-                     <string notr="true">background-color: #ffe060;
-background-alpha: 0.5;</string>
+                     <string notr="true">background-color: #ffe060;</string>
                     </property>
                     <property name="minimum">
                      <double>-5000.000000000000000</double>
@@ -1605,8 +1602,7 @@ background-alpha: 0.5;</string>
                      </font>
                     </property>
                     <property name="styleSheet">
-                     <string notr="true">background-color: red;
-background-alpha: 0.5;</string>
+                     <string notr="true">background-color: red;</string>
                     </property>
                     <property name="minimum">
                      <double>-5000.000000000000000</double>
@@ -1642,7 +1638,7 @@ background-alpha: 0.5;</string>
                      </font>
                     </property>
                     <property name="styleSheet">
-                     <string notr="true">background-color: #ffa836;</string>
+                     <string notr="true">background-color: #ffa836</string>
                     </property>
                     <property name="minimum">
                      <double>-5000.000000000000000</double>

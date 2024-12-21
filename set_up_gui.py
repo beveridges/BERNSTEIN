@@ -384,6 +384,8 @@ def setup(self):
         self.ui.dsb_length_arrow_bottom.valueChanged.connect(self.length_arrow_bottom_change)
         self.ui.spb_size_bottom_arrow_text.valueChanged.connect(self.bottom_arrow_size_change)
         
+        self.ui.cbx_show_flecha.stateChanged.connect(self.flechas_state_changed)
+        
         
         
 
