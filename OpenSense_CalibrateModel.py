@@ -86,6 +86,7 @@ def opensense_calibrate_model(self, model_file_name, orientation_file_name, *arg
     # # Get filename for save
     mFn = mFn[0].split('/')[-1]    
     
+    print(model)
     return model;
     
     

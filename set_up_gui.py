@@ -84,7 +84,7 @@ def setup(self):
         #self.tools_menu.addAction(self.tools_menu.excelProcessing_action)
         self.tools_menu.addAction(self.tools_menu.imuPlacer_action)
         self.tools_menu.addAction(self.tools_menu.imuIK_action)
-        self.tools_menu.addAction(self.tools_menu.imuPlacer_imuIK_action)
+        # self.tools_menu.addAction(self.tools_menu.imuPlacer_imuIK_action)
      
 
         # SHORTCUT

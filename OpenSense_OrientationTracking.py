@@ -30,7 +30,7 @@ from math import radians
 import pandas as pd
 import os
 
-def opensense_orientation_tracking(self, model_file_name, orienation_file_name, rotations, range_from, range_to, output_model_file_name, visualize_flag, range_full):
+def opensense_orientation_tracking(self, model_file_name, orienation_file_name, rotations, range_from, range_to, output_model_file_name, visualize_flag, range_full, output_file_directory):
     # Set variables to use
     # modelFileName = 'calibrated_Rajagopal_2015.osim';                # The path to an input model
     # orientationsFileName = 'boo.sto';   # The path to orientation data for calibration 
@@ -56,11 +56,17 @@ def opensense_orientation_tracking(self, model_file_name, orienation_file_name, 
     endTime = range_to;              # End time (in seconds) of the tracking simulation.
     
     
-    if os.path.exists('C:/Users/scottB/Desktop'):
+    # if os.path.exists('C:/Users/scottB/Desktop'):
     
-        resultsDirectory = 'C:/Users/scottB/Desktop';
-    else:
-        resultsDirectory = './data/testdirs/' + output_model_file_name.split('/')[-2];
+    #     resultsDirectory = 'C:/Users/scottB/Desktop';
+    # else:
+    
+    print(output_model_file_name)
+    # print("--here--")
+    
+        
+    # resultsDirectory = output_file_directory + output_model_file_name.split('/')[-2];
+    resultsDirectory = output_file_directory;
     
     if (startTime == '-1') and (endTime == '-1'):
         print("Full range")
@@ -69,7 +75,15 @@ def opensense_orientation_tracking(self, model_file_name, orienation_file_name, 
         # df = pd.read_csv('C:/Users/Scott/Dropbox/Model90_1_snapshots/movimiento_90.sto',header=6,sep='\t|,',engine='python')
         # endTime = df.iloc[[-1],[0]].iat[0,0]
      
-    print('model file name', modelFileName)
+    print('modelFileName', modelFileName)
+    print('orientationsFileName', orientationsFileName)
+    print('sensorToOpensimRotation', sensorToOpensimRotation)
+    print('resultsDirectory', resultsDirectory)
+    
+    
+    
+    
+    
     # Instantiate an InverseKinematicsTool
     imuIK = osim.IMUInverseKinematicsTool();
      
