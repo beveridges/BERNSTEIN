@@ -75,9 +75,9 @@ import matplotlib.patches as patches
 
 # BMC version
 VERSIONNUMBER = "24.12-alpha.01"
-BUILDNUMBER = "24.12-alpha.01.27"
+BUILDNUMBER = "24.12-alpha.01.30"
 GITREVHEAD = "8941819" # last entry from 'git rev-parse --short HEAD'
-VERSIONNAME = "MOTUS.24.12-alpha.01.27"
+VERSIONNAME = "MOTUS.24.12-alpha.01.30"
 FRIENDLYVERSIONNAME = "MOTUS"
 
 
@@ -1969,6 +1969,7 @@ class InputDialogONECLICK(QDialog):
             # error_dialog.exec_()
             msg = QMessageBox()
             msg.setIcon(QMessageBox.Critical)
+            msg.setWindowIcon(QtGui.QIcon('./resources/images/dot.png'))
             msg.setText("Número desigual de archivos csv en directorios quieto/movimiento")
             # msg.setInformativeText('More information')
             msg.setWindowFlag(QtCore.Qt.WindowStaysOnTopHint, True)
