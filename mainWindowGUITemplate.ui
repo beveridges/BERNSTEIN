@@ -100,7 +100,7 @@
         <property name="font">
          <font>
           <family>Helvetica</family>
-          <pointsize>9</pointsize>
+          <pointsize>12</pointsize>
           <bold>true</bold>
          </font>
         </property>
@@ -116,7 +116,7 @@
            <property name="font">
             <font>
              <family>Helvetica</family>
-             <pointsize>10</pointsize>
+             <pointsize>12</pointsize>
             </font>
            </property>
            <property name="title">
@@ -130,7 +130,7 @@
                 <property name="font">
                  <font>
                   <family>Helvetica</family>
-                  <pointsize>10</pointsize>
+                  <pointsize>12</pointsize>
                  </font>
                 </property>
                 <property name="text">
@@ -143,7 +143,7 @@
                 <property name="font">
                  <font>
                   <family>Helvetica</family>
-                  <pointsize>10</pointsize>
+                  <pointsize>12</pointsize>
                  </font>
                 </property>
                </widget>
@@ -157,7 +157,7 @@
                 <property name="font">
                  <font>
                   <family>Helvetica</family>
-                  <pointsize>10</pointsize>
+                  <pointsize>12</pointsize>
                  </font>
                 </property>
                 <property name="text">
@@ -170,7 +170,7 @@
                 <property name="font">
                  <font>
                   <family>Helvetica</family>
-                  <pointsize>10</pointsize>
+                  <pointsize>12</pointsize>
                  </font>
                 </property>
                 <property name="styleSheet">
@@ -194,7 +194,7 @@
            <property name="font">
             <font>
              <family>Helvetica</family>
-             <pointsize>10</pointsize>
+             <pointsize>12</pointsize>
             </font>
            </property>
            <property name="currentIndex">
@@ -218,7 +218,7 @@
                  <property name="font">
                   <font>
                    <family>Helvetica</family>
-                   <pointsize>10</pointsize>
+                   <pointsize>12</pointsize>
                   </font>
                  </property>
                  <property name="text">
@@ -231,7 +231,7 @@
                  <property name="font">
                   <font>
                    <family>Helvetica</family>
-                   <pointsize>10</pointsize>
+                   <pointsize>12</pointsize>
                   </font>
                  </property>
                  <property name="styleSheet">
@@ -257,7 +257,7 @@
                  <property name="font">
                   <font>
                    <family>Helvetica</family>
-                   <pointsize>10</pointsize>
+                   <pointsize>12</pointsize>
                   </font>
                  </property>
                  <property name="text">
@@ -270,7 +270,7 @@
                  <property name="font">
                   <font>
                    <family>Helvetica</family>
-                   <pointsize>10</pointsize>
+                   <pointsize>12</pointsize>
                   </font>
                  </property>
                  <property name="styleSheet">
@@ -296,7 +296,7 @@
                  <property name="font">
                   <font>
                    <family>Helvetica</family>
-                   <pointsize>10</pointsize>
+                   <pointsize>12</pointsize>
                   </font>
                  </property>
                  <property name="text">
@@ -309,7 +309,7 @@
                  <property name="font">
                   <font>
                    <family>Helvetica</family>
-                   <pointsize>10</pointsize>
+                   <pointsize>12</pointsize>
                   </font>
                  </property>
                  <property name="styleSheet">
@@ -324,7 +324,7 @@
                    <property name="font">
                     <font>
                      <family>Helvetica</family>
-                     <pointsize>10</pointsize>
+                     <pointsize>12</pointsize>
                     </font>
                    </property>
                    <property name="text">
@@ -337,7 +337,7 @@
                    <property name="font">
                     <font>
                      <family>Helvetica</family>
-                     <pointsize>10</pointsize>
+                     <pointsize>12</pointsize>
                     </font>
                    </property>
                    <property name="styleSheet">
@@ -365,7 +365,7 @@
                  <property name="font">
                   <font>
                    <family>Helvetica</family>
-                   <pointsize>10</pointsize>
+                   <pointsize>12</pointsize>
                   </font>
                  </property>
                  <property name="text">
@@ -378,7 +378,7 @@
                  <property name="font">
                   <font>
                    <family>Helvetica</family>
-                   <pointsize>10</pointsize>
+                   <pointsize>12</pointsize>
                   </font>
                  </property>
                  <property name="styleSheet">
@@ -404,7 +404,7 @@
                  <property name="font">
                   <font>
                    <family>Helvetica</family>
-                   <pointsize>10</pointsize>
+                   <pointsize>12</pointsize>
                   </font>
                  </property>
                  <property name="text">
@@ -417,7 +417,7 @@
                  <property name="font">
                   <font>
                    <family>Helvetica</family>
-                   <pointsize>10</pointsize>
+                   <pointsize>12</pointsize>
                   </font>
                  </property>
                  <property name="styleSheet">
@@ -443,7 +443,7 @@
                  <property name="font">
                   <font>
                    <family>Helvetica</family>
-                   <pointsize>10</pointsize>
+                   <pointsize>12</pointsize>
                   </font>
                  </property>
                  <property name="text">
@@ -456,7 +456,7 @@
                  <property name="font">
                   <font>
                    <family>Helvetica</family>
-                   <pointsize>10</pointsize>
+                   <pointsize>12</pointsize>
                   </font>
                  </property>
                  <property name="styleSheet">
@@ -486,7 +486,7 @@
                  <property name="font">
                   <font>
                    <family>Helvetica</family>
-                   <pointsize>10</pointsize>
+                   <pointsize>12</pointsize>
                   </font>
                  </property>
                  <property name="text">
@@ -538,7 +538,7 @@
                  <property name="font">
                   <font>
                    <family>Helvetica</family>
-                   <pointsize>10</pointsize>
+                   <pointsize>12</pointsize>
                   </font>
                  </property>
                  <property name="text">
@@ -551,7 +551,7 @@
                  <property name="font">
                   <font>
                    <family>Helvetica</family>
-                   <pointsize>10</pointsize>
+                   <pointsize>12</pointsize>
                   </font>
                  </property>
                  <property name="styleSheet">
@@ -568,7 +568,7 @@
                  <property name="font">
                   <font>
                    <family>Helvetica</family>
-                   <pointsize>10</pointsize>
+                   <pointsize>12</pointsize>
                   </font>
                  </property>
                  <property name="text">
@@ -581,7 +581,7 @@
                  <property name="font">
                   <font>
                    <family>Helvetica</family>
-                   <pointsize>10</pointsize>
+                   <pointsize>12</pointsize>
                   </font>
                  </property>
                  <property name="styleSheet">
@@ -607,7 +607,7 @@
                  <property name="font">
                   <font>
                    <family>Helvetica</family>
-                   <pointsize>10</pointsize>
+                   <pointsize>12</pointsize>
                   </font>
                  </property>
                  <property name="text">
@@ -635,7 +635,7 @@
                    <property name="font">
                     <font>
                      <family>Helvetica</family>
-                     <pointsize>10</pointsize>
+                     <pointsize>12</pointsize>
                     </font>
                    </property>
                    <property name="text">
@@ -648,7 +648,7 @@
                    <property name="font">
                     <font>
                      <family>Helvetica</family>
-                     <pointsize>10</pointsize>
+                     <pointsize>12</pointsize>
                     </font>
                    </property>
                    <property name="styleSheet">
@@ -667,7 +667,7 @@
                    <property name="font">
                     <font>
                      <family>Helvetica</family>
-                     <pointsize>10</pointsize>
+                     <pointsize>12</pointsize>
                     </font>
                    </property>
                    <property name="text">
@@ -680,7 +680,7 @@
                    <property name="font">
                     <font>
                      <family>Helvetica</family>
-                     <pointsize>10</pointsize>
+                     <pointsize>12</pointsize>
                     </font>
                    </property>
                    <property name="styleSheet">
@@ -699,7 +699,7 @@
                    <property name="font">
                     <font>
                      <family>Helvetica</family>
-                     <pointsize>10</pointsize>
+                     <pointsize>12</pointsize>
                     </font>
                    </property>
                    <property name="text">
@@ -712,7 +712,7 @@
                    <property name="font">
                     <font>
                      <family>Helvetica</family>
-                     <pointsize>10</pointsize>
+                     <pointsize>12</pointsize>
                     </font>
                    </property>
                    <property name="styleSheet">
@@ -737,7 +737,7 @@
                  <property name="font">
                   <font>
                    <family>Helvetica</family>
-                   <pointsize>10</pointsize>
+                   <pointsize>12</pointsize>
                   </font>
                  </property>
                  <property name="text">
@@ -750,7 +750,7 @@
                  <property name="font">
                   <font>
                    <family>Helvetica</family>
-                   <pointsize>10</pointsize>
+                   <pointsize>12</pointsize>
                   </font>
                  </property>
                 </widget>
@@ -777,7 +777,7 @@
                  <property name="font">
                   <font>
                    <family>Helvetica</family>
-                   <pointsize>10</pointsize>
+                   <pointsize>12</pointsize>
                   </font>
                  </property>
                  <property name="text">
@@ -790,7 +790,7 @@
                  <property name="font">
                   <font>
                    <family>Helvetica</family>
-                   <pointsize>9</pointsize>
+                   <pointsize>12</pointsize>
                   </font>
                  </property>
                  <property name="styleSheet">
@@ -807,7 +807,7 @@
                  <property name="font">
                   <font>
                    <family>Helvetica</family>
-                   <pointsize>10</pointsize>
+                   <pointsize>12</pointsize>
                   </font>
                  </property>
                  <property name="text">
@@ -820,7 +820,7 @@
                  <property name="font">
                   <font>
                    <family>Helvetica</family>
-                   <pointsize>10</pointsize>
+                   <pointsize>12</pointsize>
                   </font>
                  </property>
                  <property name="styleSheet">
@@ -846,7 +846,7 @@
                  <property name="font">
                   <font>
                    <family>Helvetica</family>
-                   <pointsize>10</pointsize>
+                   <pointsize>12</pointsize>
                   </font>
                  </property>
                  <property name="text">
@@ -874,7 +874,7 @@
                    <property name="font">
                     <font>
                      <family>Helvetica</family>
-                     <pointsize>10</pointsize>
+                     <pointsize>12</pointsize>
                     </font>
                    </property>
                    <property name="text">
@@ -887,7 +887,7 @@
                    <property name="font">
                     <font>
                      <family>Helvetica</family>
-                     <pointsize>10</pointsize>
+                     <pointsize>12</pointsize>
                     </font>
                    </property>
                    <property name="styleSheet">
@@ -906,7 +906,7 @@
                    <property name="font">
                     <font>
                      <family>Helvetica</family>
-                     <pointsize>10</pointsize>
+                     <pointsize>12</pointsize>
                     </font>
                    </property>
                    <property name="text">
@@ -919,7 +919,7 @@
                    <property name="font">
                     <font>
                      <family>Helvetica</family>
-                     <pointsize>10</pointsize>
+                     <pointsize>12</pointsize>
                     </font>
                    </property>
                    <property name="styleSheet">
@@ -938,7 +938,7 @@
                    <property name="font">
                     <font>
                      <family>Helvetica</family>
-                     <pointsize>10</pointsize>
+                     <pointsize>12</pointsize>
                     </font>
                    </property>
                    <property name="text">
@@ -951,7 +951,7 @@
                    <property name="font">
                     <font>
                      <family>Helvetica</family>
-                     <pointsize>10</pointsize>
+                     <pointsize>12</pointsize>
                     </font>
                    </property>
                    <property name="styleSheet">
@@ -976,7 +976,7 @@
                  <property name="font">
                   <font>
                    <family>Helvetica</family>
-                   <pointsize>10</pointsize>
+                   <pointsize>12</pointsize>
                   </font>
                  </property>
                  <property name="text">
@@ -989,7 +989,7 @@
                  <property name="font">
                   <font>
                    <family>Helvetica</family>
-                   <pointsize>10</pointsize>
+                   <pointsize>12</pointsize>
                   </font>
                  </property>
                 </widget>
@@ -1018,7 +1018,7 @@
            <property name="font">
             <font>
              <family>Helvetica</family>
-             <pointsize>10</pointsize>
+             <pointsize>12</pointsize>
             </font>
            </property>
            <property name="title">
@@ -1030,7 +1030,7 @@
               <property name="font">
                <font>
                 <family>Helvetica</family>
-                <pointsize>10</pointsize>
+                <pointsize>12</pointsize>
                </font>
               </property>
               <property name="text">
@@ -1062,7 +1062,7 @@
                     <property name="font">
                      <font>
                       <family>Helvetica</family>
-                      <pointsize>10</pointsize>
+                      <pointsize>12</pointsize>
                      </font>
                     </property>
                     <property name="text">
@@ -1075,7 +1075,7 @@
                     <property name="font">
                      <font>
                       <family>Helvetica</family>
-                      <pointsize>10</pointsize>
+                      <pointsize>12</pointsize>
                      </font>
                     </property>
                     <property name="styleSheet">
@@ -1098,7 +1098,7 @@
                     <property name="font">
                      <font>
                       <family>Helvetica</family>
-                      <pointsize>10</pointsize>
+                      <pointsize>12</pointsize>
                      </font>
                     </property>
                     <property name="text">
@@ -1111,7 +1111,7 @@
                     <property name="font">
                      <font>
                       <family>Helvetica</family>
-                      <pointsize>10</pointsize>
+                      <pointsize>12</pointsize>
                      </font>
                     </property>
                     <property name="styleSheet">
@@ -1183,7 +1183,7 @@
               <property name="font">
                <font>
                 <family>Helvetica</family>
-                <pointsize>10</pointsize>
+                <pointsize>12</pointsize>
                </font>
               </property>
               <property name="text">
@@ -1215,7 +1215,7 @@
                     <property name="font">
                      <font>
                       <family>Helvetica</family>
-                      <pointsize>10</pointsize>
+                      <pointsize>12</pointsize>
                      </font>
                     </property>
                     <property name="text">
@@ -1228,7 +1228,7 @@
                     <property name="font">
                      <font>
                       <family>Helvetica</family>
-                      <pointsize>10</pointsize>
+                      <pointsize>12</pointsize>
                      </font>
                     </property>
                     <property name="styleSheet">
@@ -1251,7 +1251,7 @@
                     <property name="font">
                      <font>
                       <family>Helvetica</family>
-                      <pointsize>10</pointsize>
+                      <pointsize>12</pointsize>
                      </font>
                     </property>
                     <property name="text">
@@ -1264,7 +1264,7 @@
                     <property name="font">
                      <font>
                       <family>Helvetica</family>
-                      <pointsize>10</pointsize>
+                      <pointsize>12</pointsize>
                      </font>
                     </property>
                     <property name="styleSheet">
@@ -1323,7 +1323,7 @@
            <property name="font">
             <font>
              <family>Helvetica</family>
-             <pointsize>10</pointsize>
+             <pointsize>12</pointsize>
             </font>
            </property>
            <property name="title">
@@ -1337,7 +1337,7 @@
                 <property name="font">
                  <font>
                   <family>Helvetica</family>
-                  <pointsize>10</pointsize>
+                  <pointsize>12</pointsize>
                  </font>
                 </property>
                 <property name="text">
@@ -1379,7 +1379,7 @@
                       <property name="font">
                        <font>
                         <family>Helvetica</family>
-                        <pointsize>10</pointsize>
+                        <pointsize>12</pointsize>
                        </font>
                       </property>
                       <property name="text">
@@ -1392,7 +1392,7 @@
                       <property name="font">
                        <font>
                         <family>Helvetica</family>
-                        <pointsize>10</pointsize>
+                        <pointsize>12</pointsize>
                        </font>
                       </property>
                       <property name="styleSheet">
@@ -1415,7 +1415,7 @@
                       <property name="font">
                        <font>
                         <family>Helvetica</family>
-                        <pointsize>10</pointsize>
+                        <pointsize>12</pointsize>
                        </font>
                       </property>
                       <property name="text">
@@ -1428,7 +1428,7 @@
                       <property name="font">
                        <font>
                         <family>Helvetica</family>
-                        <pointsize>10</pointsize>
+                        <pointsize>12</pointsize>
                        </font>
                       </property>
                       <property name="styleSheet">
@@ -1451,7 +1451,7 @@
                       <property name="font">
                        <font>
                         <family>Helvetica</family>
-                        <pointsize>10</pointsize>
+                        <pointsize>12</pointsize>
                        </font>
                       </property>
                       <property name="text">
@@ -1464,7 +1464,7 @@
                       <property name="font">
                        <font>
                         <family>Helvetica</family>
-                        <pointsize>10</pointsize>
+                        <pointsize>12</pointsize>
                        </font>
                       </property>
                       <property name="styleSheet">
@@ -1518,7 +1518,7 @@
                 <property name="font">
                  <font>
                   <family>Helvetica</family>
-                  <pointsize>10</pointsize>
+                  <pointsize>12</pointsize>
                  </font>
                 </property>
                 <property name="text">
@@ -1555,7 +1555,7 @@
                     <property name="font">
                      <font>
                       <family>Helvetica</family>
-                      <pointsize>10</pointsize>
+                      <pointsize>12</pointsize>
                      </font>
                     </property>
                     <property name="text">
@@ -1568,7 +1568,7 @@
                     <property name="font">
                      <font>
                       <family>Helvetica</family>
-                      <pointsize>10</pointsize>
+                      <pointsize>12</pointsize>
                      </font>
                     </property>
                     <property name="styleSheet">
@@ -1591,7 +1591,7 @@
                     <property name="font">
                      <font>
                       <family>Helvetica</family>
-                      <pointsize>10</pointsize>
+                      <pointsize>12</pointsize>
                      </font>
                     </property>
                     <property name="text">
@@ -1604,7 +1604,7 @@
                     <property name="font">
                      <font>
                       <family>Helvetica</family>
-                      <pointsize>10</pointsize>
+                      <pointsize>12</pointsize>
                      </font>
                     </property>
                     <property name="styleSheet">
@@ -1627,7 +1627,7 @@
                     <property name="font">
                      <font>
                       <family>Helvetica</family>
-                      <pointsize>10</pointsize>
+                      <pointsize>12</pointsize>
                      </font>
                     </property>
                     <property name="text">
@@ -1640,7 +1640,7 @@
                     <property name="font">
                      <font>
                       <family>Helvetica</family>
-                      <pointsize>10</pointsize>
+                      <pointsize>12</pointsize>
                      </font>
                     </property>
                     <property name="styleSheet">
@@ -1780,7 +1780,7 @@ background-repeat: no-repeat;
            <property name="font">
             <font>
              <family>Helvetica</family>
-             <pointsize>10</pointsize>
+             <pointsize>12</pointsize>
             </font>
            </property>
            <property name="title">
