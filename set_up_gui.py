@@ -6,30 +6,6 @@ from PyQt5.QtGui import *
 from PyQt5.QtBluetooth import *
 from PyQt5 import QtGui, QtCore, QtWidgets
 
-m5_manual_list_of_devices_list = ["1,D8:A0:1D:4F:A9:6E,M5STICKC_1",
-                                  "2,D8:A0:1D:54:A6:D2,M5STICKC_2",
-                                  "3,D8:A0:1D:55:37:AE,M5STICKC_3",
-                                  "4,D8:A0:1D:55:A3:7E,M5STICKC_4",
-                                  "5,D8:A0:1D:55:A4:E6,M5STICKC_5",
-                                  "6,D8:A0:1D:46:38:8E,M5STICKC_6",
-                                  "7,D8:A0:1D:55:A5:AE,M5STICKC_7",
-                                  "8,D8:A0:1D:55:A3:B2,M5STICKC_8",
-                                  "9,D8:A0:1D:46:48:E2,M5STICKC_9",
-                                  "10,D8:A0:1D:56:BB:FE,M5STICKC_10",
-                                  "11,D8:A0:1D:55:A5:4E,M5STICKC_11",
-                                  "12,D8:A0:1D:56:BD:C2,M5STICKC_12",
-                                  "13,D8:A0:1D:56:42:46,M5STICKC_13",
-                                  "14,D8:A0:1D:58:3E:4A,M5STICKC_14",
-                                  "15,D8:A0:1D:58:43:7A,M5STICKC_15",
-                                  "16,D8:A0:1D:58:41:AA,M5STICKC_16",
-                                  "17,D8:A0:1D:58:38:06,M5STICKC_17",
-                                  "18,D8:A0:1D:56:0A:46,M5STICKC_18",
-                                  "19,D8:A0:1D:56:10:7E,M5STICKC_19",
-                                  "20,D8:A0:1D:58:4D:8A,M5STICKC_20",
-                                  "21,D8:A0:1D:58:38:0E,M5STICKC_21",
-                                  "22,D8:A0:1D:58:52:76,M5STICKC_22"]
-
-
 Mb_manual_list_of_devices_list = ["0,CB:43:11:E5:84:8D,Mbient_MMR_0",
                                   "1,CD:81:E9:28:15:CB,Mbient_MMR_1",
                                   "2,FF:57:AB:2D:37:B0,Mbient_MMR_2",
@@ -47,63 +23,51 @@ def setup(self):
     self.tools_menu = self.menuBar().addMenu("&Herramientas")
     self.menuBar().setStyleSheet("font-size: 10pt; font-family: 'Helvetica';")
 
-    # CREATE action
-    self.load_DOT_csv_action = QAction("&Convertir Movella DOT .csv")
-    # self.load_Metawear_csv_action = QAction("&Load Metawear MMR csv")
-    # self.exportSIM_action = QAction("&Export to openSIM")
-    # self.exportMETAWEAR_action = QAction("&Export to openMETAWEAR")
-    self.generateReport_action = QAction("&Generate report")
-    self.importDOTmot_action = QAction("&Importar DOT .mot")
-    # self.importMETAWEARmot_action = QAction("&Import METAWEAR sto")
-
+    # CREATE ACTION
+    # File
+    self.patient_information_action = QAction("&Información del paciente")
     # ---------------------------------------------------------------
-    self.tools_menu.excelProcessing_action = QAction("&Add EXCEL expression")
+    self.load_DOT_csv_action = QAction("&Convertir Movella DOT .csv")
+    # ---------------------------------------------------------------
+    self.importDOTmot_action = QAction("&Importar DOT .mot")
+    # ---------------------------------------------------------------
+    self.generateReport_action = QAction("&Generar informe")
+
+    # Tools
+    # self.tools_menu.excelProcessing_action = QAction("&Add EXCEL expression")
     self.tools_menu.imuPlacer_action = QAction("&IMU Posicionamiento")
     self.tools_menu.imuIK_action = QAction("&IMU Cinemática inversa")
-    self.tools_menu.imuPlacer_imuIK_action = QAction(
-        "&Cinemática inversa y de posicionamiento de IMU")
 
-    # ADD action
+    # ADD ACTION
+    # File
+    self.file_menu.addAction(self.patient_information_action)
+    self.file_menu.addSeparator()
+    # ---------------------------------------------------------------
     self.file_menu.addAction(self.load_DOT_csv_action)
-   # self.file_menu.addAction(self.load_Metawear_csv_action)
-    # self.file_menu.addAction(self.exportSIM_action)
-   # self.file_menu.addAction(self.exportMETAWEAR_action)
-
-    # ---------------------------------------------------------------
     self.file_menu.addSeparator()
+    # ---------------------------------------------------------------
     self.file_menu.addAction(self.importDOTmot_action)
-    # self.file_menu.addAction(self.importMETAWEARmot_action)
-    # ---------------------------------------------------------------
     self.file_menu.addSeparator()
+    # ---------------------------------------------------------------
     self.file_menu.addAction(self.generateReport_action)
-    ## tools menu ##
+    # Tools
     # self.tools_menu.addAction(self.tools_menu.excelProcessing_action)
     self.tools_menu.addAction(self.tools_menu.imuPlacer_action)
     self.tools_menu.addAction(self.tools_menu.imuIK_action)
-    # self.tools_menu.addAction(self.tools_menu.imuPlacer_imuIK_action)
 
-    # SHORTCUT
+    # SHORTCUTS
     self.load_DOT_csv_action.setShortcut(QKeySequence("Ctrl+L"))
     self.importDOTmot_action.setShortcut(QKeySequence("Ctrl+I"))
-    # self.load_Metawear_csv_action.setShortcut(QKeySequence("Ctrl+M"))
-    # self.exportSIM_action.setShortcut(QKeySequence("Ctrl+E"))
     self.generateReport_action.setShortcut(QKeySequence("Ctrl+G"))
 
-    # CALLBACK for the menu element
+    # CALLBACKS
     self.load_DOT_csv_action.triggered.connect(self.csv_converter)
-    # self.load_Metawear_csv_action.triggered.connect(self.load_metawear_csv)
-    # self.exportSIM_action.triggered.connect(self.create_opensim)
-    # self.exportMETAWEAR_action.triggered.connect(self.create_metawear)
-
-    # self.importMETAWEARmot_action.triggered.connect(self.import_metawear_mot)
     self.importDOTmot_action.triggered.connect(self.load_dot_mot)
-
-    # self.generateReport_action.triggered.connect(self.generate_report)
-
     self.tools_menu.imuPlacer_action.triggered.connect(self.imu_placer)
     self.tools_menu.imuIK_action.triggered.connect(self.imu_ik)
-    self.tools_menu.imuPlacer_imuIK_action.triggered.connect(
-        self.imu_placer_imu_ik)
+
+    # self.tools_menu.imuPlacer_imuIK_action.triggered.connect(
+    #     self.imu_placer_imu_ik)
 
     # self.newSessionAction = QAction("&New Session")
     # self.openSessionAction = QAction("&Open Session")
@@ -343,6 +307,8 @@ def setup(self):
     self.ui.RdAaB_min.valueChanged.connect(self.y_axis_min_change2)
 
     self.ui.btn_one_button.clicked.connect(self.one_button_click)
+
+    self.ui.pushButtonTEST.clicked.connect(self.test_button_click)
 
     # ARROW TAB
     self.ui.led_flecha_arriba.textEdited.connect(self.x_text_arrow_change)

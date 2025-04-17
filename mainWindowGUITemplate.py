@@ -914,6 +914,8 @@ class Ui_MainWindow(object):
         self.groupBox_3.setObjectName("groupBox_3")
         self.gridLayout_10 = QtWidgets.QGridLayout(self.groupBox_3)
         self.gridLayout_10.setObjectName("gridLayout_10")
+        spacerItem11 = QtWidgets.QSpacerItem(20, 40, QtWidgets.QSizePolicy.Minimum, QtWidgets.QSizePolicy.Expanding)
+        self.gridLayout_10.addItem(spacerItem11, 2, 0, 1, 1)
         self.un_clic = QtWidgets.QGroupBox(self.groupBox_3)
         font = QtGui.QFont()
         font.setFamily("Helvetica")
@@ -936,8 +938,11 @@ class Ui_MainWindow(object):
         self.btn_one_button.setObjectName("btn_one_button")
         self.gridLayout_8.addWidget(self.btn_one_button, 0, 0, 1, 1)
         self.gridLayout_10.addWidget(self.un_clic, 0, 0, 1, 1)
-        spacerItem11 = QtWidgets.QSpacerItem(20, 40, QtWidgets.QSizePolicy.Minimum, QtWidgets.QSizePolicy.Expanding)
-        self.gridLayout_10.addItem(spacerItem11, 1, 0, 1, 1)
+        self.pushButtonTEST = QtWidgets.QPushButton(self.groupBox_3)
+        self.pushButtonTEST.setMinimumSize(QtCore.QSize(0, 80))
+        self.pushButtonTEST.setMaximumSize(QtCore.QSize(16777215, 80))
+        self.pushButtonTEST.setObjectName("pushButtonTEST")
+        self.gridLayout_10.addWidget(self.pushButtonTEST, 1, 0, 1, 1)
         self.HORIZ_LAYOUT.addWidget(self.groupBox_3)
         self.verticalLayout.addLayout(self.HORIZ_LAYOUT)
         MainWindow.setCentralWidget(self.centralwidget)
@@ -997,6 +1002,7 @@ class Ui_MainWindow(object):
         self.label_32.setText(_translate("MainWindow", "Límite"))
         self.label_33.setText(_translate("MainWindow", "Min"))
         self.un_clic.setTitle(_translate("MainWindow", "Un clic"))
+        self.pushButtonTEST.setText(_translate("MainWindow", "PushButton"))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,105 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<ui version="4.0">
+ <class>NewMeasurementDialog</class>
+ <widget class="QDialog" name="NewMeasurementDialog">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>681</width>
+    <height>375</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string/>
+  </property>
+  <layout class="QGridLayout" name="gridLayout">
+   <item row="0" column="0">
+    <widget class="QLabel" name="labelPacienteID">
+     <property name="text">
+      <string>Paciente ID:</string>
+     </property>
+    <property name="font"><font><pointsize>12</pointsize></font></property></widget>
+   </item>
+   <item row="1" column="0">
+    <widget class="QLabel" name="labelContadorID">
+     <property name="text">
+      <string>Prueba Contador ID:</string>
+     </property>
+    <property name="font"><font><pointsize>12</pointsize></font></property></widget>
+   </item>
+   <item row="2" column="0">
+    <widget class="QLabel" name="labelNumero">
+     <property name="text">
+      <string>Paciente Prueba Número:</string>
+     </property>
+    <property name="font"><font><pointsize>12</pointsize></font></property></widget>
+   </item>
+   <item row="3" column="0">
+    <widget class="QLabel" name="labelFecha">
+     <property name="text">
+      <string>Fecha Realización:</string>
+     </property>
+    <property name="font"><font><pointsize>12</pointsize></font></property></widget>
+   </item>
+   <item row="4" column="0">
+    <widget class="QLabel" name="labelTipo">
+     <property name="text">
+      <string>Tipo:</string>
+     </property>
+    <property name="font"><font><pointsize>12</pointsize></font></property></widget>
+   </item>
+   <item row="5" column="0">
+    <widget class="QLabel" name="labelSimetria">
+     <property name="text">
+      <string>Simetría:</string>
+     </property>
+    <property name="font"><font><pointsize>12</pointsize></font></property></widget>
+   </item>
+   <item row="6" column="0">
+    <widget class="QLabel" name="labelHombro">
+     <property name="text">
+      <string>Hombro Afectado:</string>
+     </property>
+    <property name="font"><font><pointsize>12</pointsize></font></property></widget>
+   </item>
+   <item row="0" column="1">
+    <widget class="QLineEdit" name="inputPacienteID"><property name="font"><font><pointsize>12</pointsize></font></property></widget>
+   </item>
+   <item row="1" column="1">
+    <widget class="QLineEdit" name="inputContadorID"><property name="font"><font><pointsize>12</pointsize></font></property></widget>
+   </item>
+   <item row="2" column="1">
+    <widget class="QLineEdit" name="inputNumero"><property name="font"><font><pointsize>12</pointsize></font></property></widget>
+   </item>
+   <item row="3" column="1">
+    <widget class="QDateEdit" name="inputFecha"><property name="font"><font><pointsize>12</pointsize></font></property></widget>
+   </item>
+   <item row="4" column="1">
+    <widget class="QComboBox" name="inputTipo"><property name="font"><font><pointsize>12</pointsize></font></property></widget>
+   </item>
+   <item row="5" column="1">
+    <widget class="QComboBox" name="inputSimetria"><property name="font"><font><pointsize>12</pointsize></font></property></widget>
+   </item>
+   <item row="6" column="1">
+    <widget class="QComboBox" name="inputHombro"><property name="font"><font><pointsize>12</pointsize></font></property></widget>
+   </item>
+   <item row="7" column="0" colspan="2">
+    <widget class="QPushButton" name="btnUpload">
+     <property name="text">
+      <string>Subir datos</string>
+     </property>
+    <property name="font"><font><pointsize>12</pointsize></font></property></widget>
+   </item>
+   <item row="9" column="0" colspan="2">
+    <widget class="QDialogButtonBox" name="buttonBox">
+     <property name="standardButtons">
+      <set>QDialogButtonBox::NoButton</set>
+     </property>
+    <property name="font"><font><pointsize>12</pointsize></font></property></widget>
+   </item>
+  <item row="8" column="0" colspan="2"><widget class="QPushButton" name="btnCrearPrueba"><property name="text"><string>Crear prueba</string></property></widget></item></layout>
+ <property name="font"><font><pointsize>12</pointsize></font></property></widget>
+ <resources/>
+ <connections/>
+</ui>
