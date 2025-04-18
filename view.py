@@ -45,6 +45,7 @@ from models import Camera
 import OpenSense_CalibrateModel
 import set_up_gui as gui
 import logging
+from dialogs.csv_convert_dialog import CsvConvertDialog
 
 # -- CUSTOM UTILITY FUNCTIONS ---
 from utilities.utilities import load_confirmation
@@ -1380,287 +1381,287 @@ class InputDialogALL(QDialog):
         self.runbutt_button_run.setEnabled(True)
 
 
-class InputDialogCSVCONVERT(QDialog):
-    def __init__(self, parent=None):
-        super().__init__(parent)
+# class InputDialogCSVCONVERT(QDialog):
+#     def __init__(self, parent=None):
+#         super().__init__(parent)
 
-        self.paths = None
-        self.minRows = None
-        self.minRecordingLengthSecs = None
+#         self.paths = None
+#         self.minRows = None
+#         self.minRecordingLengthSecs = None
 
-        # self.setWindowIcon(QtGui.QIcon('./artwork/icons/dot.png'))C:/Users/Scott/Dropbox/__PROJECTS__/BERNSTEIN/artwork/icons/folder.png
-        self.setWindowIcon(QtGui.QIcon('./resources/images/dot.png'))
+#         # self.setWindowIcon(QtGui.QIcon('./artwork/icons/dot.png'))C:/Users/Scott/Dropbox/__PROJECTS__/BERNSTEIN/artwork/icons/folder.png
+#         self.setWindowIcon(QtGui.QIcon('./resources/images/dot.png'))
 
-        self.input_model_button = QPushButton("Seleccionar archivos ...")
-        self.input_model_button.setStyleSheet(
-            GLOBAL_BUTTON_STYLE)  # width: 20px;height: 20px;
-        self.input_model_button.setFixedSize(150, 30)
-        self.input_model_button.clicked.connect(
-            lambda: self.btn_select_file_pressed("*.csv"))
+#         self.input_model_button = QPushButton("Seleccionar archivos ...")
+#         self.input_model_button.setStyleSheet(
+#             GLOBAL_BUTTON_STYLE)  # width: 20px;height: 20px;
+#         self.input_model_button.setFixedSize(150, 30)
+#         self.input_model_button.clicked.connect(
+#             lambda: self.btn_select_file_pressed("*.csv"))
 
-        self.input_model_file_view = QListWidget()
+#         self.input_model_file_view = QListWidget()
 
-        self.button_column = QVBoxLayout()
-        self.button_column.addWidget(self.input_model_button)
-        self.button_column.addStretch()
+#         self.button_column = QVBoxLayout()
+#         self.button_column.addWidget(self.input_model_button)
+#         self.button_column.addStretch()
 
-        self.main_group_box2 = QGroupBox()
-        self.main_group_box2.setStyleSheet("padding:0; margin:0; border:none")
-        self.main_group_box2.setLayout(self.button_column)
+#         self.main_group_box2 = QGroupBox()
+#         self.main_group_box2.setStyleSheet("padding:0; margin:0; border:none")
+#         self.main_group_box2.setLayout(self.button_column)
 
-        self.select_csvs_layout = QHBoxLayout()
-        self.select_csvs_layout.addWidget(self.main_group_box2)
-        # self.select_csvs_layout.addStretch()
-        self.select_csvs_layout.addWidget(self.input_model_file_view)
-        # self.select_csvs_layout.addWidget(self.input_model_label)
-        # self.select_csvs_layout.addWidget(self.input_model_text_input)
+#         self.select_csvs_layout = QHBoxLayout()
+#         self.select_csvs_layout.addWidget(self.main_group_box2)
+#         # self.select_csvs_layout.addStretch()
+#         self.select_csvs_layout.addWidget(self.input_model_file_view)
+#         # self.select_csvs_layout.addWidget(self.input_model_label)
+#         # self.select_csvs_layout.addWidget(self.input_model_text_input)
 
-        self.main_group_box00 = QGroupBox("Archivos")
-        self.main_group_box00.setLayout(self.select_csvs_layout)
+#         self.main_group_box00 = QGroupBox("Archivos")
+#         self.main_group_box00.setLayout(self.select_csvs_layout)
 
-        # ------------------------------------------------------------
+#         # ------------------------------------------------------------
 
-        self.runbutt_button_run = QPushButton("Ejecutar")
-        self.runbutt_button_close = QPushButton("Cerrar")
-        self.runbutt_button_save = QPushButton("Guadar")
+#         self.runbutt_button_run = QPushButton("Ejecutar")
+#         self.runbutt_button_close = QPushButton("Cerrar")
+#         self.runbutt_button_save = QPushButton("Guadar")
 
-        # self.runbutt_button_run.setCheckable(True)
-        # self.runbutt_button_run.toggle()
+#         # self.runbutt_button_run.setCheckable(True)
+#         # self.runbutt_button_run.toggle()
 
-        self.runbutt_button_run.setStyleSheet(
-            GLOBAL_BUTTON_STYLE)  # width: 20px;height: 20px;
-        self.runbutt_button_close.setStyleSheet(GLOBAL_BUTTON_STYLE)
-        self.runbutt_button_save.setStyleSheet(GLOBAL_BUTTON_STYLE)
+#         self.runbutt_button_run.setStyleSheet(
+#             GLOBAL_BUTTON_STYLE)  # width: 20px;height: 20px;
+#         self.runbutt_button_close.setStyleSheet(GLOBAL_BUTTON_STYLE)
+#         self.runbutt_button_save.setStyleSheet(GLOBAL_BUTTON_STYLE)
 
-        self.runbutt_button_run.setFixedSize(100, 25)
-        self.runbutt_button_close.setFixedSize(100, 25)
-        self.runbutt_button_save.setFixedSize(100, 25)
+#         self.runbutt_button_run.setFixedSize(100, 25)
+#         self.runbutt_button_close.setFixedSize(100, 25)
+#         self.runbutt_button_save.setFixedSize(100, 25)
 
-        self.runbutt_button_run.clicked.connect(self.convert_cvss)
-        self.runbutt_button_close.clicked.connect(self.close)
-        self.runbutt_button_save.clicked.connect(self.create_opensim)
+#         self.runbutt_button_run.clicked.connect(self.convert_cvss)
+#         self.runbutt_button_close.clicked.connect(self.close)
+#         self.runbutt_button_save.clicked.connect(self.create_opensim)
 
-        # self.thread = QtCore.QThread(self)
+#         # self.thread = QtCore.QThread(self)
 
-        # ApplicationWindow.threadpool.start(self.worker_calibrate)
-        # self.worker.moveToThread(self.thread)
-        # self.thread.started.connect(self.worker.run)
-        # self.worker.finished.connect(self.calibrate_complete)
-        '''
-        self.worker_calibrate = Worker(self.run_calibrate)
-        self.runbutt_button_close.clicked.connect(self.close) 
-        self.runbutt_button_save.clicked.connect(self.save) 
-        '''
-        # ------------------------------------------------------------------------------
+#         # ApplicationWindow.threadpool.start(self.worker_calibrate)
+#         # self.worker.moveToThread(self.thread)
+#         # self.thread.started.connect(self.worker.run)
+#         # self.worker.finished.connect(self.calibrate_complete)
+#         '''
+#         self.worker_calibrate = Worker(self.run_calibrate)
+#         self.runbutt_button_close.clicked.connect(self.close)
+#         self.runbutt_button_save.clicked.connect(self.save)
+#         '''
+#         # ------------------------------------------------------------------------------
 
-        self.runbutt_first_line = QHBoxLayout()
-        self.runbutt_first_line.addWidget(self.runbutt_button_run)
-        self.runbutt_first_line.addWidget(self.runbutt_button_close)
-        self.runbutt_first_line.addWidget(self.runbutt_button_save)
+#         self.runbutt_first_line = QHBoxLayout()
+#         self.runbutt_first_line.addWidget(self.runbutt_button_run)
+#         self.runbutt_first_line.addWidget(self.runbutt_button_close)
+#         self.runbutt_first_line.addWidget(self.runbutt_button_save)
 
-        self.main_group_box3 = QGroupBox()
-        self.main_group_box3.setStyleSheet(
-            "padding:0; margin:0; border:none;")  # width: 20px;height: 20px;
-        self.main_group_box3.setLayout(self.runbutt_first_line)
+#         self.main_group_box3 = QGroupBox()
+#         self.main_group_box3.setStyleSheet(
+#             "padding:0; margin:0; border:none;")  # width: 20px;height: 20px;
+#         self.main_group_box3.setLayout(self.runbutt_first_line)
 
-        self.outer_main_layout = QVBoxLayout()
-        self.outer_main_layout.addWidget(self.main_group_box00)
-        self.outer_main_layout.addWidget(self.main_group_box3)
+#         self.outer_main_layout = QVBoxLayout()
+#         self.outer_main_layout.addWidget(self.main_group_box00)
+#         self.outer_main_layout.addWidget(self.main_group_box3)
 
-        self.setLayout(self.outer_main_layout)
+#         self.setLayout(self.outer_main_layout)
 
-        layout = QHBoxLayout()
+#         layout = QHBoxLayout()
 
-        widget = QWidget()
-        widget.setLayout(layout)
+#         widget = QWidget()
+#         widget.setLayout(layout)
 
-    def btn_select_file_pressed(self, file_extension):
+#     def btn_select_file_pressed(self, file_extension):
 
-        # self.paths = QFileDialog.getOpenFileNames(self, "Abrir", "C:/Users/Scott/Dropbox/__PROJECTS__/BERNSTEIN/data/Still/", file_extension )[0]
+#         # self.paths = QFileDialog.getOpenFileNames(self, "Abrir", "C:/Users/Scott/Dropbox/__PROJECTS__/BERNSTEIN/data/Still/", file_extension )[0]
 
-        try:
-            self.paths = QFileDialog.getOpenFileNames(
-                self, "Abrir", "C:/Users/Scott/Dropbox/__PROJECTS__/BERNSTEIN/data/Still/", file_extension)[0]
-        except:
-            self.paths = QFileDialog.getOpenFileNames(
-                self, "Abrir", "./datos/", file_extension)[0]
+#         try:
+#             self.paths = QFileDialog.getOpenFileNames(
+#                 self, "Abrir", "C:/Users/Scott/Dropbox/__PROJECTS__/BERNSTEIN/data/Still/", file_extension)[0]
+#         except:
+#             self.paths = QFileDialog.getOpenFileNames(
+#                 self, "Abrir", "./datos/", file_extension)[0]
 
-        if not self.paths:
-            print("\tWARNING: Error: empty list 'paths'")
-            return
+#         if not self.paths:
+#             print("\tWARNING: Error: empty list 'paths'")
+#             return
 
-        if not self.paths:
-            print("\tWARNING: Error: empty list 'paths'")
-            return
+#         if not self.paths:
+#             print("\tWARNING: Error: empty list 'paths'")
+#             return
 
-        self.filename = self.paths[0].split('/')[-1]
-        # Sanity check
-        # print(self.paths[0])
+#         self.filename = self.paths[0].split('/')[-1]
+#         # Sanity check
+#         # print(self.paths[0])
 
-        # Here we're just reflecting the choice in the relevant text box
-        if file_extension == "*.osim":
-            # Name in open dialog
-            self.model_input.setText(self.paths[0])
-            # Set model path
-            self.model_name_path = self.paths[0]
-        else:
-            # print(self.paths)
-            self.input_model_file_view.clear()
-            self.input_model_file_view.addItems(self.paths)
-            # self.orient_text.setText(self.paths[0])
-            # self.orientation_file_path = self.paths[0]
-            # this should return a list that we can use to populate the
-            # self.placement1_combo_name.addItems(ApplicationWindow.read_sto_header(self.paths[0]))
+#         # Here we're just reflecting the choice in the relevant text box
+#         if file_extension == "*.osim":
+#             # Name in open dialog
+#             self.model_input.setText(self.paths[0])
+#             # Set model path
+#             self.model_name_path = self.paths[0]
+#         else:
+#             # print(self.paths)
+#             self.input_model_file_view.clear()
+#             self.input_model_file_view.addItems(self.paths)
+#             # self.orient_text.setText(self.paths[0])
+#             # self.orientation_file_path = self.paths[0]
+#             # this should return a list that we can use to populate the
+#             # self.placement1_combo_name.addItems(ApplicationWindow.read_sto_header(self.paths[0]))
 
-    def convert_cvss(self):
+#     def convert_cvss(self):
 
-        if self.paths is None:
-            print("\tWARNING: AttributeError: object has no attribute 'paths'")
-            return
+#         if self.paths is None:
+#             print("\tWARNING: AttributeError: object has no attribute 'paths'")
+#             return
 
-        self.runbutt_button_run.setEnabled(False)
+#         self.runbutt_button_run.setEnabled(False)
 
-        # Long-winded way of finding minimum number of rows
-        readFiles = []
-        for z in self.paths:
-            readFiles.append(len(pd.read_csv(z, skiprows=11)))
-            minRows = min(readFiles)
-            # print("combined data frame shape", minRows)
+#         # Long-winded way of finding minimum number of rows
+#         readFiles = []
+#         for z in self.paths:
+#             readFiles.append(len(pd.read_csv(z, skiprows=11)))
+#             minRows = min(readFiles)
+#             # print("combined data frame shape", minRows)
 
-        # self.ui.txt_debugText.insertPlainText("\r" + "Loaded files:" )
+#         # self.ui.txt_debugText.insertPlainText("\r" + "Loaded files:" )
 
-        for i in self.paths:
-            # Retrieve filename
-            filename = i.split('/')[-1].replace(" ", "_")
-            # print(i.split('/')[-1])
-            # print(filename)
-            # self.ui.txt_debugText.insertPlainText("\r" + filename )
+#         for i in self.paths:
+#             # Retrieve filename
+#             filename = i.split('/')[-1].replace(" ", "_")
+#             # print(i.split('/')[-1])
+#             # print(filename)
+#             # self.ui.txt_debugText.insertPlainText("\r" + filename )
 
-            # MAKING EVERYTHING GLOBAL --- FIX ---
-            # self.paths = paths
-            self.readFiles = readFiles
-            self.minRows = minRows
-            self.minRecordingLengthSecs = math.floor((minRows/60.00))
-            # print(self.minRecordingLengthSecs)
-            # print("min rec len", self.minRecordingLengthSecs)
-        # time.sleep(2)
-        self.runbutt_button_run.setEnabled(True)
+#             # MAKING EVERYTHING GLOBAL --- FIX ---
+#             # self.paths = paths
+#             self.readFiles = readFiles
+#             self.minRows = minRows
+#             self.minRecordingLengthSecs = math.floor((minRows/60.00))
+#             # print(self.minRecordingLengthSecs)
+#             # print("min rec len", self.minRecordingLengthSecs)
+#         # time.sleep(2)
+#         self.runbutt_button_run.setEnabled(True)
 
-    def create_opensim(self, file_type):
+#     def create_opensim(self, file_type):
 
-        if self.paths is None:
-            print("\tWARNING: AttributeError: object has no attribute 'paths'")
-            return
-        if self.minRows is None:
-            print("\tWARNING: AttributeError: object has no attribute 'minRows'")
-            return
-        if self.minRecordingLengthSecs is None:
-            print(
-                "\tWARNING: AttributeError: object has no attribute 'minRecordingLengthSecs'")
-            return
+#         if self.paths is None:
+#             print("\tWARNING: AttributeError: object has no attribute 'paths'")
+#             return
+#         if self.minRows is None:
+#             print("\tWARNING: AttributeError: object has no attribute 'minRows'")
+#             return
+#         if self.minRecordingLengthSecs is None:
+#             print(
+#                 "\tWARNING: AttributeError: object has no attribute 'minRecordingLengthSecs'")
+#             return
 
-        paths = self.paths
-        minRows = self.minRows
-        minRecordingLengthSecs = self.minRecordingLengthSecs
+#         paths = self.paths
+#         minRows = self.minRows
+#         minRecordingLengthSecs = self.minRecordingLengthSecs
 
-        # print(paths)
-        save_path = QFileDialog.getSaveFileName(
-            self, "Exportar", "", "Storage Files (*.sto)")[0]
+#         # print(paths)
+#         save_path = QFileDialog.getSaveFileName(
+#             self, "Exportar", "", "Storage Files (*.sto)")[0]
 
-        if save_path:
+#         if save_path:
 
-            # Initialize the values
-            column_names = ["time"]
-            total_data = []
+#             # Initialize the values
+#             column_names = ["time"]
+#             total_data = []
 
-            # Find file names
-            for i in paths:
+#             # Find file names
+#             for i in paths:
 
-                # Retrieve filename
-                filename = i.split('/')[-1].replace(" ", "_")
-                # print(i.split('/')[-1])
-                # print(filename)
-                # self.ui.txt_debugText.insertPlainText("\r" + filename )
+#                 # Retrieve filename
+#                 filename = i.split('/')[-1].replace(" ", "_")
+#                 # print(i.split('/')[-1])
+#                 # print(filename)
+#                 # self.ui.txt_debugText.insertPlainText("\r" + filename )
 
-                df = pd.read_csv(i, header=10)
-                data = df.loc[0:minRows][[
-                    'Quat_W', 'Quat_X', 'Quat_Y', 'Quat_Z']]
+#                 df = pd.read_csv(i, header=10)
+#                 data = df.loc[0:minRows][[
+#                     'Quat_W', 'Quat_X', 'Quat_Y', 'Quat_Z']]
 
-                total_data.append(data)
-                # print(data.head)
-                # paths(i).split('_')[0]
+#                 total_data.append(data)
+#                 # print(data.head)
+#                 # paths(i).split('_')[0]
 
-                # Extract data rate
-                df1 = pd.read_csv(i, nrows=9, skiprows=1, on_bad_lines='skip')
-                fs = df1.iloc[[3], [1]].to_string()[-4:-2]
-                # print(fs)
+#                 # Extract data rate
+#                 df1 = pd.read_csv(i, nrows=9, skiprows=1, on_bad_lines='skip')
+#                 fs = df1.iloc[[3], [1]].to_string()[-4:-2]
+#                 # print(fs)
 
-                original_imu_name = df1.columns[1].replace(" ", "_").lower()
-                # print(" --- original name from csv:", original_imu_name)
+#                 original_imu_name = df1.columns[1].replace(" ", "_").lower()
+#                 # print(" --- original name from csv:", original_imu_name)
 
-                match original_imu_name:
-                    case "ante_brazo_derec" | "ante_brazo_derecho":
-                        new_imu_name = 'radius_r_imu'
-                        column_names.append(new_imu_name)
-                        # print("radius_r_imu")
-                    case "ante_brazo_izq" | "ante_brazo_izquierdo":
-                        new_imu_name = 'radius_l_imu'
-                        column_names.append(new_imu_name)
-                        # print("radius_l_imu")
-                    case "brazo_derec" | "brazo_derecho":
-                        new_imu_name = 'humerus_r_imu'
-                        column_names.append(new_imu_name)
-                        # print("humerus_r_imu")
-                    case "brazo_izq" | "brazo_izquierdo":
-                        new_imu_name = 'humerus_l_imu'
-                        column_names.append(new_imu_name)
-                        # print("humerus_l_imu")
-                    case "pecho":
-                        new_imu_name = 'torso_imu'
-                        column_names.append(new_imu_name)
-                        # print("torso_imu")
-                    case     _:
-                        new_ime_name = '__error__'
-                        print("__error__")
+#                 match original_imu_name:
+#                     case "ante_brazo_derec" | "ante_brazo_derecho":
+#                         new_imu_name = 'radius_r_imu'
+#                         column_names.append(new_imu_name)
+#                         # print("radius_r_imu")
+#                     case "ante_brazo_izq" | "ante_brazo_izquierdo":
+#                         new_imu_name = 'radius_l_imu'
+#                         column_names.append(new_imu_name)
+#                         # print("radius_l_imu")
+#                     case "brazo_derec" | "brazo_derecho":
+#                         new_imu_name = 'humerus_r_imu'
+#                         column_names.append(new_imu_name)
+#                         # print("humerus_r_imu")
+#                     case "brazo_izq" | "brazo_izquierdo":
+#                         new_imu_name = 'humerus_l_imu'
+#                         column_names.append(new_imu_name)
+#                         # print("humerus_l_imu")
+#                     case "pecho":
+#                         new_imu_name = 'torso_imu'
+#                         column_names.append(new_imu_name)
+#                         # print("torso_imu")
+#                     case     _:
+#                         new_ime_name = '__error__'
+#                         print("__error__")
 
-                # print(" --- new name for .sto file", new_imu_name)
-                # print(column_names)
+#                 # print(" --- new name for .sto file", new_imu_name)
+#                 # print(column_names)
 
-            combined_df = pd.concat(total_data, axis=1)
-            # print("Combined data frame shape", combined_df.shape)
+#             combined_df = pd.concat(total_data, axis=1)
+#             # print("Combined data frame shape", combined_df.shape)
 
-            # Create time vector - this is a bit of a bodge at the moment
-            tmp_time = np.arange(0, minRows, 0.0167)
-            time = tmp_time[0:minRows]
-            timedf = pd.DataFrame(time, columns=['time'])
-            DF = pd.concat([timedf, combined_df], axis=1)
+#             # Create time vector - this is a bit of a bodge at the moment
+#             tmp_time = np.arange(0, minRows, 0.0167)
+#             time = tmp_time[0:minRows]
+#             timedf = pd.DataFrame(time, columns=['time'])
+#             DF = pd.concat([timedf, combined_df], axis=1)
 
-            # Write file
-            fnmae = open(save_path, "w")
-            fnmae.write("DataRate=60.00\n")
-            fnmae.write("DataType=Quaternion\n")
-            fnmae.write("version=3\n")
-            fnmae.write("OpenSimVersion=4.5\n")
-            fnmae.write("endheader\n")
-            separator = "\t"
-            column_names = separator.join(column_names)
-            fnmae.write(column_names)
-            fnmae.write("\n")
+#             # Write file
+#             fnmae = open(save_path, "w")
+#             fnmae.write("DataRate=60.00\n")
+#             fnmae.write("DataType=Quaternion\n")
+#             fnmae.write("version=3\n")
+#             fnmae.write("OpenSimVersion=4.5\n")
+#             fnmae.write("endheader\n")
+#             separator = "\t"
+#             column_names = separator.join(column_names)
+#             fnmae.write(column_names)
+#             fnmae.write("\n")
 
-        # For each row minus 1
-        for i in range(len(DF) - 1):
-            for z in range(0, (len(paths)*4) + 1):
-                if z % 4 == 0 and z < len(paths)*4:
-                    fnmae.write(str(DF.iloc[i, z]) + "\t")
-                elif z == len(paths*4):
-                    fnmae.write(str(DF.iloc[i, z]) + "")
-                else:
-                    fnmae.write(str(DF.iloc[i, z]) + ",")
-            # fnmae.seek(-1, os.SEEK_END)
-            # fnmae.truncate()
-            fnmae.write("\n")
+#         # For each row minus 1
+#         for i in range(len(DF) - 1):
+#             for z in range(0, (len(paths)*4) + 1):
+#                 if z % 4 == 0 and z < len(paths)*4:
+#                     fnmae.write(str(DF.iloc[i, z]) + "\t")
+#                 elif z == len(paths*4):
+#                     fnmae.write(str(DF.iloc[i, z]) + "")
+#                 else:
+#                     fnmae.write(str(DF.iloc[i, z]) + ",")
+#             # fnmae.seek(-1, os.SEEK_END)
+#             # fnmae.truncate()
+#             fnmae.write("\n")
 
-        fnmae.close()
+#         fnmae.close()
 
 
 class InputDialogONECLICK(QDialog):
@@ -3651,28 +3652,31 @@ class ApplicationWindow(QtWidgets.QMainWindow):
                 self.myFigTop.draw()
 
         def csv_converter(self):
-            dialog = InputDialogCSVCONVERT()
-            dialog.setWindowTitle("Conversión de csv Movella DOT")
-            dialog.setWindowFlag(QtCore.Qt.WindowContextHelpButtonHint, False)
-            dialog.setStyleSheet("""QLabel{
-                font-size:12px;
-                font-family:Helvetica;
-            }
-                QLineEdit{
-                font-size:12px;
-                font-family:Helvetica;
-            }
-                QGroupBox{
-                font-size:12px;
-                font-family:Helvetica;
-            }
-                QCheckBox{
-                font-size:12px;
-                font-family:Helvetica;
-            }
-            """)
-            dialog.resize(800, 230)
-            dialog.exec()
+            dialog = CsvConvertDialog(self)  # or InputDialogCSVCONVERT
+            dialog.exec_()  # or dialog.show() for modeless
+
+            # dialog = InputDialogCSVCONVERT()
+            # dialog.setWindowTitle("Conversión de csv Movella DOT")
+            # dialog.setWindowFlag(QtCore.Qt.WindowContextHelpButtonHint, False)
+            # dialog.setStyleSheet("""QLabel{
+            #     font-size:12px;
+            #     font-family:Helvetica;
+            # }
+            #     QLineEdit{
+            #     font-size:12px;
+            #     font-family:Helvetica;
+            # }
+            #     QGroupBox{
+            #     font-size:12px;
+            #     font-family:Helvetica;
+            # }
+            #     QCheckBox{
+            #     font-size:12px;
+            #     font-family:Helvetica;
+            # }
+            # """)
+            # dialog.resize(800, 230)
+            # dialog.exec()
 
         def imu_placer(self):
             dialog = InputDialog(self)

@@ -1,0 +1,65 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<ui version="4.0">
+  <class>CsvMovellaDialog</class>
+  <widget name="CsvMovellaDialog" class="QDialog">
+    <property name="geometry">
+      <rect>
+        <x>0</x>
+        <y>0</y>
+        <width>800</width>
+        <height>300</height>
+      </rect>
+    </property>
+    <property name="windowTitle">
+      <string>Conversión de csv Movella DOT</string>
+    </property>
+    <layout name="verticalLayout" class="QVBoxLayout">
+      <item>
+        <widget name="groupBox" class="QGroupBox">
+          <property name="title">
+            <string>Archivos</string>
+          </property>
+          <layout name="horizontalLayout" class="QHBoxLayout">
+            <item>
+              <widget name="btnSelectFiles" class="QPushButton">
+                <property name="text">
+                  <string>Seleccionar archivos ...</string>
+                </property>
+              </widget>
+            </item>
+            <item>
+              <widget name="listFiles" class="QListWidget"/>
+            </item>
+          </layout>
+        </widget>
+      </item>
+      <item>
+        <layout name="horizontalLayoutButtons" class="QHBoxLayout">
+          <item>
+            <widget name="btnRun" class="QPushButton">
+              <property name="text">
+                <string>Ejecutar</string>
+              </property>
+            </widget>
+          </item>
+          <item>
+            <widget name="btnClose" class="QPushButton">
+              <property name="text">
+                <string>Cerrar</string>
+              </property>
+            </widget>
+          </item>
+          <item>
+            <widget name="btnSave" class="QPushButton">
+              <property name="text">
+                <string>Guardar</string>
+              </property>
+            </widget>
+          </item>
+        </layout>
+      </item>
+    </layout>
+  </widget>
+  <resources/>
+  <connections/>
+</ui>
