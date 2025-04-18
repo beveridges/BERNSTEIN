@@ -7,6 +7,7 @@ from helpers.prueba_helpers import (
     get_next_prueba_contador_id,
     get_next_paciente_prueba_numero,
     insert_prueba,
+    get_enum_options,
 )
 
 
@@ -17,6 +18,11 @@ class NewMeasurementDialog(QDialog):
         ui_path = os.path.join(os.path.dirname(
             __file__), "../uis/NewMeasurementDialog.ui")
         uic.loadUi(ui_path, self)
+
+        self.inputTipo.addItems(get_enum_options("Pruebas", "tipo"))
+        self.inputSimetria.addItems(get_enum_options("Pruebas", "simetria"))
+        self.inputHombro.addItems(
+            get_enum_options("Pruebas", "hombro_afectado"))
 
         # Store values or set them to the form
         if paciente_id:

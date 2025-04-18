@@ -1,5 +1,6 @@
 from database.db import get_connection
 
+
 def get_next_prueba_contador_id():
     conn = get_connection()
     cursor = conn.cursor()
@@ -9,14 +10,17 @@ def get_next_prueba_contador_id():
     conn.close()
     return (result[0] or 1000) + 1  # Start from 1001
 
+
 def get_next_paciente_prueba_numero(paciente_id):
     conn = get_connection()
     cursor = conn.cursor()
-    cursor.execute("SELECT MAX(paciente_prueba_numero) FROM Pruebas WHERE paciente_id = %s", (paciente_id,))
+    cursor.execute(
+        "SELECT MAX(paciente_prueba_numero) FROM Pruebas WHERE paciente_id = %s", (paciente_id,))
     result = cursor.fetchone()
     cursor.close()
     conn.close()
     return (result[0] or 0) + 1
+
 
 def insert_prueba(data):
     conn = get_connection()
@@ -41,3 +45,26 @@ def insert_prueba(data):
     conn.commit()
     cursor.close()
     conn.close()
+
+
+def get_enum_options(table_name, column_name):
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    query = """
+        SELECT COLUMN_TYPE 
+        FROM INFORMATION_SCHEMA.COLUMNS 
+        WHERE TABLE_NAME = %s AND COLUMN_NAME = %s AND TABLE_SCHEMA = DATABASE()
+    """
+    cursor.execute(query, (table_name, column_name))
+    result = cursor.fetchone()
+
+    cursor.close()
+    conn.close()
+
+    if not result:
+        return []
+
+    enum_str = result[0]  # e.g., "enum('A','B','C')"
+    options = enum_str.strip("enum()").replace("'", "").split(",")
+    return options

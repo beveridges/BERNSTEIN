@@ -1,5 +1,5 @@
 from __future__ import print_function
-from dialogs.patient_dialog import PatientDialog
+from patient_dialog import PatientDialog
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg, NavigationToolbar2QT as NavigationToolbar
 from matplotlib.figure import Figure
 
@@ -47,7 +47,7 @@ import set_up_gui as gui
 import logging
 
 # -- CUSTOM UTILITY FUNCTIONS ---
-import utility as util
+from utilities.utilities import load_confirmation
 
 
 # -- OSC ---------------------
@@ -2377,7 +2377,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         # -#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
 
         # test utilities loaded
-        util.load_confirmation()
+        load_confirmation()
 
         # Variable to graph line M5 IMU output
         # SocketFloat = 0
