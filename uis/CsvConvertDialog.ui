@@ -1,65 +1,58 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <ui version="4.0">
-  <class>CsvMovellaDialog</class>
-  <widget name="CsvMovellaDialog" class="QDialog">
-    <property name="geometry">
-      <rect>
-        <x>0</x>
-        <y>0</y>
-        <width>800</width>
-        <height>300</height>
-      </rect>
-    </property>
-    <property name="windowTitle">
-      <string>Conversión de csv Movella DOT</string>
-    </property>
-    <layout name="verticalLayout" class="QVBoxLayout">
+ <class>CsvMovellaDialog</class>
+ <widget class="QDialog" name="CsvMovellaDialog">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>800</width>
+    <height>300</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Conversión de csv Movella DOT</string>
+  </property>
+  <layout class="QVBoxLayout" name="verticalLayout">
+   <item>
+    <widget class="QGroupBox" name="groupBox">
+     <property name="title">
+      <string>Archivos</string>
+     </property>
+     <layout class="QHBoxLayout" name="horizontalLayout">
       <item>
-        <widget name="groupBox" class="QGroupBox">
-          <property name="title">
-            <string>Archivos</string>
-          </property>
-          <layout name="horizontalLayout" class="QHBoxLayout">
-            <item>
-              <widget name="btnSelectFiles" class="QPushButton">
-                <property name="text">
-                  <string>Seleccionar archivos ...</string>
-                </property>
-              </widget>
-            </item>
-            <item>
-              <widget name="listFiles" class="QListWidget"/>
-            </item>
-          </layout>
-        </widget>
+       <widget class="QPushButton" name="btnSelectFiles">
+        <property name="text">
+         <string>Seleccionar archivos ...</string>
+        </property>
+       </widget>
       </item>
       <item>
-        <layout name="horizontalLayoutButtons" class="QHBoxLayout">
-          <item>
-            <widget name="btnRun" class="QPushButton">
-              <property name="text">
-                <string>Ejecutar</string>
-              </property>
-            </widget>
-          </item>
-          <item>
-            <widget name="btnClose" class="QPushButton">
-              <property name="text">
-                <string>Cerrar</string>
-              </property>
-            </widget>
-          </item>
-          <item>
-            <widget name="btnSave" class="QPushButton">
-              <property name="text">
-                <string>Guardar</string>
-              </property>
-            </widget>
-          </item>
-        </layout>
+       <widget class="QListWidget" name="listFiles"/>
       </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="horizontalLayoutButtons">
+     <item>
+      <widget class="QPushButton" name="btnRunSave">
+       <property name="text">
+        <string>Ejecutar y Guardar</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="btnClose">
+       <property name="text">
+        <string>Cerrar</string>
+       </property>
+      </widget>
+     </item>
     </layout>
-  </widget>
-  <resources/>
-  <connections/>
+   </item>
+  </layout>
+ <property name="styleSheet"><string>* { font-size: 12pt; }</string></property></widget>
+ <resources/>
+ <connections/>
 </ui>

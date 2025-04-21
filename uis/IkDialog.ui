@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>IkDialog</class>
+ <widget class="QDialog" name="IkDialog">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>570</width>
+    <height>428</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>IMU Cinemática inversa</string>
+  </property>
+  <layout class="QVBoxLayout" name="verticalLayout">
+   <item>
+    <widget class="QGroupBox" name="groupBox_modelo">
+     <property name="title">
+      <string>Modelo calibrado</string>
+     </property>
+     <layout class="QVBoxLayout" name="layout_modelo">
+      <item>
+       <layout class="QHBoxLayout" name="layout_modelo">
+        <item>
+         <widget class="QLineEdit" name="lineEditModelo"/>
+        </item>
+        <item>
+         <widget class="QPushButton" name="btnModelo">
+          <property name="text">
+           <string/>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QGroupBox" name="groupBox_transform">
+     <property name="title">
+      <string>Transformación de datos</string>
+     </property>
+     <layout class="QVBoxLayout" name="layout_transform">
+      <item>
+       <widget class="QLabel" name="labelEuler">
+        <property name="text">
+         <string>Orden de ángulos de Euler fijos espaciados (XYZ) desde el espacio DOT IMU hasta el espacio openSIM</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="layout_rot">
+        <item>
+         <widget class="QLabel" name="labelRot">
+          <property name="text">
+           <string>Rotaciones X, Y, Z (grados)</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QComboBox" name="comboRotX"/>
+        </item>
+        <item>
+         <widget class="QComboBox" name="comboRotY"/>
+        </item>
+        <item>
+         <widget class="QComboBox" name="comboRotZ"/>
+        </item>
+       </layout>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QGroupBox" name="groupBox_ik">
+     <property name="title">
+      <string>Prueba de IK</string>
+     </property>
+     <layout class="QVBoxLayout" name="layout_ik">
+      <item>
+       <widget class="QLabel" name="labelArchivoIK">
+        <property name="text">
+         <string>Archivo de orientación del sensor (cuaterniones)</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="layout_lineEditArchivoIK">
+        <item>
+         <widget class="QLineEdit" name="lineEditArchivoIK"/>
+        </item>
+        <item>
+         <widget class="QPushButton" name="btnArchivoIK">
+          <property name="text">
+           <string>...</string>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="layout_time">
+        <item>
+         <widget class="QLabel" name="label_lineEditTiempoInicio">
+          <property name="text">
+           <string>Intervalo de tiempo</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLineEdit" name="lineEditTiempoInicio"/>
+        </item>
+        <item>
+         <widget class="QLabel" name="label_lineEditTiempoFin">
+          <property name="text">
+           <string>to</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLineEdit" name="lineEditTiempoFin"/>
+        </item>
+       </layout>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="layout_rango_checkbox">
+        <item>
+         <widget class="QLabel" name="labelRango">
+          <property name="text">
+           <string>Rango de tiempo máximo:</string>
+          </property>
+         </widget>
+        </item>
+        <item alignment="Qt::AlignRight">
+         <widget class="QCheckBox" name="checkBoxVisualizar">
+          <property name="text">
+           <string>¿Visualizar IK?</string>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QGroupBox" name="groupBox_salida">
+     <property name="title">
+      <string>Salida</string>
+     </property>
+     <layout class="QVBoxLayout" name="layout_salida">
+      <item>
+       <layout class="QHBoxLayout" name="layout_salida">
+        <item>
+         <widget class="QLabel" name="labelDirectorio">
+          <property name="text">
+           <string>Directorio de salida</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLineEdit" name="lineEditSalida"/>
+        </item>
+        <item>
+         <widget class="QPushButton" name="btnSeleccionarDirectorio">
+          <property name="text">
+           <string/>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="layout_btns">
+     <item>
+      <widget class="QPushButton" name="btnRunIK">
+       <property name="text">
+        <string>Ejecutar</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="btnClose">
+       <property name="text">
+        <string>Cerrar</string>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

@@ -24,9 +24,9 @@ class CsvConvertDialog(QDialog):
 
         # Connect buttons
         self.btnSelectFiles.clicked.connect(lambda: self.select_files("*.csv"))
-        self.btnRun.clicked.connect(self.convert_csvs)
         self.btnClose.clicked.connect(self.close)
-        self.btnSave.clicked.connect(lambda: self.export_opensim("sto"))
+        self.btnRunSave.clicked.connect(self.execute_and_save)  # Combined button
+
 
     def select_files(self, file_extension):
         # Try once: attempt with preferred start directory
@@ -47,43 +47,6 @@ class CsvConvertDialog(QDialog):
                 return  # ❌ user canceled — don't open another dialog
 
         print("⚠️ No files selected.")
-
-    def convert_csvs(self):
-        if not self.paths:
-            print("⚠️ No files to convert.")
-            return
-
-        self.btnRun.setEnabled(False)
-        self.readFiles = [len(pd.read_csv(p, skiprows=11)) for p in self.paths]
-        self.minRows = min(self.readFiles)
-        self.minRecordingLengthSecs = math.floor(self.minRows / 60)
-        self.btnRun.setEnabled(True)
-
-    def export_opensim(self, file_type="sto"):
-        if not all([self.paths, self.minRows, self.minRecordingLengthSecs]):
-            print("⚠️ Missing data to export.")
-            return
-
-        save_path, _ = QFileDialog.getSaveFileName(
-            self, "Exportar", "", "Storage Files (*.sto)")
-        if not save_path:
-            return
-
-        column_names = ["time"]
-        total_data = []
-
-        for file in self.paths:
-            df = pd.read_csv(file, header=10)
-            total_data.append(df.loc[0:self.minRows]
-                              [['Quat_W', 'Quat_X', 'Quat_Y', 'Quat_Z']])
-            column_names.append(self.get_imu_label(file))
-
-        combined_df = pd.concat(total_data, axis=1)
-        time_vector = np.arange(0, self.minRows, 0.0167)[:self.minRows]
-        final_df = pd.concat(
-            [pd.DataFrame(time_vector, columns=["time"]), combined_df], axis=1)
-
-        self.write_sto_file(save_path, final_df, column_names)
 
     def get_imu_label(self, filepath):
         try:
@@ -107,15 +70,51 @@ class CsvConvertDialog(QDialog):
 
     def write_sto_file(self, path, df, columns):
         with open(path, "w") as file:
-            file.write(
-                "DataRate=60.00\nDataType=Quaternion\nversion=3\nOpenSimVersion=4.5\nendheader\n")
+            file.write("DataRate=60.00\nDataType=Quaternion\nversion=3\nOpenSimVersion=4.5\nendheader\n")
             file.write("\t".join(columns) + "\n")
 
+            imu_count = len(columns) - 1  # minus time column
             for _, row in df.iterrows():
-                line_parts = []
-                for i, val in enumerate(row):
-                    if i % 4 == 0 or i == len(row) - 1:
-                        line_parts.append(f"{val}")
-                    else:
-                        line_parts.append(f"{val},")
-                file.write("".join(line_parts) + "\n")
+                line = [f"{row[0]}"]  # time
+                for imu_idx in range(imu_count):
+                    base = 1 + imu_idx * 4
+                    imu_data = ",".join(str(row[base + j]) for j in range(4))
+                    line.append(imu_data)
+                file.write("\t".join(line) + "\n")
+                
+    def execute_and_save(self):
+        if not self.paths:
+            print("⚠️ No files selected.")
+            return
+
+        # Step 1: Convert
+        self.btnRunSave.setEnabled(False)
+        self.readFiles = [len(pd.read_csv(p, skiprows=11)) for p in self.paths]
+        self.minRows = min(self.readFiles)
+        self.minRecordingLengthSecs = math.floor(self.minRows / 60)
+
+        # Step 2: Prompt for save location
+        save_path, _ = QFileDialog.getSaveFileName(
+            self, "Exportar", "", "Storage Files (*.sto)")
+        if not save_path:
+            self.btnRunSave.setEnabled(True)
+            return
+
+        # Step 3: Prepare data
+        column_names = ["time"]
+        total_data = []
+
+        for file in self.paths:
+            df = pd.read_csv(file, header=10)
+            total_data.append(df.loc[0:self.minRows][['Quat_W', 'Quat_X', 'Quat_Y', 'Quat_Z']])
+            column_names.append(self.get_imu_label(file))
+
+        combined_df = pd.concat(total_data, axis=1)
+        time_vector = np.arange(0, self.minRows, 0.0167)[:self.minRows]
+        final_df = pd.concat([pd.DataFrame(time_vector, columns=["time"]), combined_df], axis=1)
+
+        # Step 4: Save
+        self.write_sto_file(save_path, final_df, column_names)
+        self.btnRunSave.setEnabled(True)
+
+

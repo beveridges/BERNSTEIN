@@ -64,8 +64,9 @@ def setup(self):
     # CALLBACKS
     self.load_DOT_csv_action.triggered.connect(self.csv_converter)
     self.importDOTmot_action.triggered.connect(self.load_dot_mot)
-    self.tools_menu.imuPlacer_action.triggered.connect(self.imu_placer)
-    self.tools_menu.imuIK_action.triggered.connect(self.imu_ik)
+    self.tools_menu.imuPlacer_action.triggered.connect(
+        self.open_imu_positioning_dialog)
+    self.tools_menu.imuIK_action.triggered.connect(self.show_ik_dialog)
 
     # self.tools_menu.imuPlacer_imuIK_action.triggered.connect(
     #     self.imu_placer_imu_ik)
