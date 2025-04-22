@@ -1,4 +1,4 @@
-<?xml version='1.0' encoding='UTF-8'?>
+<?xml version="1.0" encoding="UTF-8"?>
 <ui version="4.0">
  <class>IMUPositioningDialog</class>
  <widget class="QDialog" name="IMUPositioningDialog">
@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>640</width>
-    <height>345</height>
+    <width>739</width>
+    <height>373</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -16,6 +16,11 @@
   <layout class="QVBoxLayout" name="verticalLayout">
    <item>
     <widget class="QGroupBox" name="groupArchivoModelo">
+     <property name="font">
+      <font>
+       <pointsize>12</pointsize>
+      </font>
+     </property>
      <property name="title">
       <string>Archivo de modelo</string>
      </property>
@@ -24,13 +29,24 @@
        <layout class="QHBoxLayout">
         <item>
          <widget class="QLabel" name="label_lineEditModelPath">
+          <property name="font">
+           <font>
+            <pointsize>12</pointsize>
+           </font>
+          </property>
           <property name="text">
            <string>Modelo</string>
           </property>
-         <property name="font"><font><pointsize>12</pointsize></font></property></widget>
+         </widget>
         </item>
         <item>
-         <widget class="QLineEdit" name="lineEditModelPath"><property name="font"><font><pointsize>12</pointsize></font></property></widget>
+         <widget class="QLineEdit" name="lineEditModelPath">
+          <property name="font">
+           <font>
+            <pointsize>12</pointsize>
+           </font>
+          </property>
+         </widget>
         </item>
         <item>
          <widget class="QPushButton" name="pushButtonModel">
@@ -40,21 +56,31 @@
             <height>0</height>
            </size>
           </property>
+          <property name="font">
+           <font>
+            <pointsize>12</pointsize>
+           </font>
+          </property>
           <property name="toolTip">
            <string>abrir modelo</string>
           </property>
           <property name="text">
            <string/>
           </property>
-         <property name="font"><font><pointsize>12</pointsize></font></property></widget>
+         </widget>
         </item>
        </layout>
       </item>
      </layout>
-    <property name="font"><font><pointsize>12</pointsize></font></property></widget>
+    </widget>
    </item>
    <item>
     <widget class="QGroupBox" name="groupOrientacion">
+     <property name="font">
+      <font>
+       <pointsize>12</pointsize>
+      </font>
+     </property>
      <property name="title">
       <string>Datos de orientación y transformación de la IMU</string>
      </property>
@@ -63,21 +89,37 @@
        <layout class="QHBoxLayout">
         <item>
          <widget class="QLabel" name="label_lineEditPosePath">
+          <property name="font">
+           <font>
+            <pointsize>12</pointsize>
+           </font>
+          </property>
           <property name="text">
            <string>Archivo de orientación en pose de colocación (quieto)</string>
           </property>
-         <property name="font"><font><pointsize>12</pointsize></font></property></widget>
+         </widget>
         </item>
         <item>
-         <widget class="QLineEdit" name="lineEditPosePath"><property name="font"><font><pointsize>12</pointsize></font></property></widget>
+         <widget class="QLineEdit" name="lineEditPosePath">
+          <property name="font">
+           <font>
+            <pointsize>12</pointsize>
+           </font>
+          </property>
+         </widget>
         </item>
         <item>
-         <widget class="QPushButton" name="pushButton">
+         <widget class="QPushButton" name="pushButtonOrientation">
           <property name="minimumSize">
            <size>
             <width>0</width>
             <height>0</height>
            </size>
+          </property>
+          <property name="font">
+           <font>
+            <pointsize>12</pointsize>
+           </font>
           </property>
           <property name="toolTip">
            <string>abrir quieto archivo</string>
@@ -85,42 +127,75 @@
           <property name="text">
            <string/>
           </property>
-         <property name="font"><font><pointsize>12</pointsize></font></property></widget>
+         </widget>
         </item>
        </layout>
       </item>
       <item>
        <widget class="QLabel" name="labelEulerDesc">
+        <property name="font">
+         <font>
+          <pointsize>12</pointsize>
+         </font>
+        </property>
         <property name="text">
          <string>Orden de ángulos de Euler fijos espaciados (XYZ) desde el espacio DOT IMU hasta el espacio openSIM</string>
         </property>
-       <property name="font"><font><pointsize>12</pointsize></font></property></widget>
+       </widget>
       </item>
       <item>
        <layout class="QHBoxLayout" name="rotationLayout">
         <item>
          <widget class="QLabel" name="labelEuler">
+          <property name="font">
+           <font>
+            <pointsize>12</pointsize>
+           </font>
+          </property>
           <property name="text">
            <string>Rotaciones X, Y, Z (grados)</string>
           </property>
-         <property name="font"><font><pointsize>12</pointsize></font></property></widget>
+         </widget>
         </item>
         <item>
-         <widget class="QComboBox" name="comboBoxX"><property name="font"><font><pointsize>12</pointsize></font></property></widget>
+         <widget class="QComboBox" name="comboBoxX">
+          <property name="font">
+           <font>
+            <pointsize>12</pointsize>
+           </font>
+          </property>
+         </widget>
         </item>
         <item>
-         <widget class="QComboBox" name="comboBoxY"><property name="font"><font><pointsize>12</pointsize></font></property></widget>
+         <widget class="QComboBox" name="comboBoxY">
+          <property name="font">
+           <font>
+            <pointsize>12</pointsize>
+           </font>
+          </property>
+         </widget>
         </item>
         <item>
-         <widget class="QComboBox" name="comboBoxZ"><property name="font"><font><pointsize>12</pointsize></font></property></widget>
+         <widget class="QComboBox" name="comboBoxZ">
+          <property name="font">
+           <font>
+            <pointsize>12</pointsize>
+           </font>
+          </property>
+         </widget>
         </item>
        </layout>
       </item>
      </layout>
-    <property name="font"><font><pointsize>12</pointsize></font></property></widget>
+    </widget>
    </item>
    <item>
     <widget class="QGroupBox" name="groupColocacion">
+     <property name="font">
+      <font>
+       <pointsize>12</pointsize>
+      </font>
+     </property>
      <property name="title">
       <string>Colocación de IMU/corrección de rumbo (opcional)</string>
      </property>
@@ -129,46 +204,84 @@
        <layout class="QHBoxLayout">
         <item>
          <widget class="QLabel" name="label_lineEditAlign">
+          <property name="font">
+           <font>
+            <pointsize>12</pointsize>
+           </font>
+          </property>
           <property name="text">
            <string>Alinear IMU (nombre, eje)</string>
           </property>
-         <property name="font"><font><pointsize>12</pointsize></font></property></widget>
+         </widget>
         </item>
         <item>
-         <widget class="QComboBox" name="comboBoxAlign"><property name="font"><font><pointsize>12</pointsize></font></property></widget>
+         <widget class="QComboBox" name="comboBoxAlign">
+          <property name="font">
+           <font>
+            <pointsize>12</pointsize>
+           </font>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QComboBox" name="comboBoxAxis">
+          <property name="minimumSize">
+           <size>
+            <width>0</width>
+            <height>0</height>
+           </size>
+          </property>
+          <property name="font">
+           <font>
+            <pointsize>12</pointsize>
+           </font>
+          </property>
+         </widget>
         </item>
        </layout>
       </item>
-      <item>
-       <widget class="QComboBox" name="comboBoxAxis">
-        <property name="minimumSize">
-         <size>
-          <width>0</width>
-          <height>0</height>
-         </size>
-        </property>
-       <property name="font"><font><pointsize>12</pointsize></font></property></widget>
-      </item>
      </layout>
-    <property name="font"><font><pointsize>12</pointsize></font></property></widget>
+    </widget>
    </item>
    <item>
     <layout class="QHBoxLayout" name="layoutButtons">
      <item>
       <widget class="QPushButton" name="btnRunAndSave">
+       <property name="font">
+        <font>
+         <pointsize>12</pointsize>
+        </font>
+       </property>
        <property name="text">
         <string>Ejecutar y Guardar</string>
        </property>
-      <property name="font"><font><pointsize>12</pointsize></font></property></widget>
+      </widget>
      </item>
      <item>
       <widget class="QPushButton" name="btnClose">
+       <property name="font">
+        <font>
+         <pointsize>12</pointsize>
+        </font>
+       </property>
        <property name="text">
         <string>Cerrar</string>
        </property>
-      <property name="font"><font><pointsize>12</pointsize></font></property></widget>
+      </widget>
      </item>
     </layout>
+   </item>
+   <item>
+    <widget class="QProgressBar" name="progressBarPlacement">
+     <property name="font">
+      <font>
+       <pointsize>12</pointsize>
+      </font>
+     </property>
+     <property name="value">
+      <number>0</number>
+     </property>
+    </widget>
    </item>
   </layout>
  </widget>

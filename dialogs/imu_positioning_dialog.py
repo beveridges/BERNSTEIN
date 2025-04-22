@@ -1,99 +1,68 @@
-from PyQt5.QtWidgets import QDialog, QFileDialog, QMessageBox
-from PyQt5.QtGui import QIcon
-from PyQt5 import uic
 import os
 import logging
+from PyQt5.QtWidgets import QDialog, QFileDialog, QMessageBox
+from PyQt5 import uic
 import pandas as pd
-
 
 from opensense.opensense_calibrate_model import opensense_calibrate_model
 from utilities.workers import Worker
-
-
-class ApplicationWindow:
-    @staticmethod
-    def read_sto_header(path):
-        try:
-            with open(path, 'r') as f:
-                for i, line in enumerate(f):
-                    if 'endheader' in line:
-                        break
-                header_row = i + 1
-            df = pd.read_csv(path, sep='\t', skiprows=header_row)
-            columns = list(df.columns)
-            return [col for col in columns if col.lower() != "time"]
-        except Exception as e:
-            print(f"Error reading STO header: {e}")
-            return []
 
 
 class ImuPositioningDialog(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
 
+        # Load the UI
         uic.loadUi(os.path.join(os.path.dirname(__file__),
                    "../uis/IMUPositioningDialog.ui"), self)
-        self.setWindowTitle("Posicionamiento de IMU")
-        self.setWindowIcon(QIcon('./resources/images/dot.png'))
 
-        self.model_name_path = None
-        self.orientation_file_path = None
-        self.paths = {}
+        # Populate dropdowns and set default values
+        self.comboBoxAxis.addItems(["x", "y", "z", "-x", "-y", "-z"])
+        self.comboBoxAxis.setCurrentText("x")
+        self.comboBoxX.addItems(
+            ["-270", "-180", "-90", "0", "90", "180", "270", "360"])
+        self.comboBoxY.addItems(
+            ["-270", "-180", "-90", "0", "90", "180", "270", "360"])
+        self.comboBoxZ.addItems(
+            ["-270", "-180", "-90", "0", "90", "180", "270", "360"])
+
+        self.comboBoxX.setCurrentText("-90")
+        self.comboBoxY.setCurrentText("0")
+        self.comboBoxZ.setCurrentText("0")
+
+        # Get the parent's threadpool if available
         self.prnt_thrdpl = getattr(parent, "threadpool", None)
 
-        # Clear all dropdowns
-        self.comboBoxAlign.clear()
-        self.comboBoxAxis.clear()
-        self.comboBoxX.clear()
-        self.comboBoxY.clear()
-        self.comboBoxZ.clear()
-
-        # Button connections
+        # Connect buttons
+        self.pushButtonModel.clicked.connect(self.browse_model)
+        self.pushButtonOrientation.clicked.connect(self.browse_pose)
         self.btnRunAndSave.clicked.connect(self.run_and_save)
         self.btnClose.clicked.connect(self.close)
-        self.pushButtonModel.clicked.connect(
-            lambda: self.select_file("*.osim"))
-        self.pushButton.clicked.connect(self.select_orientation_file)
 
-    def select_file(self, ext):
-        file_filter = f"{ext} files ({ext})"
-        caption = "abrir modelo" if ext == "*.osim" else "abrir archivo quieto"
-        path, _ = QFileDialog.getOpenFileName(self, caption, "", file_filter)
-        if path:
-            self.lineEditModelPath.setText(path)
-            self.model_name_path = path
+    @staticmethod
+    def read_sto_header(path_to_sto):
+        hr = pd.read_csv(path_to_sto, nrows=1, header=5, sep='\t')
+        return hr.drop('time', axis=1)
 
-    def select_orientation_file(self):
-        path, _ = QFileDialog.getOpenFileName(
-            self, "abrir archivo quieto de orientación", "", "*.sto files (*.sto)")
-        if path:
-            self.lineEditPosePath.setText(path)
-            self.orientation_file_path = path
+    def browse_model(self):
+        file_path, _ = QFileDialog.getOpenFileName(
+            self, "Seleccionar archivo de modelo", "", "Archivos .osim (*.osim)")
+        if file_path:
+            self.lineEditModelPath.setText(file_path)
 
-            # Populate comboBoxAlign
-            imu_labels = ApplicationWindow.read_sto_header(path)
-            self.comboBoxAlign.clear()
-            self.comboBoxAlign.addItems(imu_labels)
-
-            if "torso_imu" in imu_labels:
-                self.comboBoxAlign.setCurrentText("torso_imu")
-
-            # Set axis and rotations
-            self.comboBoxAxis.clear()
-            self.comboBoxAxis.addItems(["x", "y", "z"])
-            self.comboBoxAxis.setCurrentText("z")
-
-            self.comboBoxX.clear()
-            self.comboBoxX.addItems(["-90", "-45", "0", "45", "90"])
-            self.comboBoxY.clear()
-            self.comboBoxY.addItems(["-90", "-45", "0", "45", "90"])
-            self.comboBoxZ.clear()
-            self.comboBoxZ.addItems(["-90", "-45", "0", "45", "90"])
-            self.comboBoxX.setCurrentText("-90")
-            self.comboBoxY.setCurrentText("0")
-            self.comboBoxZ.setCurrentText("0")
+    def browse_pose(self):
+        file_path, _ = QFileDialog.getOpenFileName(
+            self, "Seleccionar archivo de orientación", "", "Archivos .sto (*.sto)")
+        self.comboBoxAlign.addItems(self.read_sto_header(file_path))
+        # Try to set current item to "torso_imu" if it exists
+        index = self.comboBoxAlign.findText("torso_imu")
+        if index != -1:
+            self.comboBoxAlign.setCurrentIndex(index)
+        if file_path:
+            self.lineEditPosePath.setText(file_path)
 
     def run_and_save(self):
+        self.progressBarPlacement.setValue(10)
         if not self.lineEditModelPath.text() or not self.lineEditPosePath.text():
             QMessageBox.warning(
                 self, "Faltan archivos", "Selecciona el modelo y el archivo de orientación.")
@@ -101,18 +70,13 @@ class ImuPositioningDialog(QDialog):
 
         input_model = self.lineEditModelPath.text()
         base_name = os.path.splitext(os.path.basename(input_model))[0]
-        default_name = base_name + "_calibrado.osim"
-        default_path = os.path.join(os.path.dirname(input_model), default_name)
-
-        save_path, _ = QFileDialog.getSaveFileName(
-            self, "Guardar modelo calibrado", default_path, "Modelos OpenSim (*.osim)")
-        if not save_path:
-            return
+        output_model_path = os.path.join(os.path.dirname(
+            input_model), base_name + "_calibrated.osim")
 
         self.paths = {
-            "model_path": self.lineEditModelPath.text(),
+            "model_path": input_model,
             "orientation_path": self.lineEditPosePath.text(),
-            "output_model_path": save_path,
+            "output_model_path": output_model_path,
             "placement": {
                 "name": self.comboBoxAlign.currentText(),
                 "axis": self.comboBoxAxis.currentText()
@@ -124,8 +88,33 @@ class ImuPositioningDialog(QDialog):
             ]
         }
 
-        logging.info("Lanzando calibración de modelo IMU...")
+        logging.info("Lanzando calibración...")
         self.thread_worker = Worker(
             lambda: opensense_calibrate_model(self.paths))
+
         if self.prnt_thrdpl:
+            self.thread_worker.signals.result.connect(self.calibration_done)
+            self.thread_worker.signals.error.connect(self.calibration_error)
             self.prnt_thrdpl.start(self.thread_worker)
+        else:
+            result = opensense_calibrate_model(self.paths)
+            self.calibration_done(result)
+
+    def calibration_done(self, model):
+        self.progressBarPlacement.setValue(90)
+        if not model:
+            self.progressBarPlacement.setValue(0)
+            QMessageBox.critical(
+                self, "Error", "❌ La calibración no generó ningún modelo.")
+            return
+        try:
+            model.printToXML(self.paths["output_model_path"])
+            self.progressBarPlacement.setValue(100)
+            QMessageBox.information(
+                self, "Completado", f"✅ Modelo calibrado guardado:{self.paths['output_model_path']}")
+        except Exception as e:
+            self.progressBarPlacement.setValue(0)
+            QMessageBox.critical(self, "Error al guardar", str(e))
+
+    def calibration_error(self, exc):
+        QMessageBox.critical(self, "Error de calibración", f"❌ Error:{exc}")
