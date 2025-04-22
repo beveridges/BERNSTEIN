@@ -1,4 +1,4 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="UTF-8"?>
 <ui version="4.0">
  <class>NewMeasurementDialog</class>
  <widget class="QDialog" name="NewMeasurementDialog">
@@ -251,8 +251,36 @@
      </property>
     </widget>
    </item>
-   <item row="13" column="0" colspan="2"><layout class="QHBoxLayout" name="layoutGuardarCerrar"><item><widget class="QPushButton" name="btnCrearPrueba"><property name="text"><string>Guardar</string></property><property name="font"><font><pointsize>12</pointsize></font></property></widget></item><item><widget class="QPushButton" name="btnCerrar"><property name="text"><string>Cerrar</string></property><property name="font"><font><pointsize>12</pointsize></font></property></widget></item></layout></item></layout>
+   <item row="13" column="0" colspan="2">
+    <layout class="QHBoxLayout" name="layoutGuardarCerrar">
+     <item>
+      <widget class="QPushButton" name="btnCrearPrueba">
+       <property name="font">
+        <font>
+         <pointsize>12</pointsize>
+        </font>
+       </property>
+       <property name="text">
+        <string>Guardar y Cerrar</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="btnCancelar">
+       <property name="font">
+        <font>
+         <pointsize>12</pointsize>
+        </font>
+       </property>
+       <property name="text">
+        <string>Cancelar</string>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+  </layout>
  </widget>
- <resources />
- <connections />
+ <resources/>
+ <connections/>
 </ui>

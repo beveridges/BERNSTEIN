@@ -1790,6 +1790,12 @@ background-repeat: no-repeat;
          </item>
          <item row="0" column="0">
           <widget class="QGroupBox" name="un_clic">
+           <property name="minimumSize">
+            <size>
+             <width>0</width>
+             <height>280</height>
+            </size>
+           </property>
            <property name="font">
             <font>
              <family>Helvetica</family>
@@ -1797,9 +1803,31 @@ background-repeat: no-repeat;
             </font>
            </property>
            <property name="title">
-            <string>Un clic</string>
+            <string>Acceso directo</string>
            </property>
            <layout class="QGridLayout" name="gridLayout_8">
+            <item row="1" column="0">
+             <widget class="QPushButton" name="pushButtonTEST">
+              <property name="minimumSize">
+               <size>
+                <width>0</width>
+                <height>95</height>
+               </size>
+              </property>
+              <property name="maximumSize">
+               <size>
+                <width>16777215</width>
+                <height>80</height>
+               </size>
+              </property>
+              <property name="styleSheet">
+               <string notr="true">background-color: white</string>
+              </property>
+              <property name="text">
+               <string/>
+              </property>
+             </widget>
+            </item>
             <item row="0" column="0">
              <widget class="QPushButton" name="btn_one_button">
               <property name="sizePolicy">
@@ -1835,25 +1863,6 @@ background-repeat: no-repeat;
              </widget>
             </item>
            </layout>
-          </widget>
-         </item>
-         <item row="1" column="0">
-          <widget class="QPushButton" name="pushButtonTEST">
-           <property name="minimumSize">
-            <size>
-             <width>0</width>
-             <height>80</height>
-            </size>
-           </property>
-           <property name="maximumSize">
-            <size>
-             <width>16777215</width>
-             <height>80</height>
-            </size>
-           </property>
-           <property name="text">
-            <string>PushButton</string>
-           </property>
           </widget>
          </item>
         </layout>

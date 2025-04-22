@@ -1,19 +1,12 @@
 from PyQt5.QtGui import QFont
 import random
-from database.db import get_connection  # use your connection setup
 from PyQt5.QtCore import QDate
 from PyQt5 import uic
 from PyQt5.QtWidgets import QDialog, QMessageBox
 import os
 from random import choice, randint
 from datetime import date, timedelta
-
-'''
-- Minumum information to create patient
-- DEBUG mode environment variable
-
-'''
-
+import sqlite3
 
 DEBUG_MODE = True  # Set to False in production
 
@@ -26,6 +19,10 @@ class NewPatientDialog(QDialog):
             __file__), "../uis/NewPatientDialog.ui")
         uic.loadUi(ui_path, self)
 
+        # Get database selection from parent dialog
+        self.selected_db = parent.databaseComboBox.currentText(
+        ) if parent and hasattr(parent, "databaseComboBox") else "SQLite"
+
         if hasattr(self, "btnSimulate"):
             if DEBUG_MODE:
                 self.btnSimulate.clicked.connect(self.simulate_data)
@@ -36,35 +33,39 @@ class NewPatientDialog(QDialog):
         self.btnGuardar.clicked.connect(self.insert_patient)
         self.btnCancelar.clicked.connect(self.close)
 
+    def get_selected_connection(self):
+        if self.selected_db == "MySQL":
+            from database.db import get_connection
+            return get_connection(), "mysql"
+        else:
+            db_path = os.path.join(os.path.dirname(
+                __file__), ".././sqlite/bmcdatabase.db")
+            conn = sqlite3.connect(db_path)
+            conn.row_factory = sqlite3.Row
+            return conn, "sqlite"
+
     def insert_patient(self):
+        conn = None
         try:
-            conn = get_connection()
+            conn, db_type = self.get_selected_connection()
             cursor = conn.cursor()
 
             if DEBUG_MODE:
-                # Force a reusable ID 1–10 for testing
                 forced_id = (random.randint(1, 10))
-                insert_query = """
-                    REPLACE INTO Pacientes (
-                        paciente_id, cedula, apellido_1, apellido_2, nombre,
-                        fecha_de_nacimiento, genero, correo_electronico,
-                        telefono, direccion, municipio, cuidad,
-                        consentimiento_informado, barrio, comuna
-                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
-                """
+                prefix = "REPLACE"
+                id_field = "paciente_id,"
+                placeholders = ",".join(
+                    ["?"] * 15) if db_type == "sqlite" else ",".join(["%s"] * 15)
+                values = [forced_id]
             else:
-                # Production: let MySQL assign an auto-increment ID
                 forced_id = None
-                insert_query = """
-                    INSERT INTO Pacientes (
-                        cedula, apellido_1, apellido_2, nombre,
-                        fecha_de_nacimiento, genero, correo_electronico,
-                        telefono, direccion, municipio, cuidad,
-                        consentimiento_informado, barrio, comuna
-                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
-                """
+                prefix = "INSERT"
+                id_field = ""
+                placeholders = ",".join(
+                    ["?"] * 14) if db_type == "sqlite" else ",".join(["%s"] * 14)
+                values = []
 
-            values = [
+            values += [
                 self.inputCedula.text(),
                 self.inputApellido1.text(),
                 self.inputApellido2.text(),
@@ -81,8 +82,15 @@ class NewPatientDialog(QDialog):
                 self.inputComuna.currentText(),
             ]
 
-            if DEBUG_MODE:
-                values = [forced_id] + values
+            insert_query = f"""
+                {prefix} INTO Pacientes (
+                    {id_field}
+                    cedula, apellido_1, apellido_2, nombre,
+                    fecha_de_nacimiento, genero, correo_electronico,
+                    telefono, direccion, municipio, cuidad,
+                    consentimiento_informado, barrio, comuna
+                ) VALUES ({placeholders})
+            """
 
             cursor.execute(insert_query, values)
             conn.commit()
@@ -90,7 +98,6 @@ class NewPatientDialog(QDialog):
             if not DEBUG_MODE:
                 forced_id = cursor.lastrowid
 
-            # Success message with large font
             msg = QMessageBox(self)
             msg.setWindowTitle("Paciente agregado")
             msg.setText(
@@ -106,9 +113,11 @@ class NewPatientDialog(QDialog):
             QMessageBox.critical(
                 self, "Error", f"❌ No se pudo registrar el paciente:\n{str(e)}")
         finally:
-            if conn and conn.is_connected():
-                cursor.close()
-                conn.close()
+            if conn:
+                try:
+                    conn.close()
+                except:
+                    pass
 
     def simulate_data(self):
         nombres = ["Laura", "Carlos", "María", "Andrés", "Luisa"]
@@ -117,7 +126,6 @@ class NewPatientDialog(QDialog):
         ciudades = ["Medellín", "Itagüí", "Sabaneta"]
         generos = ["Hombre", "Mujer", "Otro"]
 
-        # Barrio↔Comuna mapping
         barrio_comuna_map = {
             "Laureles": "Laureles-Estadio",
             "El Poblado": "El Poblado",
@@ -129,7 +137,6 @@ class NewPatientDialog(QDialog):
         barrio = choice(list(barrio_comuna_map.keys()))
         comuna = barrio_comuna_map[barrio]
 
-        # Cédula must start with 00
         cedula_body = str(randint(1000000, 9999999))
         self.inputCedula.setText(f"99{cedula_body}")
         self.inputNombre.setText(choice(nombres))
@@ -137,12 +144,12 @@ class NewPatientDialog(QDialog):
         self.inputApellido2.setText(choice(apellidos))
 
         birthdate = date(1980, 1, 1) + timedelta(days=randint(0, 14000))
-        self.inputFechaNacimiento.setDate(birthdate)
+        self.inputFechaNacimiento.setDate(
+            QDate(birthdate.year, birthdate.month, birthdate.day))
 
         genero = choice(generos)
-        for option in generos:
-            if self.inputGenero.findText(option) == -1:
-                self.inputGenero.addItem(option)
+        if self.inputGenero.findText(genero) == -1:
+            self.inputGenero.addItem(genero)
         self.inputGenero.setCurrentText(genero)
 
         self.inputCorreo.setText(
@@ -153,9 +160,6 @@ class NewPatientDialog(QDialog):
             f"Calle {randint(10,90)} #{randint(1,50)}-{randint(1,30)}")
         self.inputMunicipio.setText(choice(municipios))
         self.inputCiudad.setText(choice(ciudades))
-        # Barrio/Comuna mapping
-        barrio = choice(list(barrio_comuna_map.keys()))
-        comuna = barrio_comuna_map[barrio]
 
         if self.inputBarrio.findText(barrio) == -1:
             self.inputBarrio.addItem(barrio)

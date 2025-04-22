@@ -3,10 +3,12 @@
 PatientDialog class with dynamic column header visibility.
 """
 
+import sqlite3
 import os
 from PyQt5.QtWidgets import (
     QDialog, QTableWidgetItem, QCheckBox, QWidget, QHBoxLayout, QMessageBox
 )
+from PyQt5.QtWidgets import QComboBox
 from PyQt5.QtCore import Qt, QDate
 from PyQt5 import uic
 
@@ -28,9 +30,22 @@ class PatientDialog(QDialog):
         self.pushButtonSearch.clicked.connect(self.search_patients)
         self.pushButtonCreate.clicked.connect(self.open_new_patient_dialog)
         self.pushButtonNewSeries.clicked.connect(self.open_new_series_dialog)
+        self.pushButtonClearPatient.clicked.connect(self.clear_patient_tables)
+        self.tableWidgetPatients.cellClicked.connect(
+            self.on_tableWidgetPatients_cellClicked)
 
-        self.tableWidgetPatients.horizontalHeader().setVisible(False)
-        self.tableWidgetSeries.horizontalHeader().setVisible(False)
+        self.databaseComboBox.addItems(["MySQL", "SQLite"])
+        self.databaseComboBox.setCurrentText("SQLite")
+
+    def get_selected_connection(self):
+        db_choice = self.databaseComboBox.currentText()
+        if db_choice == "MySQL":
+            from database.db import get_connection
+            return get_connection(), "mysql"
+        else:
+            conn = sqlite3.connect("./sqlite/bmcdatabase.db")
+            conn.row_factory = sqlite3.Row
+            return conn, "sqlite"
 
     def search_patients(self):
         paciente_id = self.lineEditPatientID.text().strip()
@@ -40,16 +55,28 @@ class PatientDialog(QDialog):
                                 "Please enter a Patient ID.")
             return
 
-        conn = get_connection()
-        cursor = conn.cursor(dictionary=True)
+        conn, db_type = self.get_selected_connection()
+        cursor = conn.cursor()
 
-        query = """
-        SELECT paciente_id, nombre, cedula, fecha_de_nacimiento, created_at, updated_at
-        FROM Pacientes
-        WHERE paciente_id = %s
-        """
-        cursor.execute(query, (paciente_id,))
+        if paciente_id == "*":
+            query = """
+            SELECT paciente_id, nombre, cedula, fecha_de_nacimiento, created_at, updated_at
+            FROM Pacientes
+            ORDER BY paciente_id DESC
+            """
+            cursor.execute(query)
+        else:
+            query = """
+            SELECT paciente_id, nombre, cedula, fecha_de_nacimiento, created_at, updated_at
+            FROM Pacientes
+            WHERE paciente_id = %s
+            """
+            cursor.execute(query if db_type == "mysql" else query.replace(
+                "%s", "?"), (paciente_id,))
+
         results = cursor.fetchall()
+        if db_type == "sqlite":
+            results = [dict(row) for row in results]
 
         self.tableWidgetPatients.setRowCount(0)
         self.tableWidgetPatients.horizontalHeader().setVisible(False)
@@ -60,12 +87,12 @@ class PatientDialog(QDialog):
         else:
             self.load_patients(results)
             self.tableWidgetPatients.horizontalHeader().setVisible(True)
-            self.load_patient_by_id(paciente_id)
+            if paciente_id != "*":
+                self.load_patient_by_id(paciente_id)
+                self.load_series(paciente_id)
 
         cursor.close()
         conn.close()
-
-        self.load_series(paciente_id)
 
     def load_patients(self, patients):
         self.tableWidgetPatients.setRowCount(0)
@@ -96,19 +123,42 @@ class PatientDialog(QDialog):
 
         self.tableWidgetPatients.resizeColumnsToContents()
 
+    # def load_patient_by_id(self, paciente_id):
+    #     conn, db_type = self.get_selected_connection()
+    #     cursor = conn.cursor()
+
+    #     query = """
+    #     SELECT paciente_id, nombre, cedula, fecha_de_nacimiento
+    #     FROM Pacientes
+    #     WHERE paciente_id = %s
+    #     """
+    #     cursor.execute(query if db_type == "mysql" else query.replace(
+    #         "%s", "?"), (paciente_id,))
+    #     result = cursor.fetchone()
+    #     cursor.close()
+    #     conn.close()
+
+    #     if result:
+    #         self.lineEditPatientName.setText(result["nombre"])
+    #         self.lineEditCedula.setText(str(result["cedula"]))
+    #         self.lineEditFechaNacimiento.setText(
+    #             str(result["fecha_de_nacimiento"]))
+
     def load_patient_by_id(self, paciente_id):
-        conn = get_connection()
-        cursor = conn.cursor(dictionary=True)
+        conn, db_type = self.get_selected_connection()
+        cursor = conn.cursor()
 
         query = """
-        SELECT paciente_id, nombre, cedula, fecha_de_nacimiento
+        SELECT nombre, cedula, fecha_de_nacimiento
         FROM Pacientes
         WHERE paciente_id = %s
         """
-        cursor.execute(query, (paciente_id,))
+        cursor.execute(query if db_type == "mysql" else query.replace(
+            "%s", "?"), (paciente_id,))
         result = cursor.fetchone()
-        cursor.close()
-        conn.close()
+
+        if db_type == "sqlite" and result:
+            result = dict(result)
 
         if result:
             self.lineEditPatientName.setText(result["nombre"])
@@ -116,9 +166,12 @@ class PatientDialog(QDialog):
             self.lineEditFechaNacimiento.setText(
                 str(result["fecha_de_nacimiento"]))
 
+        cursor.close()
+        conn.close()
+
     def load_series(self, paciente_id):
-        conn = get_connection()
-        cursor = conn.cursor(dictionary=True)
+        conn, db_type = self.get_selected_connection()
+        cursor = conn.cursor()
 
         query = """
         SELECT prueba_contador_id, paciente_id, paciente_prueba_numero, fecha_realizacion, tipo, simetria, hombro_afectado, entidad_id, medico_id 
@@ -126,8 +179,11 @@ class PatientDialog(QDialog):
         WHERE paciente_id = %s
         ORDER BY fecha_realizacion DESC
         """
-        cursor.execute(query, (paciente_id,))
+        cursor.execute(query if db_type == "mysql" else query.replace(
+            "%s", "?"), (paciente_id,))
         data = cursor.fetchall()
+        if db_type == "sqlite":
+            data = [dict(row) for row in data]
         cursor.close()
         conn.close()
 
@@ -152,8 +208,12 @@ class PatientDialog(QDialog):
                 row_idx, 1, QTableWidgetItem(str(row["paciente_id"])))
             self.tableWidgetSeries.setItem(
                 row_idx, 2, QTableWidgetItem(str(row["paciente_prueba_numero"])))
-            self.tableWidgetSeries.setItem(row_idx, 3, QTableWidgetItem(
-                row["fecha_realizacion"].strftime("%Y-%m-%d")))
+
+            fecha = row["fecha_realizacion"]
+            if hasattr(fecha, "strftime"):
+                fecha = fecha.strftime("%Y-%m-%d")
+            self.tableWidgetSeries.setItem(row_idx, 1, QTableWidgetItem(fecha))
+
             self.tableWidgetSeries.setItem(
                 row_idx, 4, QTableWidgetItem(row["tipo"]))
             self.tableWidgetSeries.setItem(
@@ -184,7 +244,10 @@ class PatientDialog(QDialog):
     def open_new_patient_dialog(self):
         dialog = NewPatientDialog(self)
         if dialog.exec_():
-            self.search_patients()
+            self.clear_patient_tables()
+            self.lineEditPatientID.clear()
+            QMessageBox.information(
+                self, "Nuevo paciente", "El paciente fue creado exitosamente.\nPor favor ingresa el ID del paciente para continuar.")
 
     def open_new_series_dialog(self):
         selected_row = self.tableWidgetPatients.currentRow()
@@ -208,3 +271,40 @@ class PatientDialog(QDialog):
         if dialog.exec_():
             paciente_id = dialog.inputPacienteID.text()
             self.load_series(paciente_id)
+
+    def clear_patient_tables(self):
+        self.tableWidgetPatients.setRowCount(0)
+        self.tableWidgetSeries.setRowCount(0)
+
+    # def on_tableWidgetPatients_cellClicked(self, row, column):
+    #     paciente_id_item = self.tableWidgetPatients.item(row, 0)
+    #     if paciente_id_item:
+    #         paciente_id = paciente_id_item.text()
+    #         self.lineEditPatientID.setText(paciente_id)
+    #         self.load_patient_by_id(paciente_id)
+    #         self.load_series(paciente_id)
+
+    # def on_tableWidgetPatients_cellClicked(self, row, column):
+    #     paciente_id_item = self.tableWidgetPatients.item(row, 0)
+    #     if not paciente_id_item:
+    #         return
+
+    #     paciente_id = paciente_id_item.text().strip()
+    #     self.lineEditPatientID.setText(paciente_id)
+
+    #     # This should fill in all patient fields (name, cedula, etc.)
+    #     self.load_patient_by_id(paciente_id)
+
+    #     # 📊 This loads the related series into the table
+    #     self.load_series(paciente_id)
+
+    def on_tableWidgetPatients_cellClicked(self, row, column):
+        paciente_id_item = self.tableWidgetPatients.item(row, 2)
+        if not paciente_id_item:
+            return
+
+        paciente_id = paciente_id_item.text().strip()
+        self.lineEditPatientID.setText(paciente_id)
+
+        self.load_patient_by_id(paciente_id)  # ✅ updates name, cedula, fecha
+        self.load_series(paciente_id)         # ✅ updates series table

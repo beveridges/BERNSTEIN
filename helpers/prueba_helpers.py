@@ -22,15 +22,54 @@ def get_next_paciente_prueba_numero(paciente_id):
     return (result[0] or 0) + 1
 
 
-def insert_prueba(data):
-    conn = get_connection()
+# def insert_prueba(data):
+# def insert_prueba(data, db_choice="SQLite"):
+#     conn = get_connection()
+#     cursor = conn.cursor()
+#     query = (
+#         "INSERT INTO Pruebas ("
+#         "prueba_contador_id, paciente_id, paciente_prueba_numero, fecha_realizacion, "
+#         "tipo, simetria, hombro_afectado, archivo_medido"
+#         ") VALUES (%s, %s, %s, %s, %s, %s, %s, %s)"
+#     )
+#     values = (
+#         data["prueba_contador_id"],
+#         data["paciente_id"],
+#         data["paciente_prueba_numero"],
+#         data["fecha_realizacion"],
+#         data["tipo"],
+#         data["simetria"],
+#         data["hombro_afectado"],
+#         data.get("archivo_medido")
+#     )
+#     cursor.execute(query, values)
+#     conn.commit()
+#     cursor.close()
+#     conn.close()
+
+def insert_prueba(data, db_choice="SQLite"):
+    if db_choice == "MySQL":
+        from database.db import get_connection
+        conn = get_connection()
+        placeholder = "%s"
+    else:
+        import sqlite3
+        import os
+        db_path = os.path.join(os.path.dirname(
+            __file__), ".././sqlite/bmcdatabase.db")
+        conn = sqlite3.connect(db_path)
+        conn.row_factory = sqlite3.Row
+        placeholder = "?"
+
     cursor = conn.cursor()
+
     query = (
-        "INSERT INTO Pruebas ("
+        f"INSERT INTO Pruebas ("
         "prueba_contador_id, paciente_id, paciente_prueba_numero, fecha_realizacion, "
         "tipo, simetria, hombro_afectado, archivo_medido"
-        ") VALUES (%s, %s, %s, %s, %s, %s, %s, %s)"
+        f") VALUES ({', '.join([placeholder] * 8)})"
     )
+
     values = (
         data["prueba_contador_id"],
         data["paciente_id"],
@@ -41,6 +80,7 @@ def insert_prueba(data):
         data["hombro_afectado"],
         data.get("archivo_medido")
     )
+
     cursor.execute(query, values)
     conn.commit()
     cursor.close()

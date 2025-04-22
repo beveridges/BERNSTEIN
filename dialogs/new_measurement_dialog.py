@@ -19,6 +19,9 @@ class NewMeasurementDialog(QDialog):
             __file__), "../uis/NewMeasurementDialog.ui")
         uic.loadUi(ui_path, self)
 
+        self.selected_db = parent.databaseComboBox.currentText(
+        ) if parent and hasattr(parent, "databaseComboBox") else "SQLite"
+
         self.inputTipo.addItems(get_enum_options("Pruebas", "tipo"))
         self.inputSimetria.addItems(get_enum_options("Pruebas", "simetria"))
         self.inputHombro.addItems(
@@ -43,6 +46,7 @@ class NewMeasurementDialog(QDialog):
         self.uploaded_file = None  # placeholder
 
         self.btnCrearPrueba.clicked.connect(self.create_test_and_close)
+        self.btnCancelar.clicked.connect(self.reject)
 
     def upload_file(self):
         file_path, _ = QFileDialog.getOpenFileName(
@@ -78,7 +82,8 @@ class NewMeasurementDialog(QDialog):
                 "archivo_medido": self.uploaded_file or None,
             }
 
-            insert_prueba(data)
+            # insert_prueba(data)
+            insert_prueba(data, db_choice=self.selected_db)
 
             QMessageBox.information(
                 self, "Éxito", f"✅ Nueva serie registrada para paciente {paciente_id}")
@@ -117,7 +122,8 @@ class NewMeasurementDialog(QDialog):
                 "archivo_medido": self.uploaded_file or None,
             }
 
-            insert_prueba(data)
+            # insert_prueba(data)
+            insert_prueba(data, db_choice=self.selected_db)
 
             # Return the new prueba number to caller
             self.new_prueba_numero = paciente_prueba_numero

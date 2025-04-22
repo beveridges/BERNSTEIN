@@ -7,17 +7,6 @@ from PyQt5.QtBluetooth import *
 from PyQt5 import QtGui, QtCore, QtWidgets
 
 
-Mb_manual_list_of_devices_list = ["0,CB:43:11:E5:84:8D,Mbient_MMR_0",
-                                  "1,CD:81:E9:28:15:CB,Mbient_MMR_1",
-                                  "2,FF:57:AB:2D:37:B0,Mbient_MMR_2",
-                                  "3,C9:5B:E3:43:03:18,Mbient_MMR_3",
-                                  "4,EF:68:3B:34:84:8D,Mbient_MMR_4",
-                                  "5,CC:F9:21:16:60:45,Mbient_MMR_5",
-                                  "6,D9:F0:66:DD:E7:A3,Mbient_MMR_6",
-                                  "7,E6:F2:6D:A6:71:46,Mbient_MMR_7",
-                                  "8,DF:99:60:53:3D:FA,Mbient_MMR_8"]
-
-
 def setup(self):
     ## ------- MENU BAR ------- ##
     self.file_menu = self.menuBar().addMenu("&Archivo")
