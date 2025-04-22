@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <ui version="4.0">
  <class>NewMeasurementDialog</class>
  <widget class="QDialog" name="NewMeasurementDialog">
@@ -19,8 +19,8 @@
    <string>Nueva medición</string>
   </property>
   <layout class="QGridLayout" name="gridLayout">
-   <item row="1" column="1">
-    <widget class="QLineEdit" name="inputContadorID">
+   <item row="5" column="1">
+    <widget class="QComboBox" name="inputSimetria">
      <property name="font">
       <font>
        <pointsize>12</pointsize>
@@ -28,27 +28,30 @@
      </property>
     </widget>
    </item>
-   <item row="11" column="0">
-    <widget class="QPushButton" name="btnUpload">
+   <item row="2" column="1">
+    <widget class="QLineEdit" name="inputNumero">
      <property name="font">
       <font>
        <pointsize>12</pointsize>
       </font>
-     </property>
-     <property name="text">
-      <string>Subir datos</string>
      </property>
     </widget>
    </item>
-   <item row="6" column="0">
-    <widget class="QLabel" name="labelHombro">
+   <item row="3" column="1">
+    <widget class="QDateEdit" name="inputFecha">
      <property name="font">
       <font>
        <pointsize>12</pointsize>
       </font>
      </property>
-     <property name="text">
-      <string>Hombro Afectado:</string>
+    </widget>
+   </item>
+   <item row="6" column="1">
+    <widget class="QComboBox" name="inputHombro">
+     <property name="font">
+      <font>
+       <pointsize>12</pointsize>
+      </font>
      </property>
     </widget>
    </item>
@@ -64,93 +67,8 @@
      </property>
     </widget>
    </item>
-   <item row="6" column="1">
-    <widget class="QComboBox" name="inputHombro">
-     <property name="font">
-      <font>
-       <pointsize>12</pointsize>
-      </font>
-     </property>
-    </widget>
-   </item>
-   <item row="5" column="1">
-    <widget class="QComboBox" name="inputSimetria">
-     <property name="font">
-      <font>
-       <pointsize>12</pointsize>
-      </font>
-     </property>
-    </widget>
-   </item>
-   <item row="2" column="0">
-    <widget class="QLabel" name="labelNumero">
-     <property name="font">
-      <font>
-       <pointsize>12</pointsize>
-      </font>
-     </property>
-     <property name="text">
-      <string>Paciente Prueba Número:</string>
-     </property>
-    </widget>
-   </item>
-   <item row="2" column="1">
-    <widget class="QLineEdit" name="inputNumero">
-     <property name="font">
-      <font>
-       <pointsize>12</pointsize>
-      </font>
-     </property>
-    </widget>
-   </item>
-   <item row="4" column="0">
-    <widget class="QLabel" name="labelTipo">
-     <property name="font">
-      <font>
-       <pointsize>12</pointsize>
-      </font>
-     </property>
-     <property name="text">
-      <string>Tipo:</string>
-     </property>
-    </widget>
-   </item>
-   <item row="11" column="1">
-    <widget class="QTextEdit" name="textUploadedFiles">
-     <property name="font">
-      <font>
-       <pointsize>12</pointsize>
-      </font>
-     </property>
-     <property name="readOnly">
-      <bool>true</bool>
-     </property>
-     <property name="placeholderText">
-      <string>Archivos seleccionados...</string>
-     </property>
-    </widget>
-   </item>
-   <item row="1" column="0">
-    <widget class="QLabel" name="labelContadorID">
-     <property name="font">
-      <font>
-       <pointsize>12</pointsize>
-      </font>
-     </property>
-     <property name="text">
-      <string>Prueba Contador ID:</string>
-     </property>
-    </widget>
-   </item>
-   <item row="12" column="0" colspan="2">
-    <widget class="QPushButton" name="btnCrearPrueba">
-     <property name="text">
-      <string>Crear prueba</string>
-     </property>
-    </widget>
-   </item>
-   <item row="3" column="1">
-    <widget class="QDateEdit" name="inputFecha">
+   <item row="4" column="1">
+    <widget class="QComboBox" name="inputTipo">
      <property name="font">
       <font>
        <pointsize>12</pointsize>
@@ -182,7 +100,16 @@
      </property>
     </widget>
    </item>
-   <item row="13" column="0" colspan="2">
+   <item row="1" column="1">
+    <widget class="QLineEdit" name="inputContadorID">
+     <property name="font">
+      <font>
+       <pointsize>12</pointsize>
+      </font>
+     </property>
+    </widget>
+   </item>
+   <item row="14" column="0" colspan="2">
     <widget class="QDialogButtonBox" name="buttonBox">
      <property name="font">
       <font>
@@ -191,6 +118,127 @@
      </property>
      <property name="standardButtons">
       <set>QDialogButtonBox::NoButton</set>
+     </property>
+    </widget>
+   </item>
+   <item row="12" column="0">
+    <widget class="QPushButton" name="btnGenerarMovimiento">
+     <property name="font">
+      <font>
+       <pointsize>12</pointsize>
+      </font>
+     </property>
+     <property name="text">
+      <string>Generar archivo de movimiento</string>
+     </property>
+    </widget>
+   </item>
+   <item row="11" column="1">
+    <widget class="QTextEdit" name="textUploadedFiles">
+     <property name="font">
+      <font>
+       <pointsize>12</pointsize>
+      </font>
+     </property>
+     <property name="readOnly">
+      <bool>true</bool>
+     </property>
+     <property name="placeholderText">
+      <string>Archivos seleccionados...</string>
+     </property>
+    </widget>
+   </item>
+   <item row="12" column="1">
+    <widget class="QTextEdit" name="textMotionFiles">
+     <property name="font">
+      <font>
+       <pointsize>12</pointsize>
+      </font>
+     </property>
+     <property name="readOnly">
+      <bool>true</bool>
+     </property>
+     <property name="placeholderText">
+      <string>Archivo(s) de movimiento...</string>
+     </property>
+    </widget>
+   </item>
+   <item row="11" column="0">
+    <layout class="QVBoxLayout" name="layoutUploadGroup">
+     <item>
+      <widget class="QPushButton" name="btnUpload">
+       <property name="font">
+        <font>
+         <pointsize>12</pointsize>
+        </font>
+       </property>
+       <property name="text">
+        <string>Subir datos</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QCheckBox" name="checkSinArchivo">
+       <property name="font">
+        <font>
+         <pointsize>12</pointsize>
+        </font>
+       </property>
+       <property name="text">
+        <string>No hay datos para subir</string>
+       </property>
+       <property name="checked">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item row="2" column="0">
+    <widget class="QLabel" name="labelNumero">
+     <property name="font">
+      <font>
+       <pointsize>12</pointsize>
+      </font>
+     </property>
+     <property name="text">
+      <string>Paciente Prueba Número:</string>
+     </property>
+    </widget>
+   </item>
+   <item row="6" column="0">
+    <widget class="QLabel" name="labelHombro">
+     <property name="font">
+      <font>
+       <pointsize>12</pointsize>
+      </font>
+     </property>
+     <property name="text">
+      <string>Hombro Afectado:</string>
+     </property>
+    </widget>
+   </item>
+   <item row="4" column="0">
+    <widget class="QLabel" name="labelTipo">
+     <property name="font">
+      <font>
+       <pointsize>12</pointsize>
+      </font>
+     </property>
+     <property name="text">
+      <string>Tipo:</string>
+     </property>
+    </widget>
+   </item>
+   <item row="1" column="0">
+    <widget class="QLabel" name="labelContadorID">
+     <property name="font">
+      <font>
+       <pointsize>12</pointsize>
+      </font>
+     </property>
+     <property name="text">
+      <string>Prueba Contador ID:</string>
      </property>
     </widget>
    </item>
@@ -203,32 +251,8 @@
      </property>
     </widget>
    </item>
-   <item row="4" column="1">
-    <widget class="QComboBox" name="inputTipo">
-     <property name="font">
-      <font>
-       <pointsize>12</pointsize>
-      </font>
-     </property>
-    </widget>
-   </item>
-   <item row="10" column="0">
-    <widget class="QCheckBox" name="checkSinArchivo">
-     <property name="font">
-      <font>
-       <pointsize>12</pointsize>
-      </font>
-     </property>
-     <property name="text">
-      <string>No hay datos para subir</string>
-     </property>
-     <property name="checked">
-      <bool>true</bool>
-     </property>
-    </widget>
-   </item>
-  </layout>
+   <item row="13" column="0" colspan="2"><layout class="QHBoxLayout" name="layoutGuardarCerrar"><item><widget class="QPushButton" name="btnCrearPrueba"><property name="text"><string>Guardar</string></property><property name="font"><font><pointsize>12</pointsize></font></property></widget></item><item><widget class="QPushButton" name="btnCerrar"><property name="text"><string>Cerrar</string></property><property name="font"><font><pointsize>12</pointsize></font></property></widget></item></layout></item></layout>
  </widget>
- <resources/>
- <connections/>
+ <resources />
+ <connections />
 </ui>

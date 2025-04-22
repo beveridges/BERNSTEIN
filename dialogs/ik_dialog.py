@@ -1,10 +1,15 @@
+
 from PyQt5.QtWidgets import (
     QDialog, QFileDialog, QMessageBox
 )
+from PyQt5.QtWidgets import QApplication
 from PyQt5.QtGui import QIcon
 from PyQt5 import uic
 import os
 import logging
+import pandas as pd
+import subprocess
+import os
 
 from opensense.opensense_orientation_tracking import opensense_orientation_tracking
 from utilities.workers import Worker
@@ -29,6 +34,20 @@ class IkDialog(QDialog):
         self.btnRunIK.clicked.connect(self.run_and_save)
         self.btnClose.clicked.connect(self.close)
 
+        # === Default values set via Python ===
+        self.comboRotX.addItems(
+            ["-270", "-180", "-90", "0", "90", "180", "270", "360"])
+        self.comboRotY.addItems(
+            ["-270", "-180", "-90", "0", "90", "180", "270", "360"])
+        self.comboRotZ.addItems(
+            ["-270", "-180", "-90", "0", "90", "180", "270", "360"])
+        self.comboRotX.setCurrentText("-90")
+        self.comboRotY.setCurrentText("0")
+        self.comboRotZ.setCurrentText("0")
+
+        self.lineEditTiempoInicio.setText("-1")
+        self.lineEditTiempoFin.setText("1")
+
     def load_model_file(self):
         file_path, _ = QFileDialog.getOpenFileName(
             self, "Abrir modelo", "", "Modelos OpenSim (*.osim)")
@@ -41,37 +60,120 @@ class IkDialog(QDialog):
         if file_path:
             self.lineEditArchivoIK.setText(file_path)
 
+            # Try to read the duration from the STO file
+            try:
+                with open(file_path, 'r') as f:
+                    for i, line in enumerate(f):
+                        if 'endheader' in line:
+                            break
+                    header_row = i + 1
+
+                df = pd.read_csv(file_path, sep='\t', skiprows=header_row)
+                if "time" in df.columns:
+                    max_time = float(df["time"].max())
+                    self.labelRango.setText(
+                        f"Rango de tiempo máximo: {max_time:.2f}")
+                else:
+                    self.labelRango.setText(
+                        "Rango de tiempo máximo: no encontrado")
+            except Exception as e:
+                print(f"⚠️ Error al leer el archivo .sto: {e}")
+                self.labelRango.setText("Rango de tiempo máximo: error")
+
     def select_output_directory(self):
         dir_path = QFileDialog.getExistingDirectory(
             self, "Seleccionar carpeta de salida")
         if dir_path:
-            self.lineEditDirectorio.setText(dir_path)
+            self.lineEditSalida.setText(dir_path)
 
     def run_and_save(self):
         if not all([
             self.lineEditModelo.text().strip(),
             self.lineEditArchivoIK.text().strip(),
-            self.lineEditDirectorio.text().strip()
+            self.lineEditSalida.text().strip()
         ]):
             QMessageBox.warning(
                 self, "Faltan campos", "Por favor completa todos los campos antes de ejecutar.")
             return
 
-        paths = {
-            "model_path": self.lineEditModelo.text(),
-            "orientation_path": self.lineEditArchivoIK.text(),
-            "output_directory": self.lineEditDirectorio.text()
-        }
+        model_path = self.lineEditModelo.text()
+        orientation_path = self.lineEditArchivoIK.text()
+        output_directory = self.lineEditSalida.text()
+        output_model_file_name = os.path.basename(model_path)
 
-        logging.info("Lanzando orientación IK...")
-        self.thread_worker = Worker(
-            lambda: opensense_orientation_tracking(paths))
-        self.thread_worker.signals.finished.connect(self.on_finished)
-        if self.prnt_thrdpl:
-            self.prnt_thrdpl.start(self.thread_worker)
+        rotX = self.comboRotX.currentText()
+        rotY = self.comboRotY.currentText()
+        rotZ = self.comboRotZ.currentText()
+
+        time_start = self.lineEditTiempoInicio.text()
+        time_end = self.lineEditTiempoFin.text()
+
+        visualize_flag = self.checkBoxVisualizar.isChecked()
+
+        range_label = self.labelRango.text()
+        try:
+            range_full = float(range_label.split(":")[-1].strip())
+        except Exception as e:
+            print(f"⚠️ No se pudo extraer el rango máximo de tiempo: {e}")
+            range_full = 10.0
+
+        def run_tracking_subprocess_with_progress():
+            import subprocess
+            import os
+
+            script_path = os.path.abspath(os.path.join(os.path.dirname(
+                __file__), "..", "run_tracking_wrapper_progress.py"))
+
+            cmd = [
+                "python", script_path,
+                "--model", model_path,
+                "--orientation", orientation_path,
+                "--start", str(time_start),
+                "--end", str(time_end),
+                "--output", output_model_file_name,
+                "--rotX", str(rotX),
+                "--rotY", str(rotY),
+                "--rotZ", str(rotZ),
+                "--range", str(range_full),
+                "--output_dir", output_directory
+            ]
+            if visualize_flag:
+                cmd.append("--visualize")
+
+            process = subprocess.Popen(
+                cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+
+            for line in process.stdout:
+                line = line.strip()
+                if line.startswith("PROGRESS:"):
+                    value = int(line.split(":")[1])
+                    self.progressBarIK.setValue(value)
+                print(line)
+
+            stderr = process.stderr.read()
+            if process.wait() != 0:
+                raise RuntimeError(f"Subprocess failed:{stderr}")
+
+            return output_model_file_name
+
+        self.labelRango.setText("⏳ Ejecutando orientación IK...")
+        self.progressBarIK.setValue(0)
+        QApplication.processEvents()
+
+        self.thread_worker = Worker(run_tracking_subprocess_with_progress)
+        self.thread_worker.signals.result.connect(self.on_finished)
+        self.thread_worker.signals.error.connect(self.on_error)
+        self.prnt_thrdpl.start(self.thread_worker)
+
+    def on_error(self, exception):
+        print(f"🟥 Worker threw an error: {exception}")
+        self.labelRango.setText("❌ Error durante IK")
+        QMessageBox.critical(
+            self, "Error", f"Ocurrió un error inesperado:\n\n{exception}")
 
     def on_finished(self):
-        output_path = self.lineEditDirectorio.text()
+        output_path = self.lineEditSalida.text()
+        self.labelRango.setText("✅ IK finalizado")
         QMessageBox.information(
             self, "Completado", f"✅ La orientación ha sido procesada exitosamente.\n\nDirectorio: {output_path}")
         self.accept()
