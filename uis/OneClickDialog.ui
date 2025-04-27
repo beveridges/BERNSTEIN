@@ -7,8 +7,13 @@
     <x>0</x>
     <y>0</y>
     <width>793</width>
-    <height>454</height>
+    <height>500</height>
    </rect>
+  </property>
+  <property name="font">
+   <font>
+    <pointsize>12</pointsize>
+   </font>
   </property>
   <property name="windowTitle">
    <string>Un clic Posicionamiento &amp; Cinemática inversa</string>
@@ -147,6 +152,12 @@
        <layout class="QHBoxLayout">
         <item>
          <widget class="QLabel" name="labelRangoMax">
+          <property name="minimumSize">
+           <size>
+            <width>0</width>
+            <height>30</height>
+           </size>
+          </property>
           <property name="text">
            <string>Range de tiempo máximo:</string>
           </property>

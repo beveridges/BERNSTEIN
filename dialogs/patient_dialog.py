@@ -16,6 +16,7 @@ from database.data_loader import get_column_names_and_data
 from database.db import get_connection
 from dialogs.new_patient_dialog import NewPatientDialog
 from dialogs.new_measurement_dialog import NewMeasurementDialog
+from reports.generate_report import ReportGenerator
 
 
 class PatientDialog(QDialog):
@@ -33,6 +34,8 @@ class PatientDialog(QDialog):
         self.pushButtonClearPatient.clicked.connect(self.clear_patient_tables)
         self.tableWidgetPatients.cellClicked.connect(
             self.on_tableWidgetPatients_cellClicked)
+        self.pushButtonGenerateReport.clicked.connect(
+            self.generate_patient_report)
 
         self.databaseComboBox.addItems(["MySQL", "SQLite"])
         self.databaseComboBox.setCurrentText("SQLite")
@@ -174,7 +177,7 @@ class PatientDialog(QDialog):
         cursor = conn.cursor()
 
         query = """
-        SELECT prueba_contador_id, paciente_id, paciente_prueba_numero, fecha_realizacion, tipo, simetria, hombro_afectado, entidad_id, medico_id 
+        SELECT prueba_contador_id, paciente_id, paciente_prueba_numero, fecha_realizacion, tipo, simetria, hombro_afectado, entidad_id, medico_id
         FROM Pruebas
         WHERE paciente_id = %s
         ORDER BY fecha_realizacion DESC
@@ -276,35 +279,88 @@ class PatientDialog(QDialog):
         self.tableWidgetPatients.setRowCount(0)
         self.tableWidgetSeries.setRowCount(0)
 
-    # def on_tableWidgetPatients_cellClicked(self, row, column):
-    #     paciente_id_item = self.tableWidgetPatients.item(row, 0)
-    #     if paciente_id_item:
-    #         paciente_id = paciente_id_item.text()
-    #         self.lineEditPatientID.setText(paciente_id)
-    #         self.load_patient_by_id(paciente_id)
-    #         self.load_series(paciente_id)
-
-    # def on_tableWidgetPatients_cellClicked(self, row, column):
-    #     paciente_id_item = self.tableWidgetPatients.item(row, 0)
-    #     if not paciente_id_item:
-    #         return
-
-    #     paciente_id = paciente_id_item.text().strip()
-    #     self.lineEditPatientID.setText(paciente_id)
-
-    #     # This should fill in all patient fields (name, cedula, etc.)
-    #     self.load_patient_by_id(paciente_id)
-
-    #     # 📊 This loads the related series into the table
-    #     self.load_series(paciente_id)
+    def on_tableWidgetPatients_cellClicked(self, row, column):
+        paciente_id_item = self.tableWidgetPatients.item(row, 0)
+        if paciente_id_item:
+            paciente_id = paciente_id_item.text()
+            self.lineEditPatientID.setText(paciente_id)
+            self.load_patient_by_id(paciente_id)
+            self.load_series(paciente_id)
 
     def on_tableWidgetPatients_cellClicked(self, row, column):
-        paciente_id_item = self.tableWidgetPatients.item(row, 2)
+        paciente_id_item = self.tableWidgetPatients.item(row, 0)
         if not paciente_id_item:
             return
 
         paciente_id = paciente_id_item.text().strip()
         self.lineEditPatientID.setText(paciente_id)
 
-        self.load_patient_by_id(paciente_id)  # ✅ updates name, cedula, fecha
-        self.load_series(paciente_id)         # ✅ updates series table
+        # This should fill in all patient fields (name, cedula, etc.)
+        self.load_patient_by_id(paciente_id)
+
+        # 📊 This loads the related series into the table
+        self.load_series(paciente_id)
+
+    def generate_patient_report(self):
+        # Disable the button to prevent multiple clicks
+        self.pushButtonGenerateReport.setEnabled(False)
+
+        # Hardcoded for testing
+        paciente_id = "61"
+
+        db_choice = self.databaseComboBox.currentText()
+
+        # Default save path for testing (saves automatically in /output/)
+        save_dir = os.path.abspath(os.path.join(
+            os.path.dirname(__file__),
+            "..",
+            "output"
+        ))
+
+        # ✅ Create output folder if it doesn't exist
+        os.makedirs(save_dir, exist_ok=True)
+
+        save_path = os.path.join(
+            save_dir,
+            f"reporte_paciente_{paciente_id}.docx"
+        )
+
+        # --- OPTIONAL: Allow user to pick save location manually (uncomment to use) ---
+        # from PyQt5.QtWidgets import QFileDialog
+        # options = QFileDialog.Options()
+        # file_path, _ = QFileDialog.getSaveFileName(
+        #     self,
+        #     "Save Report As",
+        #     save_path,  # default filename
+        #     "Word Documents (*.docx);;All Files (*)",
+        #     options=options
+        # )
+        # if file_path:
+        #     save_path = file_path
+        # else:
+        #     self.pushButtonGenerateReport.setEnabled(True)
+        #     return  # User cancelled save dialog
+
+        try:
+            ReportGenerator.generate(
+                paciente_id, save_path, db_choice=db_choice
+            )
+            QMessageBox.information(
+                self, "Report Generated", f"Report saved to:\n{save_path}"
+            )
+
+            # --- OPTIONAL: Open the file automatically after creation ---
+            try:
+                import subprocess
+                subprocess.Popen(['start', '', save_path], shell=True)
+            except Exception as open_err:
+                print(f"Could not open the file automatically: {open_err}")
+
+        except Exception as e:
+            QMessageBox.critical(
+                self, "Error Generating Report", str(e)
+            )
+
+        finally:
+            # Always re-enable the button even if error happens
+            self.pushButtonGenerateReport.setEnabled(True)

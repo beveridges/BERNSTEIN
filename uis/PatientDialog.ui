@@ -322,6 +322,19 @@
       </widget>
      </item>
      <item>
+      <widget class="QPushButton" name="pushButtonGenerateReport">
+       <property name="minimumSize">
+        <size>
+         <width>170</width>
+         <height>0</height>
+        </size>
+       </property>
+       <property name="text">
+        <string>Generar informe</string>
+       </property>
+      </widget>
+     </item>
+     <item>
       <widget class="QPushButton" name="pushButtonNewSeries">
        <property name="font">
         <font>

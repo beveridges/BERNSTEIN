@@ -112,6 +112,7 @@ class ImuPositioningDialog(QDialog):
             self.progressBarPlacement.setValue(100)
             QMessageBox.information(
                 self, "Completado", f"✅ Modelo calibrado guardado:{self.paths['output_model_path']}")
+            self.accept()
         except Exception as e:
             self.progressBarPlacement.setValue(0)
             QMessageBox.critical(self, "Error al guardar", str(e))

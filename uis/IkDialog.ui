@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>739</width>
-    <height>511</height>
+    <height>516</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -220,6 +220,12 @@
        <layout class="QHBoxLayout" name="layout_rango_checkbox">
         <item>
          <widget class="QLabel" name="labelRango">
+          <property name="minimumSize">
+           <size>
+            <width>0</width>
+            <height>30</height>
+           </size>
+          </property>
           <property name="font">
            <font>
             <pointsize>12</pointsize>

@@ -15,13 +15,13 @@ def setup(self):
 
     # CREATE ACTION
     # File
-    self.patient_information_action = QAction("&Información del paciente")
+    # self.patient_information_action = QAction("&Información del paciente")
     # ---------------------------------------------------------------
     self.load_DOT_csv_action = QAction("&Convertir Movella DOT .csv")
     # ---------------------------------------------------------------
     self.importDOTmot_action = QAction("&Importar DOT .mot")
     # ---------------------------------------------------------------
-    self.generateReport_action = QAction("&Generar informe")
+    # self.generateReport_action = QAction("&Generar informe")
 
     # Tools
     # self.tools_menu.excelProcessing_action = QAction("&Add EXCEL expression")
@@ -30,7 +30,7 @@ def setup(self):
 
     # ADD ACTION
     # File
-    self.file_menu.addAction(self.patient_information_action)
+    # self.file_menu.addAction(self.patient_information_action)
     self.file_menu.addSeparator()
     # ---------------------------------------------------------------
     self.file_menu.addAction(self.load_DOT_csv_action)
@@ -39,7 +39,7 @@ def setup(self):
     self.file_menu.addAction(self.importDOTmot_action)
     self.file_menu.addSeparator()
     # ---------------------------------------------------------------
-    self.file_menu.addAction(self.generateReport_action)
+    # self.file_menu.addAction(self.generateReport_action)
     # Tools
     # self.tools_menu.addAction(self.tools_menu.excelProcessing_action)
     self.tools_menu.addAction(self.tools_menu.imuPlacer_action)
@@ -48,7 +48,7 @@ def setup(self):
     # SHORTCUTS
     self.load_DOT_csv_action.setShortcut(QKeySequence("Ctrl+L"))
     self.importDOTmot_action.setShortcut(QKeySequence("Ctrl+I"))
-    self.generateReport_action.setShortcut(QKeySequence("Ctrl+G"))
+    # self.generateReport_action.setShortcut(QKeySequence("Ctrl+G"))
 
     # CALLBACKS
     self.load_DOT_csv_action.triggered.connect(self.csv_converter)

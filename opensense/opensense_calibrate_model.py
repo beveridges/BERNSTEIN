@@ -1,5 +1,10 @@
+import pandas as pd
 import os
 from opensim import Model, IMUPlacer, Vec3
+import opensim
+# <-- Adjust to your real OpenSim install location
+os.environ["OPENSIM_HOME"] = r"C:\OpenSim 4.5"
+opensim.Logger.setLevelString("debug")
 
 
 def opensense_calibrate_model(params):
@@ -30,6 +35,8 @@ def opensense_calibrate_model(params):
 
     # print("📦 Loading model:", model_path)
     # model = Model(model_path)
+    df = pd.read_csv(params["orientation_path"], sep='\t', skiprows=7)
+    print(df.columns)
 
     print("📈 Creating IMUPlacer...")
     imuPlacer = IMUPlacer()
