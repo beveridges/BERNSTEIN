@@ -64,16 +64,61 @@ class InputDialogONECLICK(QDialog):
             self.model_name_path = path
             self.lineModeloEntrada.setText(path)
 
+    # def run_one_click(self):
+    #     print("▶️ run_one_click triggered")
+    #     if not all([self.input_still_directory, self.input_move_directory, self.output_directory, self.model_name_path]):
+    #         QMessageBox.critical(self, "Error", "Faltan campos requeridos.")
+    #         return
+
+    #     try:
+    #         self.create_sto("quieto", self.input_still_directory)
+    #         self.create_sto("movimiento", self.input_move_directory)
+    #         self.run_calibrate()
+    #     except Exception as e:
+    #         print(f"❌ Error en run_one_click: {e}")
+    #         QMessageBox.critical(self, "Error", str(e))
+
+    # def run_one_click(self):
+    #     print("▶️ run_one_click triggered")
+    #     if not all([self.input_still_directory, self.input_move_directory, self.output_directory, self.model_name_path]):
+    #         QMessageBox.critical(self, "Error", "Faltan campos requeridos.")
+    #         return
+
+    #     try:
+    #         self.create_sto("quieto", self.input_still_directory)
+    #         self.create_sto("movimiento", self.input_move_directory)
+    #         self.run_calibrate()
+    #     except Exception as e:
+    #         print(f"❌ Error en run_one_click: {e}")
+    #         QMessageBox.critical(self, "Error", str(e))
+
     def run_one_click(self):
         print("▶️ run_one_click triggered")
-        if not all([self.input_still_directory, self.input_move_directory, self.output_directory, self.model_name_path]):
-            QMessageBox.critical(self, "Error", "Faltan campos requeridos.")
-            return
+
+        if self.checkStillFromMain.isChecked():
+            if not all([self.input_move_directory, self.output_directory, self.model_name_path]):
+                QMessageBox.critical(
+                    self, "Error", "Faltan campos requeridos.")
+                return
+        else:
+            if not all([self.input_still_directory, self.input_move_directory, self.output_directory, self.model_name_path]):
+                QMessageBox.critical(
+                    self, "Error", "Faltan campos requeridos.")
+                return
 
         try:
-            self.create_sto("quieto", self.input_still_directory)
-            self.create_sto("movimiento", self.input_move_directory)
+            if self.checkStillFromMain.isChecked():
+                print(
+                    "🔄 Checkbox is CHECKED: generating quieto.sto and movimiento.sto from movement directory (5s split)")
+                self.create_quieto_and_movimiento_from_movement_csvs()
+            else:
+                print(
+                    "🔄 Checkbox is NOT checked: creating quieto.sto and movimiento.sto from separate directories")
+                self.create_sto("quieto", self.input_still_directory)
+                self.create_sto("movimiento", self.input_move_directory)
+
             self.run_calibrate()
+
         except Exception as e:
             print(f"❌ Error en run_one_click: {e}")
             QMessageBox.critical(self, "Error", str(e))
@@ -102,6 +147,49 @@ class InputDialogONECLICK(QDialog):
         csv_writer.write_sto_file(sto_path, final_df, column_names)
 
         print(f"✅ Saved {tag}.sto to: {sto_path}")
+
+    def create_quieto_and_movimiento_from_movement_csvs(self):
+        filelist = [os.path.join(self.input_move_directory, f) for f in os.listdir(
+            self.input_move_directory) if f.endswith('.csv')]
+        if not filelist:
+            raise ValueError(
+                "No se encontraron archivos CSV en el directorio de movimiento.")
+
+        minRows = min(len(pd.read_csv(f, skiprows=11)) for f in filelist)
+
+        total_data = []
+        for f in filelist:
+            df = pd.read_csv(f, header=10)
+            total_data.append(
+                df.loc[0:minRows][['Quat_W', 'Quat_X', 'Quat_Y', 'Quat_Z']])
+
+        combined_df = pd.concat(total_data, axis=1)
+        time_vector = np.arange(0, minRows) / 60.0
+        final_df = pd.concat(
+            [pd.DataFrame(time_vector, columns=["time"]), combined_df], axis=1)
+
+        from dialogs.csv_convert_dialog import CsvConvertDialog
+        csv_writer = CsvConvertDialog()
+        imu_labels = [csv_writer.get_imu_label(f) for f in filelist]
+        column_names = ["time"] + imu_labels
+
+        movimiento_sto_path = os.path.join(
+            self.output_directory, "movimiento.sto")
+        quieto_sto_path = os.path.join(self.output_directory, "quieto.sto")
+
+        df_quieto = final_df[final_df['time'] <= 5.0]
+        df_movimiento = final_df[final_df['time'] > 5.0]
+
+        if df_quieto.empty:
+            raise ValueError(
+                "No hay datos en los primeros 5 segundos del movimiento.")
+
+        csv_writer.write_sto_file(quieto_sto_path, df_quieto, column_names)
+        csv_writer.write_sto_file(
+            movimiento_sto_path, df_movimiento, column_names)
+
+        print(
+            f"✅ quieto.sto and movimiento.sto saved to {self.output_directory}")
 
     def run_calibrate(self):
         quieto_path = os.path.join(self.output_directory, "quieto.sto")
