@@ -51,7 +51,7 @@ class PatientDialog(QDialog):
         self.tableWidgetSeries.setSelectionBehavior(
             QAbstractItemView.SelectRows)
         self.tableWidgetSeries.setSelectionMode(
-            QAbstractItemView.MultiSelection)
+            QAbstractItemView.ExtendedSelection)
 
         # self.tableWidgetPatients.setSelectionBehavior(
         #     QAbstractItemView.SelectRows)
@@ -59,7 +59,7 @@ class PatientDialog(QDialog):
         #     QAbstractItemView.SingleSelection)
 
         self.tableWidgetPatients.setSelectionMode(
-            QAbstractItemView.MultiSelection)
+            QAbstractItemView.ExtendedSelection)
         self.tableWidgetPatients.setSelectionBehavior(
             QAbstractItemView.SelectRows)
 

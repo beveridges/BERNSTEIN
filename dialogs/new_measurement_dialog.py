@@ -405,14 +405,14 @@ class NewMeasurementDialog(QDialog):
             if not hasattr(self, "uploaded_files"):
                 self.uploaded_files = []
 
-            # Determine root patient folder name (uses test number + cedula + dob)
-            paciente_prueba_numero = get_next_paciente_prueba_numero(
-                paciente_id)
-            paciente_folder = f"{paciente_prueba_numero}_{cedula}_{fecha_nacimiento}"
+            # Root patient directory uses actual patient ID
+            paciente_folder = f"{paciente_id}_{cedula}_{fecha_nacimiento}"
             paciente_dir = os.path.join(".", "pacientes", paciente_folder)
             os.makedirs(paciente_dir, exist_ok=True)
 
             if not self.uploaded_files:
+                paciente_prueba_numero = get_next_paciente_prueba_numero(
+                    paciente_id)
                 prueba_contador_id = get_next_prueba_contador_id(
                     self.selected_db)
 
@@ -430,7 +430,7 @@ class NewMeasurementDialog(QDialog):
                 insert_prueba(data, db_choice=self.selected_db)
 
                 timestamp = datetime.datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-                folder_name = f"{tipo}_{simetria}_{hombro}_{timestamp}"
+                folder_name = f"{paciente_prueba_numero}_{tipo}_{simetria}_{hombro}_{timestamp}"
                 full_prueba_folder = os.path.join(paciente_dir, folder_name)
                 os.makedirs(full_prueba_folder, exist_ok=True)
 
@@ -440,6 +440,8 @@ class NewMeasurementDialog(QDialog):
 
             else:
                 for file_path in self.uploaded_files:
+                    paciente_prueba_numero = get_next_paciente_prueba_numero(
+                        paciente_id)
                     prueba_contador_id = get_next_prueba_contador_id(
                         self.selected_db)
 
@@ -457,7 +459,7 @@ class NewMeasurementDialog(QDialog):
                     insert_prueba(data, db_choice=self.selected_db)
 
                     timestamp = datetime.datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-                    folder_name = f"{tipo}_{simetria}_{hombro}_{timestamp}"
+                    folder_name = f"{paciente_prueba_numero}_{tipo}_{simetria}_{hombro}_{timestamp}"
                     full_prueba_folder = os.path.join(
                         paciente_dir, folder_name)
                     os.makedirs(full_prueba_folder, exist_ok=True)
@@ -471,6 +473,129 @@ class NewMeasurementDialog(QDialog):
         except Exception as e:
             QMessageBox.critical(
                 self, "Error", f"❌ No se pudo registrar las series:\n{str(e)}")
+
+    # def save_test_and_create_folder(self):
+    #     try:
+    #         from helpers.prueba_helpers import (
+    #             get_next_prueba_contador_id,
+    #             get_next_paciente_prueba_numero,
+    #             insert_prueba,
+    #         )
+    #         import datetime
+    #         import sqlite3
+
+    #         paciente_id = self.inputPacienteID.text()
+
+    #         tipo_map = {
+    #             "Mover-Levantar": "ML",
+    #             "MOVIMIENTOS NETOS": "MN"
+    #         }
+    #         simetria_map = {
+    #             "Simetría Lateral": "ST",
+    #             "Simetría Bilateral": "SB"
+    #         }
+    #         hombro_map = {
+    #             "Hombro Derecho": "HD",
+    #             "Hombro Izquierdo": "HI",
+    #             "Hombro Ambos": "HA"
+    #         }
+
+    #         tipo_raw = self.inputTipo.currentText()
+    #         simetria_raw = self.inputSimetria.currentText()
+    #         hombro_raw = self.inputHombro.currentText()
+
+    #         tipo = tipo_map.get(tipo_raw, tipo_raw)
+    #         simetria = simetria_map.get(simetria_raw, simetria_raw)
+    #         hombro = hombro_map.get(hombro_raw, hombro_raw)
+
+    #         fecha_realizacion = self.inputFecha.date().toString("yyyy-MM-dd")
+
+    #         # 🔍 Lookup cedula and fecha_nacimiento from Pacientes
+    #         conn = sqlite3.connect(
+    #             "C:/Users/Scott/Dropbox/__PROJECTS__/BERNSTEIN/sqlite/bmcdatabase.db")
+    #         cursor = conn.cursor()
+    #         cursor.execute(
+    #             "SELECT cedula, fecha_de_nacimiento FROM Pacientes WHERE paciente_id = ?", (paciente_id,))
+    #         row = cursor.fetchone()
+    #         cursor.close()
+    #         conn.close()
+
+    #         if row:
+    #             cedula = row[0]
+    #             fecha_nacimiento = str(row[1]).split(" ")[0]
+    #         else:
+    #             cedula = "000000000"
+    #             fecha_nacimiento = "1900-01-01"
+
+    #         if not hasattr(self, "uploaded_files"):
+    #             self.uploaded_files = []
+
+    #         # Determine root patient folder name (uses test number + cedula + dob)
+    #         paciente_prueba_numero = get_next_paciente_prueba_numero(
+    #             paciente_id)
+    #         paciente_folder = f"{paciente_prueba_numero}_{cedula}_{fecha_nacimiento}"
+    #         paciente_dir = os.path.join(".", "pacientes", paciente_folder)
+    #         os.makedirs(paciente_dir, exist_ok=True)
+
+    #         if not self.uploaded_files:
+    #             prueba_contador_id = get_next_prueba_contador_id(
+    #                 self.selected_db)
+
+    #             data = {
+    #                 "prueba_contador_id": prueba_contador_id,
+    #                 "paciente_id": paciente_id,
+    #                 "paciente_prueba_numero": paciente_prueba_numero,
+    #                 "fecha_realizacion": fecha_realizacion,
+    #                 "tipo": tipo,
+    #                 "simetria": simetria,
+    #                 "hombro_afectado": hombro,
+    #                 "archivo_medido": None,
+    #             }
+
+    #             insert_prueba(data, db_choice=self.selected_db)
+
+    #             timestamp = datetime.datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+    #             folder_name = f"{tipo}_{simetria}_{hombro}_{timestamp}"
+    #             full_prueba_folder = os.path.join(paciente_dir, folder_name)
+    #             os.makedirs(full_prueba_folder, exist_ok=True)
+
+    #             QMessageBox.information(
+    #                 self, "Éxito", f"✅ Se registró 1 nueva serie sin archivo para paciente {paciente_id}"
+    #             )
+
+    #         else:
+    #             for file_path in self.uploaded_files:
+    #                 prueba_contador_id = get_next_prueba_contador_id(
+    #                     self.selected_db)
+
+    #                 data = {
+    #                     "prueba_contador_id": prueba_contador_id,
+    #                     "paciente_id": paciente_id,
+    #                     "paciente_prueba_numero": paciente_prueba_numero,
+    #                     "fecha_realizacion": fecha_realizacion,
+    #                     "tipo": tipo,
+    #                     "simetria": simetria,
+    #                     "hombro_afectado": hombro,
+    #                     "archivo_medido": file_path,
+    #                 }
+
+    #                 insert_prueba(data, db_choice=self.selected_db)
+
+    #                 timestamp = datetime.datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+    #                 folder_name = f"{tipo}_{simetria}_{hombro}_{timestamp}"
+    #                 full_prueba_folder = os.path.join(
+    #                     paciente_dir, folder_name)
+    #                 os.makedirs(full_prueba_folder, exist_ok=True)
+
+    #             QMessageBox.information(
+    #                 self, "Éxito", f"✅ {len(self.uploaded_files)} nuevas series registradas para paciente {paciente_id}"
+    #             )
+
+    #         self.accept()
+
+    #     except Exception as e:
+    #         QMessageBox.critical(
+    #             self, "Error", f"❌ No se pudo registrar las series:\n{str(e)}")
 
     # def save_test_and_create_folder(self):
     #     try:
