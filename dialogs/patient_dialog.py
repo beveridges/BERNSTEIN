@@ -40,6 +40,7 @@ class PatientDialog(QDialog):
             self.generate_patient_report)
         self.pushButtonDeleteSeries.clicked.connect(
             self.delete_selected_series)
+        self.pushButtonEditSeries.clicked.connect(self.edit_selected_series)
 
         self.databaseComboBox.addItems(["MySQL", "SQLite"])
         self.databaseComboBox.setCurrentText("SQLite")
@@ -831,6 +832,32 @@ class PatientDialog(QDialog):
 
         QMessageBox.information(
             self, "Eliminación completa", f"✅ {len(prueba_ids)} series eliminadas.")
+
+    def edit_selected_series(self):
+        row = self.tableWidgetSeries.currentRow()
+        if row < 0:
+            QMessageBox.warning(self, "Selecciona una serie",
+                                "Selecciona una serie para editar.")
+            return
+
+        prueba_data = {
+            "prueba_contador_id": self.tableWidgetSeries.item(row, 0).text(),
+            "folder_name": self.tableWidgetSeries.item(row, 1).text(),
+            "paciente_id": self.tableWidgetSeries.item(row, 2).text(),
+            "paciente_prueba_numero": self.tableWidgetSeries.item(row, 3).text(),
+            "fecha_realizacion": self.tableWidgetSeries.item(row, 4).text(),
+            "tipo": self.tableWidgetSeries.item(row, 5).text(),
+            "simetria": self.tableWidgetSeries.item(row, 6).text(),
+            "hombro_afectado": self.tableWidgetSeries.item(row, 7).text(),
+            "archivo_medido": self.tableWidgetSeries.item(row, 8).text()
+        }
+
+        dialog = NewMeasurementDialog(
+            self,
+            edit_mode=True,
+            prueba_data=prueba_data
+        )
+        dialog.exec_()
 
     # def delete_selected_series(self):
     #     selected_items = self.tableWidgetSeries.selectedItems()

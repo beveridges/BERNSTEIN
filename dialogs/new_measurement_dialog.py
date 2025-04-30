@@ -21,14 +21,31 @@ import sqlite3
 
 
 class NewMeasurementDialog(QDialog):
-    def __init__(self, parent=None, paciente_id=None, prueba_contador_id=None, paciente_prueba_numero=None, fecha_realizacion=None):
+    # def __init__(self, parent=None, paciente_id=None, prueba_contador_id=None, paciente_prueba_numero=None, fecha_realizacion=None):
+    def __init__(self, parent=None, paciente_id=None, prueba_contador_id=None, paciente_prueba_numero=None, fecha_realizacion=None, edit_mode=False, prueba_data=None):
+
         super().__init__(parent)
 
         ui_path = os.path.join(os.path.dirname(
             __file__), "../uis/NewMeasurementDialog.ui")
         uic.loadUi(ui_path, self)
 
-        self.paciente_id = paciente_id  # ✅ This was missing!
+        self.edit_mode = edit_mode
+        self.prueba_data = prueba_data
+        self.paciente_id = paciente_id
+
+        if self.edit_mode and self.prueba_data:
+            self.inputPacienteID.setText(str(self.prueba_data["paciente_id"]))
+            self.inputContadorID.setText(
+                str(self.prueba_data["prueba_contador_id"]))
+            self.inputNumero.setText(
+                str(self.prueba_data["paciente_prueba_numero"]))
+            self.inputFecha.setDate(QDate.fromString(
+                self.prueba_data["fecha_realizacion"], "yyyy-MM-dd"))
+            self.inputTipo.setCurrentText(self.prueba_data["tipo"])
+            self.inputSimetria.setCurrentText(self.prueba_data["simetria"])
+            self.inputHombro.setCurrentText(
+                self.prueba_data["hombro_afectado"])
 
         self.selected_db = parent.databaseComboBox.currentText(
         ) if parent and hasattr(parent, "databaseComboBox") else "SQLite"
@@ -122,13 +139,42 @@ class NewMeasurementDialog(QDialog):
 
     def submit(self):
         try:
-            paciente_id = self.inputPacienteID.text()
+            from helpers.prueba_helpers import (
+                get_next_prueba_contador_id,
+                get_next_paciente_prueba_numero,
+                insert_prueba,
+                update_prueba
+            )
 
+            paciente_id = self.inputPacienteID.text()
+            paciente_prueba_numero = int(self.inputNumero.text())
+            fecha_realizacion = self.inputFecha.date().toString("yyyy-MM-dd")
             tipo = self.inputTipo.currentText()
             simetria = self.inputSimetria.currentText()
             hombro = self.inputHombro.currentText()
-            fecha_realizacion = self.inputFecha.date().toString("yyyy-MM-dd")
 
+            if self.edit_mode:
+                prueba_contador_id = int(self.inputContadorID.text())
+
+                data = {
+                    "paciente_id": paciente_id,
+                    "paciente_prueba_numero": paciente_prueba_numero,
+                    "fecha_realizacion": fecha_realizacion,
+                    "tipo": tipo,
+                    "simetria": simetria,
+                    "hombro_afectado": hombro,
+                    "archivo_medido": self.prueba_data.get("archivo_medido", None)
+                }
+
+                update_prueba(prueba_contador_id, data,
+                              db_choice=self.selected_db)
+
+                QMessageBox.information(
+                    self, "Editado", "✅ Medición actualizada.")
+                self.accept()
+                return
+
+            # New entry case (not edit mode)
             for file_path in self.uploaded_files:
                 prueba_contador_id = get_next_prueba_contador_id(
                     db_choice=self.selected_db)
@@ -154,16 +200,10 @@ class NewMeasurementDialog(QDialog):
 
         except Exception as e:
             QMessageBox.critical(
-                self, "Error", f"❌ No se pudo registrar las series:\n{str(e)}")
+                self, "Error", f"❌ No se pudo guardar:\n{str(e)}")
 
-    # def create_test_and_close(self):
+    # def submit(self):
     #     try:
-    #         from helpers.prueba_helpers import (
-    #             get_next_prueba_contador_id,
-    #             get_next_paciente_prueba_numero,
-    #             insert_prueba,
-    #         )
-
     #         paciente_id = self.inputPacienteID.text()
 
     #         tipo = self.inputTipo.currentText()
@@ -172,9 +212,10 @@ class NewMeasurementDialog(QDialog):
     #         fecha_realizacion = self.inputFecha.date().toString("yyyy-MM-dd")
 
     #         for file_path in self.uploaded_files:
-    #             prueba_contador_id = get_next_prueba_contador_id()
+    #             prueba_contador_id = get_next_prueba_contador_id(
+    #                 db_choice=self.selected_db)
     #             paciente_prueba_numero = get_next_paciente_prueba_numero(
-    #                 paciente_id)
+    #                 paciente_id, db_choice=self.selected_db)
 
     #             data = {
     #                 "prueba_contador_id": prueba_contador_id,
@@ -189,12 +230,13 @@ class NewMeasurementDialog(QDialog):
 
     #             insert_prueba(data, db_choice=self.selected_db)
 
-    #         self.new_prueba_numero = paciente_prueba_numero
+    #         QMessageBox.information(
+    #             self, "Éxito", f"✅ {len(self.uploaded_files)} nuevas series registradas para paciente {paciente_id}")
     #         self.accept()
 
     #     except Exception as e:
     #         QMessageBox.critical(
-    #             self, "Error", f"No se pudo crear las pruebas:\n{str(e)}")
+    #             self, "Error", f"❌ No se pudo registrar las series:\n{str(e)}")
 
     def create_test_and_close(self):
         try:
@@ -203,7 +245,6 @@ class NewMeasurementDialog(QDialog):
                 get_next_paciente_prueba_numero,
                 insert_prueba,
             )
-            import datetime
 
             paciente_id = self.inputPacienteID.text()
 

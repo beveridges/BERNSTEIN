@@ -132,7 +132,6 @@ def insert_prueba(data, db_choice="SQLite"):
 
 def get_enum_options(table_name, column_name, db_choice="SQLite"):
     if db_choice == "MySQL":
-        from database.db import get_connection
         conn = get_connection()
         cursor = conn.cursor()
 
@@ -160,6 +159,53 @@ def get_enum_options(table_name, column_name, db_choice="SQLite"):
             ("Pruebas", "hombro_afectado"): ["Hombro Derecho", "Hombro Izquierdo", "Hombro Ambos"]
         }
         return fallback_enums.get((table_name, column_name), [])
+
+
+def update_prueba(prueba_contador_id, data, db_choice="SQLite"):
+    if db_choice == "SQLite":
+        import sqlite3
+        conn = sqlite3.connect(
+            "C:/Users/Scott/Dropbox/__PROJECTS__/BERNSTEIN/sqlite/bmcdatabase.db")
+        cursor = conn.cursor()
+        cursor.execute("""
+            UPDATE Pruebas
+            SET paciente_id = ?, paciente_prueba_numero = ?, fecha_realizacion = ?, tipo = ?,
+                simetria = ?, hombro_afectado = ?, archivo_medido = ?
+            WHERE prueba_contador_id = ?
+        """, (
+            data["paciente_id"],
+            data["paciente_prueba_numero"],
+            data["fecha_realizacion"],
+            data["tipo"],
+            data["simetria"],
+            data["hombro_afectado"],
+            data["archivo_medido"],
+            prueba_contador_id
+        ))
+        conn.commit()
+        conn.close()
+    else:
+        import mysql.connector
+        conn = mysql.connector.connect(
+            host="localhost", user="root", password="", database="your_db")
+        cursor = conn.cursor()
+        cursor.execute("""
+            UPDATE Pruebas
+            SET paciente_id = %s, paciente_prueba_numero = %s, fecha_realizacion = %s, tipo = %s,
+                simetria = %s, hombro_afectado = %s, archivo_medido = %s
+            WHERE prueba_contador_id = %s
+        """, (
+            data["paciente_id"],
+            data["paciente_prueba_numero"],
+            data["fecha_realizacion"],
+            data["tipo"],
+            data["simetria"],
+            data["hombro_afectado"],
+            data["archivo_medido"],
+            prueba_contador_id
+        ))
+        conn.commit()
+        conn.close()
 
 
 # def get_enum_options(table_name, column_name):
