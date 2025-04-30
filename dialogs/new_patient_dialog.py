@@ -9,6 +9,7 @@ from datetime import date, timedelta
 import sqlite3
 
 DEBUG_MODE = True  # Set to False in production
+SHOW_OVERWRITE_WARNING = True
 
 
 class NewPatientDialog(QDialog):
@@ -45,6 +46,19 @@ class NewPatientDialog(QDialog):
             return conn, "sqlite"
 
     def insert_patient(self):
+
+        nombre = self.inputNombre.text().strip()
+        cedula = self.inputCedula.text().strip()
+        fecha_nacimiento = self.inputFechaNacimiento.date().toString("yyyy-MM-dd")
+
+        if not (nombre and cedula and fecha_nacimiento):
+            QMessageBox.critical(
+                self,
+                "Faltan datos obligatorios",
+                "Por favor completa los campos obligatorios: Nombre, Cédula y Fecha de nacimiento."
+            )
+            return
+
         conn = None
         try:
             conn, db_type = self.get_selected_connection()
@@ -97,6 +111,9 @@ class NewPatientDialog(QDialog):
 
             if not DEBUG_MODE:
                 forced_id = cursor.lastrowid
+
+            # 🧠 NOW create the patient directory
+            self.create_patient_folder(forced_id)
 
             msg = QMessageBox(self)
             msg.setWindowTitle("Paciente agregado")
@@ -169,3 +186,79 @@ class NewPatientDialog(QDialog):
             self.inputComuna.addItem(comuna)
         self.inputComuna.setCurrentText(comuna)
         self.checkConsent.setChecked(True)
+
+    # def create_patient_folder(self, paciente_id):
+
+    #     if not paciente_id:
+    #         return
+
+    #     cedula = self.inputCedula.text().strip()
+    #     fecha_nacimiento = self.inputFechaNacimiento.date().toString("yyyy-MM-dd")
+
+    #     if not (cedula and fecha_nacimiento):
+    #         QMessageBox.warning(self, "Missing Data", "Cannot create patient folder. Cedula or birthdate missing.")
+    #         return
+
+    #     fecha_nacimiento_clean = fecha_nacimiento.replace("/", "-")
+    #     folder_name = f"{paciente_id}_{cedula}_{fecha_nacimiento_clean}"
+
+    #     pacientes_dir = os.path.join(".", "pacientes")
+    #     os.makedirs(pacientes_dir, exist_ok=True)
+
+    #     folder_path = os.path.join(pacientes_dir, folder_name)
+
+    #     if os.path.exists(folder_path):
+    #         if SHOW_OVERWRITE_WARNING:
+    #             confirm = QMessageBox.question(
+    #                 self,
+    #                 "Folder Exists",
+    #                 f"The folder {folder_name} already exists.\nDo you want to overwrite?",
+    #                 QMessageBox.Yes | QMessageBox.No
+    #             )
+    #             if confirm != QMessageBox.Yes:
+    #                 return
+
+    #     try:
+    #         os.makedirs(folder_path, exist_ok=True)
+    #     except Exception as e:
+    #         QMessageBox.critical(self, "Error", f"Could not create patient folder:\n{e}")
+
+    def create_patient_folder(self, paciente_id):
+
+        if not paciente_id:
+            return
+
+        cedula = self.inputCedula.text().strip()
+        fecha_nacimiento = self.inputFechaNacimiento.date().toString("yyyy-MM-dd")
+
+        if not (cedula and fecha_nacimiento):
+            QMessageBox.warning(
+                self, "Missing Data", "Cannot create patient folder. Cedula or birthdate missing.")
+            return
+
+        fecha_nacimiento_clean = fecha_nacimiento.replace("/", "-")
+        folder_name = f"{paciente_id}_{cedula}_{fecha_nacimiento_clean}"
+        pacientes_dir = os.path.join(".", "pacientes")
+        os.makedirs(pacientes_dir, exist_ok=True)
+        folder_path = os.path.join(pacientes_dir, folder_name)
+
+        # 🔎 Check if any folder already exists for the same Cedula + DOB (regardless of ID)
+        match_suffix = f"{cedula}_{fecha_nacimiento_clean}"
+        for existing in os.listdir(pacientes_dir):
+            if existing.endswith(match_suffix):
+                if SHOW_OVERWRITE_WARNING:
+                    confirm = QMessageBox.question(
+                        self,
+                        "Overwrite Existing Patient?",
+                        f"A folder already exists for this Cedula and Birthdate.\nDo you want to overwrite it?",
+                        QMessageBox.Yes | QMessageBox.No
+                    )
+                    if confirm != QMessageBox.Yes:
+                        return
+                break  # Proceed only if confirmed
+
+        try:
+            os.makedirs(folder_path, exist_ok=True)
+        except Exception as e:
+            QMessageBox.critical(
+                self, "Error", f"Could not create patient folder:\n{e}")

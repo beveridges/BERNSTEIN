@@ -1,25 +1,70 @@
 from database.db import get_connection
+import sqlite3
+import os
 
 
-def get_next_prueba_contador_id():
-    conn = get_connection()
+# def get_next_prueba_contador_id():
+#     conn = get_connection()
+#     cursor = conn.cursor()
+#     cursor.execute("SELECT MAX(prueba_contador_id) FROM Pruebas")
+#     result = cursor.fetchone()
+#     cursor.close()
+#     conn.close()
+#     return (result[0] or 1000) + 1  # Start from 1001
+
+def get_next_prueba_contador_id(db_choice="SQLite"):
+    if db_choice == "SQLite":
+        # import sqlite3
+        # use your actual path
+        db_path = os.path.join(os.path.dirname(
+            __file__), ".././sqlite/bmcdatabase.db")
+        conn = sqlite3.connect(db_path)  # ✅ FIX: this was missing
+        cursor = conn.cursor()
+        cursor.execute("SELECT MAX(prueba_contador_id) FROM Pruebas")
+        result = cursor.fetchone()
+        conn.close()
+        return (result[0] or 0) + 1
+    else:
+        import mysql.connector
+        conn = mysql.connector.connect(  # add your config here
+            host="localhost", user="root", password="", database="your_db")
+        cursor = conn.cursor()
+        cursor.execute("SELECT MAX(prueba_contador_id) FROM Pruebas")
+        result = cursor.fetchone()
+        conn.close()
+        return (result[0] or 0) + 1
+
+
+def get_next_paciente_prueba_numero(paciente_id, db_choice="SQLite"):
+    if db_choice == "MySQL":
+        from database.db import get_connection
+        conn = get_connection()
+        placeholder = "%s"
+    else:
+        import sqlite3
+        db_path = os.path.join(os.path.dirname(
+            __file__), "../sqlite/bmcdatabase.db")
+        conn = sqlite3.connect(db_path)
+        placeholder = "?"
+
     cursor = conn.cursor()
-    cursor.execute("SELECT MAX(prueba_contador_id) FROM Pruebas")
-    result = cursor.fetchone()
-    cursor.close()
-    conn.close()
-    return (result[0] or 1000) + 1  # Start from 1001
-
-
-def get_next_paciente_prueba_numero(paciente_id):
-    conn = get_connection()
-    cursor = conn.cursor()
-    cursor.execute(
-        "SELECT MAX(paciente_prueba_numero) FROM Pruebas WHERE paciente_id = %s", (paciente_id,))
+    query = f"SELECT MAX(paciente_prueba_numero) FROM Pruebas WHERE paciente_id = {placeholder}"
+    cursor.execute(query, (paciente_id,))
     result = cursor.fetchone()
     cursor.close()
     conn.close()
     return (result[0] or 0) + 1
+
+
+# def get_next_paciente_prueba_numero(paciente_id):
+#     conn = get_connection()
+#     cursor = conn.cursor()
+#     cursor.execute(
+#         "SELECT MAX(paciente_prueba_numero) FROM Pruebas WHERE paciente_id = %s", (paciente_id,))
+#     result = cursor.fetchone()
+#     cursor.close()
+#     conn.close()
+#     return (result[0] or 0) + 1
 
 
 # def insert_prueba(data):
@@ -53,8 +98,6 @@ def insert_prueba(data, db_choice="SQLite"):
         conn = get_connection()
         placeholder = "%s"
     else:
-        import sqlite3
-        import os
         db_path = os.path.join(os.path.dirname(
             __file__), ".././sqlite/bmcdatabase.db")
         conn = sqlite3.connect(db_path)
@@ -87,24 +130,56 @@ def insert_prueba(data, db_choice="SQLite"):
     conn.close()
 
 
-def get_enum_options(table_name, column_name):
-    conn = get_connection()
-    cursor = conn.cursor()
+def get_enum_options(table_name, column_name, db_choice="SQLite"):
+    if db_choice == "MySQL":
+        from database.db import get_connection
+        conn = get_connection()
+        cursor = conn.cursor()
 
-    query = """
-        SELECT COLUMN_TYPE 
-        FROM INFORMATION_SCHEMA.COLUMNS 
-        WHERE TABLE_NAME = %s AND COLUMN_NAME = %s AND TABLE_SCHEMA = DATABASE()
-    """
-    cursor.execute(query, (table_name, column_name))
-    result = cursor.fetchone()
+        query = """
+            SELECT COLUMN_TYPE 
+            FROM INFORMATION_SCHEMA.COLUMNS 
+            WHERE TABLE_NAME = %s AND COLUMN_NAME = %s AND TABLE_SCHEMA = DATABASE()
+        """
+        cursor.execute(query, (table_name, column_name))
+        result = cursor.fetchone()
+        cursor.close()
+        conn.close()
 
-    cursor.close()
-    conn.close()
+        if not result:
+            return []
 
-    if not result:
-        return []
+        enum_str = result[0]  # e.g., "enum('A','B','C')"
+        options = enum_str.strip("enum()").replace("'", "").split(",")
+        return options
+    else:
+        # Hardcoded fallback values for SQLite
+        fallback_enums = {
+            ("Pruebas", "tipo"): ["Mover-Levantar", "MOVIMIENTOS NETOS"],
+            ("Pruebas", "simetria"): ["Simetría Lateral", "Simetría Bilateral"],
+            ("Pruebas", "hombro_afectado"): ["Hombro Derecho", "Hombro Izquierdo", "Hombro Ambos"]
+        }
+        return fallback_enums.get((table_name, column_name), [])
 
-    enum_str = result[0]  # e.g., "enum('A','B','C')"
-    options = enum_str.strip("enum()").replace("'", "").split(",")
-    return options
+
+# def get_enum_options(table_name, column_name):
+#     conn = get_connection()
+#     cursor = conn.cursor()
+
+#     query = """
+#         SELECT COLUMN_TYPE
+#         FROM INFORMATION_SCHEMA.COLUMNS
+#         WHERE TABLE_NAME = %s AND COLUMN_NAME = %s AND TABLE_SCHEMA = DATABASE()
+#     """
+#     cursor.execute(query, (table_name, column_name))
+#     result = cursor.fetchone()
+
+#     cursor.close()
+#     conn.close()
+
+#     if not result:
+#         return []
+
+#     enum_str = result[0]  # e.g., "enum('A','B','C')"
+#     options = enum_str.strip("enum()").replace("'", "").split(",")
+#     return options
