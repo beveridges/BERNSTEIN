@@ -56,6 +56,65 @@ def get_next_paciente_prueba_numero(paciente_id, db_choice="SQLite"):
     return (result[0] or 0) + 1
 
 
+def delete_prueba_by_id(prueba_contador_id, db_choice="SQLite"):
+    if db_choice == "MySQL":
+        from database.db import get_connection
+        conn = get_connection()
+        placeholder = "%s"
+    else:
+        import sqlite3
+        db_path = os.path.join(os.path.dirname(
+            __file__), "../sqlite/bmcdatabase.db")
+        conn = sqlite3.connect(db_path)
+        placeholder = "?"
+
+    cursor = conn.cursor()
+    query = f"DELETE FROM Pruebas WHERE prueba_contador_id = {placeholder}"
+
+    try:
+        cursor.execute(query, (prueba_contador_id,))
+        conn.commit()
+        print(f"✅ Deleted prueba_contador_id {prueba_contador_id}")
+    except Exception as e:
+        print(f"❌ Error deleting prueba_contador_id {prueba_contador_id}: {e}")
+    finally:
+        cursor.close()
+        conn.close()
+
+
+def get_current_fecha_realizacion(date_obj):
+    from PyQt5.QtCore import QTime, QDateTime
+    datetime_obj = QDateTime(date_obj, QTime.currentTime())
+    return datetime_obj.toString("yyyy-MM-dd HH:mm:ss")
+
+
+# def delete_prueba_by_id(prueba_contador_id, selected_db="sqlite"):
+#     import sqlite3
+#     from db.db_connections import get_sqlite_connection, get_mysql_connection
+
+#     print("prueba_data contents:", prueba_contador_id)
+#     print("delete_prueba_by_id")
+
+#     if selected_db == "mysql":
+#         conn = get_mysql_connection()
+#     else:
+#         conn = get_sqlite_connection()
+
+#     cursor = conn.cursor()
+#     query = "DELETE FROM Pruebas WHERE prueba_contador_id = ?"
+#     if selected_db == "mysql":
+#         query = "DELETE FROM Pruebas WHERE prueba_contador_id = %s"
+
+#     try:
+#         cursor.execute(query, (prueba_contador_id,))
+#         conn.commit()
+#     except Exception as e:
+#         print(f"❌ Error deleting prueba_contador_id {prueba_contador_id}: {e}")
+#     finally:
+#         cursor.close()
+#         conn.close()
+
+
 # def get_next_paciente_prueba_numero(paciente_id):
 #     conn = get_connection()
 #     cursor = conn.cursor()
@@ -161,51 +220,119 @@ def get_enum_options(table_name, column_name, db_choice="SQLite"):
         return fallback_enums.get((table_name, column_name), [])
 
 
-def update_prueba(prueba_contador_id, data, db_choice="SQLite"):
-    if db_choice == "SQLite":
-        import sqlite3
-        conn = sqlite3.connect(
-            "C:/Users/Scott/Dropbox/__PROJECTS__/BERNSTEIN/sqlite/bmcdatabase.db")
-        cursor = conn.cursor()
-        cursor.execute("""
-            UPDATE Pruebas
-            SET paciente_id = ?, paciente_prueba_numero = ?, fecha_realizacion = ?, tipo = ?,
-                simetria = ?, hombro_afectado = ?, archivo_medido = ?
-            WHERE prueba_contador_id = ?
-        """, (
-            data["paciente_id"],
-            data["paciente_prueba_numero"],
-            data["fecha_realizacion"],
-            data["tipo"],
-            data["simetria"],
-            data["hombro_afectado"],
-            data["archivo_medido"],
-            prueba_contador_id
-        ))
-        conn.commit()
-        conn.close()
+def update_prueba(data, db_choice="SQLite"):
+    if db_choice == "MySQL":
+        from database.db import get_connection
+        conn = get_connection()
+        placeholder = "%s"
     else:
-        import mysql.connector
-        conn = mysql.connector.connect(
-            host="localhost", user="root", password="", database="your_db")
-        cursor = conn.cursor()
-        cursor.execute("""
-            UPDATE Pruebas
-            SET paciente_id = %s, paciente_prueba_numero = %s, fecha_realizacion = %s, tipo = %s,
-                simetria = %s, hombro_afectado = %s, archivo_medido = %s
-            WHERE prueba_contador_id = %s
-        """, (
-            data["paciente_id"],
-            data["paciente_prueba_numero"],
-            data["fecha_realizacion"],
-            data["tipo"],
-            data["simetria"],
-            data["hombro_afectado"],
-            data["archivo_medido"],
-            prueba_contador_id
-        ))
-        conn.commit()
-        conn.close()
+        import sqlite3
+        import os
+        db_path = os.path.join(os.path.dirname(
+            __file__), "../sqlite/bmcdatabase.db")
+        conn = sqlite3.connect(db_path)
+        placeholder = "?"
+
+    cursor = conn.cursor()
+    query = f"""
+        UPDATE Pruebas SET
+            paciente_id = {placeholder},
+            paciente_prueba_numero = {placeholder},
+            fecha_realizacion = {placeholder},
+            tipo = {placeholder},
+            simetria = {placeholder},
+            hombro_afectado = {placeholder},
+            archivo_medido = {placeholder}
+        WHERE prueba_contador_id = {placeholder}
+    """
+    cursor.execute(query, (
+        data["paciente_id"],
+        data["paciente_prueba_numero"],
+        data["fecha_realizacion"],
+        data["tipo"],
+        data["simetria"],
+        data["hombro_afectado"],
+        data["archivo_medido"],
+        data["prueba_contador_id"]
+    ))
+    conn.commit()
+    conn.close()
+
+
+# def update_prueba(prueba_contador_id, data, db_choice="SQLite"):
+#     if db_choice == "SQLite":
+#         import sqlite3
+#         conn = sqlite3.connect(
+#             "C:/Users/Scott/Dropbox/__PROJECTS__/BERNSTEIN/sqlite/bmcdatabase.db")
+#         cursor = conn.cursor()
+#         cursor.execute("""
+#             UPDATE Pruebas
+#             SET paciente_id = ?, paciente_prueba_numero = ?, fecha_realizacion = ?, tipo = ?,
+#                 simetria = ?, hombro_afectado = ?, archivo_medido = ?
+#             WHERE prueba_contador_id = ?
+#         """, (
+#             data["paciente_id"],
+#             data["paciente_prueba_numero"],
+#             data["fecha_realizacion"],
+#             data["tipo"],
+#             data["simetria"],
+#             data["hombro_afectado"],
+#             data["archivo_medido"],
+#             prueba_contador_id
+#         ))
+#         conn.commit()
+#         conn.close()
+#     else:
+#         import mysql.connector
+#         conn = mysql.connector.connect(
+#             host="localhost", user="root", password="", database="your_db")
+#         cursor = conn.cursor()
+#         cursor.execute("""
+#             UPDATE Pruebas
+#             SET paciente_id = %s, paciente_prueba_numero = %s, fecha_realizacion = %s, tipo = %s,
+#                 simetria = %s, hombro_afectado = %s, archivo_medido = %s
+#             WHERE prueba_contador_id = %s
+#         """, (
+#             data["paciente_id"],
+#             data["paciente_prueba_numero"],
+#             data["fecha_realizacion"],
+#             data["tipo"],
+#             data["simetria"],
+#             data["hombro_afectado"],
+#             data["archivo_medido"],
+#             prueba_contador_id
+#         ))
+#         conn.commit()
+#         conn.close()
+
+
+def get_prueba_by_id(prueba_contador_id, db_choice="SQLite"):
+    if db_choice == "MySQL":
+        from database.db import get_connection
+        conn = get_connection()
+        placeholder = "%s"
+    else:
+        import sqlite3
+        import os
+        db_path = os.path.join(os.path.dirname(
+            __file__), "../sqlite/bmcdatabase.db")
+        conn = sqlite3.connect(db_path)
+        conn.row_factory = sqlite3.Row
+        placeholder = "?"
+
+    cursor = conn.cursor()
+    query = f"""
+        SELECT prueba_contador_id, paciente_id, paciente_prueba_numero, fecha_realizacion,
+               tipo, simetria, hombro_afectado, archivo_medido
+        FROM Pruebas
+        WHERE prueba_contador_id = {placeholder}
+    """
+    cursor.execute(query, (prueba_contador_id,))
+    row = cursor.fetchone()
+    cursor.close()
+    conn.close()
+
+    return dict(row) if row else None
 
 
 # def get_enum_options(table_name, column_name):
