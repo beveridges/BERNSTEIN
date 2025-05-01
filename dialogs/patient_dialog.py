@@ -55,7 +55,7 @@ class PatientDialog(QDialog):
             QAbstractItemView.ExtendedSelection)
 
         self.tableWidgetSeries.cellDoubleClicked.connect(
-            self.on_tableWidgetSeries_doubleClicked)
+            self.open_series_from_table)
 
         # self.tableWidgetSeries.cellDoubleClicked.connect(
         #     self.on_tableWidgetSeries_cellClicked)
@@ -69,6 +69,12 @@ class PatientDialog(QDialog):
             QAbstractItemView.ExtendedSelection)
         self.tableWidgetPatients.setSelectionBehavior(
             QAbstractItemView.SelectRows)
+
+        # Set columns widths in table
+        self.tableWidgetPatients.setColumnWidth(0, 120)  # ID
+        self.tableWidgetPatients.setColumnWidth(1, 120)  # Patient ID
+        self.tableWidgetPatients.setColumnWidth(2, 120)   # Test #
+        self.tableWidgetPatients.setColumnWidth(3, 200)  # Date/time
 
     def get_selected_connection(self):
         db_choice = self.databaseComboBox.currentText()
@@ -153,7 +159,7 @@ class PatientDialog(QDialog):
             self.tableWidgetPatients.setItem(
                 row, 5, QTableWidgetItem(str(patient["updated_at"])))
 
-        self.tableWidgetPatients.resizeColumnsToContents()
+        # self.tableWidgetPatients.resizeColumnsToContents()
 
     # def load_patient_by_id(self, paciente_id):
     #     conn, db_type = self.get_selected_connection()
@@ -877,7 +883,7 @@ class PatientDialog(QDialog):
             paciente_id = prueba_data["paciente_id"]
             self.load_series(paciente_id)
 
-    def on_tableWidgetSeries_doubleClicked(self, row, column):
+    def open_series_from_table(self, row, column):
         prueba_contador_id = self.tableWidgetSeries.item(row, 0).text()
 
         from helpers.prueba_helpers import get_prueba_by_id
@@ -896,26 +902,26 @@ class PatientDialog(QDialog):
             paciente_id = prueba_data["paciente_id"]
             self.load_series(paciente_id)
 
-    def unused_tableWidgetSeries_cellClicked(self, row, column):
-        prueba_contador_id = self.tableWidgetSeries.item(row, 0).text()
+    # def unused_tableWidgetSeries_cellClicked(self, row, column):
+    #     prueba_contador_id = self.tableWidgetSeries.item(row, 0).text()
 
-        from helpers.prueba_helpers import get_prueba_by_id
-        db_choice = self.databaseComboBox.currentText() if hasattr(
-            self, "databaseComboBox") else "SQLite"
-        prueba_data = get_prueba_by_id(prueba_contador_id, db_choice=db_choice)
+    #     from helpers.prueba_helpers import get_prueba_by_id
+    #     db_choice = self.databaseComboBox.currentText() if hasattr(
+    #         self, "databaseComboBox") else "SQLite"
+    #     prueba_data = get_prueba_by_id(prueba_contador_id, db_choice=db_choice)
 
-        if not prueba_data:
-            QMessageBox.critical(
-                self, "Error", f"No se pudo cargar la serie con ID {prueba_contador_id}")
-            return
+    #     if not prueba_data:
+    #         QMessageBox.critical(
+    #             self, "Error", f"No se pudo cargar la serie con ID {prueba_contador_id}")
+    #         return
 
-        dialog = NewMeasurementDialog(
-            self, edit_mode=True, prueba_data=prueba_data)
-        dialog.exec_()
+    #     dialog = NewMeasurementDialog(
+    #         self, edit_mode=True, prueba_data=prueba_data)
+    #     dialog.exec_()
 
-        # Refresh after dialog closes
-        paciente_id = prueba_data["paciente_id"]
-        self.load_series(paciente_id)
+    #     # Refresh after dialog closes
+    #     paciente_id = prueba_data["paciente_id"]
+    #     self.load_series(paciente_id)
 
     # def edit_selected_series(self):
     #     row = self.tableWidgetSeries.currentRow()
