@@ -136,10 +136,10 @@
           <bool>true</bool>
          </property>
          <property name="columnCount">
-          <number>2</number>
+          <number>1</number>
          </property>
          <attribute name="horizontalHeaderDefaultSectionSize">
-          <number>300</number>
+          <number>659</number>
          </attribute>
          <column>
           <property name="text">
@@ -149,11 +149,6 @@
            <font>
             <pointsize>12</pointsize>
            </font>
-          </property>
-         </column>
-         <column>
-          <property name="text">
-           <string>Seleccionar</string>
           </property>
          </column>
         </widget>

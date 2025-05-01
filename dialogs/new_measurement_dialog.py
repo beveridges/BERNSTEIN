@@ -3,8 +3,9 @@ from PyQt5 import uic
 from PyQt5.QtWidgets import QDialog, QFileDialog, QMessageBox
 from PyQt5.QtCore import QDate
 from PyQt5.QtCore import QTime, QDateTime
+from PyQt5.QtCore import QTimer
 from PyQt5.QtWidgets import QAbstractItemView, QTableWidgetItem, QCheckBox, QWidget, QHBoxLayout
-
+from PyQt5.QtWidgets import QSizePolicy
 
 from PyQt5.QtCore import Qt
 # from PyQt5.QtWidgets import QAbstractItemView, QTableWidgetItem, QCheckBox, QWidget, QHBoxLayout
@@ -20,6 +21,8 @@ from helpers.prueba_helpers import (
 )
 
 from helpers.prueba_helpers import get_next_prueba_contador_id
+from helpers.prueba_helpers import insert_mot_results
+
 
 import datetime
 import sqlite3
@@ -494,7 +497,7 @@ class NewMeasurementDialog(QDialog):
             self,
             "Seleccionar archivos de movimiento",
             "",
-            "Archivos de movimiento (*.sto *.mot);;Todos los archivos (*)"
+            "Archivos de movimiento (*.mot);;Todos los archivos (*)"
         )
 
         if file_paths:
@@ -513,6 +516,9 @@ class NewMeasurementDialog(QDialog):
                 self, "Sin selección", "No se seleccionaron archivos.")
 
     def submit(self):
+        from helpers.prueba_helpers import insert_prueba, delete_prueba_by_id, get_next_prueba_contador_id, insert_mot_results
+        import os
+        from PyQt5.QtWidgets import QMessageBox
 
         paciente_id = self.inputPacienteID.text().strip()
         paciente_prueba_numero = int(self.inputNumero.text())
@@ -538,7 +544,7 @@ class NewMeasurementDialog(QDialog):
                 if os.path.exists(old_path):
                     os.rename(old_path, f"{old_path}_old")
 
-        # Insert new entry
+        # Insert new Pruebas entry
         new_prueba_contador_id = get_next_prueba_contador_id(selected_db)
         new_data = {
             "prueba_contador_id": new_prueba_contador_id,
@@ -548,13 +554,76 @@ class NewMeasurementDialog(QDialog):
             "tipo": tipo,
             "simetria": simetria,
             "hombro_afectado": hombro_afectado,
-            "archivo_medido": None  # Add logic if needed
+            "archivo_medido": None
         }
 
         insert_prueba(new_data, selected_db)
-        QMessageBox.information(
-            self, "Éxito", "Prueba guardada correctamente.")
+
+        # Optional: save .mot files to PruebaResultados
+        if hasattr(self, "uploaded_files") and self.uploaded_files:
+            insert_mot_results(
+                prueba_contador_id=new_prueba_contador_id,
+                tipo_movimiento=tipo,
+                uploaded_files=self.uploaded_files,
+                db_choice=selected_db
+            )
+
+            saved_names = [os.path.basename(f) for f in self.uploaded_files]
+            message = "\n".join(saved_names)
+            QMessageBox.information(
+                self,
+                "Resultados guardados",
+                f"{len(saved_names)} archivo(s) .mot guardado(s) en la base de datos:\n\n{message}"
+            )
+        else:
+            QMessageBox.information(
+                self, "Éxito", "Prueba guardada sin archivos .mot.")
+
         self.accept()
+
+    # def submit(self):
+
+    #     paciente_id = self.inputPacienteID.text().strip()
+    #     paciente_prueba_numero = int(self.inputNumero.text())
+    #     fecha_realizacion = self.inputFecha.dateTime().toString("yyyy-MM-dd HH:mm:ss")
+    #     tipo = self.inputTipo.currentText()
+    #     simetria = self.inputSimetria.currentText()
+    #     hombro_afectado = self.inputHombro.currentText()
+    #     selected_db = self.selected_db
+
+    #     # Delete previous entry if editing
+    #     if self.edit_mode and self.prueba_data:
+    #         old_id = int(self.prueba_data.get("prueba_contador_id"))
+    #         delete_prueba_by_id(old_id, selected_db)
+
+    #         # Rename folder if it exists
+    #         old_folder = self.prueba_data.get("folder_name")
+    #         if old_folder:
+    #             cedula = self.prueba_data.get("cedula", "")
+    #             fecha_nacimiento = self.prueba_data.get("fecha_nacimiento", "")
+    #             root_dir = os.path.join(
+    #                 "pacientes", f"{paciente_id}_{cedula}_{fecha_nacimiento}")
+    #             old_path = os.path.join(root_dir, old_folder)
+    #             if os.path.exists(old_path):
+    #                 os.rename(old_path, f"{old_path}_old")
+
+    #     # Insert new entry
+    #     new_prueba_contador_id = get_next_prueba_contador_id(selected_db)
+    #     new_data = {
+    #         "prueba_contador_id": new_prueba_contador_id,
+    #         "paciente_id": paciente_id,
+    #         "paciente_prueba_numero": paciente_prueba_numero,
+    #         "fecha_realizacion": fecha_realizacion,
+    #         "tipo": tipo,
+    #         "simetria": simetria,
+    #         "hombro_afectado": hombro_afectado,
+    #         "archivo_medido": None  # Add logic if needed
+    #     }
+
+    #     insert_prueba(new_data, selected_db)
+    #     QMessageBox.information(
+    #         self, "Éxito", "Prueba guardada correctamente.")
+    #     self.accept()
 
     # def submit(self):
     #     from helpers.prueba_helpers import insert_prueba, delete_prueba_by_id, get_next_prueba_contador_id
@@ -1082,15 +1151,31 @@ class NewMeasurementDialog(QDialog):
     #             del self.uploaded_files[row]
 
     def populate_uploaded_files_table(self):
-        from PyQt5.QtWidgets import QTableWidgetItem
+        # from PyQt5.QtWidgets import QTableWidgetItem
 
         self.tableUploadedFiles.setRowCount(len(self.uploaded_files))
-        self.tableUploadedFiles.setColumnCount(1)
+        self.tableUploadedFiles.setColumnCount(0)
         self.tableUploadedFiles.setHorizontalHeaderLabels(["Archivo"])
+        self.tableUploadedFiles.setMinimumWidth(800)
+        self.tableUploadedFiles.setSizePolicy(
+            QSizePolicy.Expanding, QSizePolicy.Preferred)
+        self.tableUploadedFiles.setColumnWidth(0, 780)
+
+        # self.tableUploadedFiles.horizontalHeader().setStretchLastSection(True)
+
+        # self.tableUploadedFiles.setColumnCount(1)
+        # self.tableUploadedFiles.setColumnWidth(
+        #     0, self.tableUploadedFiles.viewport().width())
 
         for row_idx, file_path in enumerate(self.uploaded_files):
             filename_item = QTableWidgetItem(os.path.basename(file_path))
+            filename_item = QTableWidgetItem(file_path)
+            filename_item.setToolTip(file_path)
             self.tableUploadedFiles.setItem(row_idx, 0, filename_item)
+
+        # Delay the column width setting until the table is rendered
+        # QTimer.singleShot(0, lambda: self.tableUploadedFiles.setColumnWidth(
+        #     0, self.tableUploadedFiles.viewport().width()))
 
     # def populate_uploaded_files_table(self):
     #     from PyQt5.QtWidgets import QTableWidgetItem
@@ -1126,13 +1211,9 @@ class NewMeasurementDialog(QDialog):
 
     def save_test_and_create_folder(self):
         import os
-        from PyQt5.QtWidgets import QMessageBox
-        from helpers.prueba_helpers import (
-            insert_prueba,
-            get_next_prueba_contador_id,
-            get_next_paciente_prueba_numero,
-        )
         import datetime
+        from PyQt5.QtWidgets import QMessageBox
+        from helpers.prueba_helpers import insert_prueba, get_next_prueba_contador_id, get_next_paciente_prueba_numero, insert_mot_results
 
         paciente_id = self.inputPacienteID.text().strip()
         fecha_realizacion = self.inputFecha.dateTime().toString("yyyy-MM-dd HH:mm:ss")
@@ -1141,47 +1222,22 @@ class NewMeasurementDialog(QDialog):
         hombro_afectado = self.inputHombro.currentText()
         selected_db = self.selected_db
 
-        pacientes_dir = os.path.join("pacientes", paciente_id)
-        os.makedirs(pacientes_dir, exist_ok=True)
-
-        # No files: create one prueba with archivo_medido = None
         if not self.uploaded_files:
-            prueba_contador_id = get_next_prueba_contador_id(selected_db)
-            paciente_prueba_numero = get_next_paciente_prueba_numero(
-                paciente_id, db_choice=selected_db)
-
-            insert_prueba({
-                "prueba_contador_id": prueba_contador_id,
-                "paciente_id": paciente_id,
-                "paciente_prueba_numero": paciente_prueba_numero,
-                "fecha_realizacion": fecha_realizacion,
-                "tipo": tipo,
-                "simetria": simetria,
-                "hombro_afectado": hombro_afectado,
-                "archivo_medido": None
-            }, db_choice=selected_db)
-
-            # Create empty folder
-            timestamp = datetime.datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-            folder_name = f"{tipo}_{simetria}_{hombro_afectado}_{timestamp}"
-            full_path = os.path.join(pacientes_dir, folder_name)
-            os.makedirs(full_path, exist_ok=True)
-
-            QMessageBox.information(
-                self, "Guardado", f"✅ Se registró una serie sin archivo para paciente {paciente_id}")
-            self.accept()
+            QMessageBox.warning(
+                self, "Faltan archivos", "Por favor, suba al menos un archivo .mot o .sto.")
             return
 
-        # Files provided: one prueba per file
+        saved_names = []
+
         for file_path in self.uploaded_files:
-            prueba_contador_id = get_next_prueba_contador_id(selected_db)
+            new_prueba_contador_id = get_next_prueba_contador_id(selected_db)
             paciente_prueba_numero = get_next_paciente_prueba_numero(
                 paciente_id, db_choice=selected_db)
             archivo_medido = os.path.basename(file_path)
 
-            # Register prueba
+            # Insert Pruebas row
             insert_prueba({
-                "prueba_contador_id": prueba_contador_id,
+                "prueba_contador_id": new_prueba_contador_id,
                 "paciente_id": paciente_id,
                 "paciente_prueba_numero": paciente_prueba_numero,
                 "fecha_realizacion": fecha_realizacion,
@@ -1191,10 +1247,10 @@ class NewMeasurementDialog(QDialog):
                 "archivo_medido": archivo_medido
             }, db_choice=selected_db)
 
-            # Folder per file
+            # Copy file to patient folder
             timestamp = datetime.datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
             folder_name = f"{tipo}_{simetria}_{hombro_afectado}_{timestamp}"
-            target_folder = os.path.join(pacientes_dir, folder_name)
+            target_folder = os.path.join("pacientes", paciente_id, folder_name)
             os.makedirs(target_folder, exist_ok=True)
 
             dest_path = os.path.join(target_folder, archivo_medido)
@@ -1203,10 +1259,123 @@ class NewMeasurementDialog(QDialog):
                     dst.write(src.read())
             except Exception as e:
                 print(f"❌ Error copying {file_path} → {dest_path}: {e}")
+                continue
+
+            # Insert into PruebaResultados
+            insert_mot_results(
+                prueba_contador_id=new_prueba_contador_id,
+                tipo_movimiento=tipo,
+                uploaded_files=[file_path],
+                db_choice=selected_db
+            )
+
+            saved_names.append(archivo_medido)
 
         QMessageBox.information(
-            self, "Guardado", f"✅ {len(self.uploaded_files)} nuevas series registradas para paciente {paciente_id}")
+            self,
+            "Guardado",
+            f"{len(saved_names)} archivo(s) guardado(s):\n\n" +
+            "\n".join(saved_names)
+        )
         self.accept()
+
+    # def save_test_and_create_folder(self):
+    #     import os
+    #     from PyQt5.QtWidgets import QMessageBox
+    #     from helpers.prueba_helpers import (
+    #         insert_prueba,
+    #         get_next_prueba_contador_id,
+    #         get_next_paciente_prueba_numero,
+    #     )
+    #     import datetime
+
+    #     paciente_id = self.inputPacienteID.text().strip()
+    #     fecha_realizacion = self.inputFecha.dateTime().toString("yyyy-MM-dd HH:mm:ss")
+    #     tipo = self.inputTipo.currentText()
+    #     simetria = self.inputSimetria.currentText()
+    #     hombro_afectado = self.inputHombro.currentText()
+    #     selected_db = self.selected_db
+
+    #     pacientes_dir = os.path.join("pacientes", paciente_id)
+    #     os.makedirs(pacientes_dir, exist_ok=True)
+
+    #     # No files: create one prueba with archivo_medido = None
+    #     if not self.uploaded_files:
+    #         prueba_contador_id = get_next_prueba_contador_id(selected_db)
+    #         paciente_prueba_numero = get_next_paciente_prueba_numero(
+    #             paciente_id, db_choice=selected_db)
+
+    #         insert_prueba({
+    #             "prueba_contador_id": prueba_contador_id,
+    #             "paciente_id": paciente_id,
+    #             "paciente_prueba_numero": paciente_prueba_numero,
+    #             "fecha_realizacion": fecha_realizacion,
+    #             "tipo": tipo,
+    #             "simetria": simetria,
+    #             "hombro_afectado": hombro_afectado,
+    #             "archivo_medido": None
+    #         }, db_choice=selected_db)
+
+    #         insert_mot_results(
+    #             prueba_contador_id=new_prueba_contador_id,
+    #             tipo_movimiento=tipo,
+    #             uploaded_files=self.uploaded_files,
+    #             db_choice=selected_db
+    #         )
+
+    #         saved_names = [os.path.basename(f) for f in self.uploaded_files]
+    #         message = "\n".join(saved_names)
+    #         QMessageBox.information(
+    #             self,
+    #             "Resultados guardados",
+    #             f"{len(saved_names)} archivo(s) .mot guardado(s) en la base de datos:\n\n{message}"
+    #         )
+    #         # Create empty folder
+    #         timestamp = datetime.datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+    #         folder_name = f"{tipo}_{simetria}_{hombro_afectado}_{timestamp}"
+    #         full_path = os.path.join(pacientes_dir, folder_name)
+    #         os.makedirs(full_path, exist_ok=True)
+
+    #         QMessageBox.information(
+    #             self, "Guardado", f"✅ Se registró una serie sin archivo para paciente {paciente_id}")
+    #         self.accept()
+    #         return
+
+    #     # Files provided: one prueba per file
+    #     for file_path in self.uploaded_files:
+    #         prueba_contador_id = get_next_prueba_contador_id(selected_db)
+    #         paciente_prueba_numero = get_next_paciente_prueba_numero(
+    #             paciente_id, db_choice=selected_db)
+    #         archivo_medido = os.path.basename(file_path)
+
+    #         # Register prueba
+    #         insert_prueba({
+    #             "prueba_contador_id": prueba_contador_id,
+    #             "paciente_id": paciente_id,
+    #             "paciente_prueba_numero": paciente_prueba_numero,
+    #             "fecha_realizacion": fecha_realizacion,
+    #             "tipo": tipo,
+    #             "simetria": simetria,
+    #             "hombro_afectado": hombro_afectado,
+    #             "archivo_medido": archivo_medido
+    #         }, db_choice=selected_db)
+
+    #         # Folder per file
+    #         timestamp = datetime.datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+    #         folder_name = f"{tipo}_{simetria}_{hombro_afectado}_{timestamp}"
+    #         target_folder = os.path.join(pacientes_dir, folder_name)
+    #         os.makedirs(target_folder, exist_ok=True)
+
+    #         dest_path = os.path.join(target_folder, archivo_medido)
+    #         try:
+    #             with open(file_path, 'rb') as src, open(dest_path, 'wb') as dst:
+    #                 dst.write(src.read())
+    #         except Exception as e:
+    #             print(f"❌ Error copying {file_path} → {dest_path}: {e}")
+
+    #     QMessageBox.information(
+    #         self, "Guardado", f"✅ {len(self.uploaded_files)} nuevas series registradas para paciente {paciente_id}")
+    #     self.accept()
 
     # def save_test_and_create_folder(self):
     #     import os

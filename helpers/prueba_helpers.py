@@ -338,57 +338,120 @@ def get_prueba_by_id(prueba_contador_id, db_choice="SQLite"):
 
 def determine_ejercicio_from_filename(file_path):
     filename = os.path.basename(file_path)
-    # Extract all digits in filename
     numbers = re.findall(r'\d+', filename)
     if not numbers:
-        return 0  # no number found
+        return "Desconocido"
 
     last_number = int(numbers[-1])
 
     if last_number == 1:
-        return 1  # flexion/extension
+        return "Flexión/Extensión"
     elif last_number == 2:
-        return 2  # abduction/adduction
+        return "Abducción/Aducción"
     elif last_number == 3:
-        return 3  # internal/external rotation
+        return "RotaciónInt/RotaciónExt"
     else:
-        return 0  # unknown
+        return "Desconocido"
+
+
+# def determine_ejercicio_from_filename(file_path):
+#     filename = os.path.basename(file_path)
+#     # Extract all digits in filename
+#     numbers = re.findall(r'\d+', filename)
+#     if not numbers:
+#         return 0  # no number found
+
+#     last_number = int(numbers[-1])
+
+#     if last_number == 1:
+#         return 1  # flexion/extension
+#     elif last_number == 2:
+#         return 2  # abduction/adduction
+#     elif last_number == 3:
+#         return 3  # internal/external rotation
+#     else:
+#         return 0  # unknown
 
 
 def insert_mot_results(prueba_contador_id, tipo_movimiento, uploaded_files, db_choice="SQLite"):
-    # from helpers.db_helpers import get_connection
+    from database.db import get_connection  # ensure this matches your real import
     import os
 
-    conn = get_connection(db_choice)
+    conn = get_connection()
     cursor = conn.cursor()
 
     for i, file_path in enumerate(uploaded_files, start=1):
         resultado_id = i
-        ejercicio = determine_ejercicio_from_filename(
-            file_path)  # maps filename to 1/2/3
+        ejercicio = determine_ejercicio_from_filename(file_path)
         frecuencia_muestreo = 60
 
-        with open(file_path, 'rb') as f:
-            motion_blob = f.read()
+        if not os.path.isfile(file_path):
+            print(f"⚠️ File not found: {file_path}")
+            continue
 
-        cursor.execute(
-            """
-            INSERT INTO PruebaResultados (
-                resultado_id,
-                prueba_contador_id,
-                ejercicio,
-                tipo_movimiento,
-                frecuencia_muestreo,
-                motion_file
-            ) VALUES (?, ?, ?, ?, ?, ?)
-            """,
-            (resultado_id, prueba_contador_id, ejercicio,
-             tipo_movimiento, frecuencia_muestreo, motion_blob)
-        )
+        try:
+            with open(file_path, 'rb') as f:
+                motion_blob = f.read()
+
+            cursor.execute(
+                """
+                INSERT INTO PruebaResultados (
+                    resultado_id,
+                    prueba_contador_id,
+                    ejercicio,
+                    tipo_movimiento,
+                    frecuencia_muestreo,
+                    motion_file
+                ) VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                (resultado_id, prueba_contador_id, ejercicio,
+                 tipo_movimiento, frecuencia_muestreo, motion_blob)
+            )
+        except Exception as e:
+            print(f"❌ Error processing file {file_path}: {e}")
+            continue
 
     conn.commit()
     cursor.close()
     conn.close()
+
+
+# def insert_mot_results(prueba_contador_id, tipo_movimiento, uploaded_files, db_choice="SQLite"):
+#     # from helpers.db_helpers import get_connection
+#     import os
+
+#     conn = get_connection()
+#     cursor = conn.cursor()
+
+#     for i, file_path in enumerate(uploaded_files, start=1):
+#         resultado_id = i
+#         ejercicio = determine_ejercicio_from_filename(
+#             file_path)  # maps filename to 1/2/3
+#         frecuencia_muestreo = 60
+
+#         with open(file_path, 'rb') as f:
+#             motion_blob = f.read()
+
+#         print(f"Inserting MOT file from: {file_path}")
+
+#         cursor.execute(
+#             """
+#             INSERT INTO PruebaResultados (
+#                 resultado_id,
+#                 prueba_contador_id,
+#                 ejercicio,
+#                 tipo_movimiento,
+#                 frecuencia_muestreo,
+#                 motion_file
+#             ) VALUES (?, ?, ?, ?, ?, ?)
+#             """,
+#             (resultado_id, prueba_contador_id, ejercicio,
+#              tipo_movimiento, frecuencia_muestreo, motion_blob)
+#         )
+
+#     conn.commit()
+#     cursor.close()
+#     conn.close()
 
 # def get_enum_options(table_name, column_name):
 #     conn = get_connection()
