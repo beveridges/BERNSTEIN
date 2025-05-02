@@ -416,61 +416,423 @@ def insert_mot_results(prueba_contador_id, tipo_movimiento, uploaded_files, db_c
     conn.close()
 
 
-# def insert_mot_results(prueba_contador_id, tipo_movimiento, uploaded_files, db_choice="SQLite"):
-#     # from helpers.db_helpers import get_connection
-#     import os
+def get_all_entidad_contratante():
+    import sqlite3
+    import os
+    db_path = os.path.join(os.path.dirname(__file__),
+                           "../sqlite/bmcdatabase.db")
+    conn = sqlite3.connect(db_path)
+    cursor = conn.cursor()
 
-#     conn = get_connection()
+    cursor.execute("""
+        SELECT entidad_id, nombre, nit, direccion, telefono, correo_electronico,
+               numero_de_contrato, fecha_del_contrato
+        FROM EntidadContratante
+    """)
+    rows = cursor.fetchall()
+    conn.close()
+    return rows
+
+
+# def get_prueba_metadata(prueba_contador_id, db_choice="SQLite"):
+#     from database.db import get_connection
+#     conn = get_connection(db_choice)
+#     conn.row_factory = sqlite3.Row
 #     cursor = conn.cursor()
 
-#     for i, file_path in enumerate(uploaded_files, start=1):
-#         resultado_id = i
-#         ejercicio = determine_ejercicio_from_filename(
-#             file_path)  # maps filename to 1/2/3
-#         frecuencia_muestreo = 60
+#     # Get Prueba + Paciente data
+#     cursor.execute("""
+#         SELECT p.*,
+#                pa.nombre, pa.apellido_1, pa.apellido_2, pa.genero, pa.cedula,
+#                pa.consentimiento_informado, pa.updated_at
+#         FROM Pruebas p
+#         JOIN Pacientes pa ON pa.paciente_id = p.paciente_id
+#         WHERE p.prueba_contador_id = ?
+#     """, (prueba_contador_id,))
+#     prueba = cursor.fetchone()
+#     if not prueba:
+#         conn.close()
+#         return {
+#             "responsable_tipo": "",  # prevent crashing downstream
+#         }
 
-#         with open(file_path, 'rb') as f:
-#             motion_blob = f.read()
+#     meta = dict(prueba)
 
-#         print(f"Inserting MOT file from: {file_path}")
+#     # Always define default keys for safety
+#     meta.setdefault("responsable_nombre", "")
+#     meta.setdefault("responsable_correo", "")
+#     meta.setdefault("responsable_contrato", "")
+#     meta.setdefault("responsable_fecha_contrato", "")
+#     meta.setdefault("responsable_direccion", "")
+#     meta.setdefault("responsable_telefono", "")
+#     meta.setdefault("responsable_tipo", "")
+#     meta.setdefault("responsable_especialidad", "")
 
-#         cursor.execute(
-#             """
-#             INSERT INTO PruebaResultados (
-#                 resultado_id,
-#                 prueba_contador_id,
-#                 ejercicio,
-#                 tipo_movimiento,
-#                 frecuencia_muestreo,
-#                 motion_file
-#             ) VALUES (?, ?, ?, ?, ?, ?)
-#             """,
-#             (resultado_id, prueba_contador_id, ejercicio,
-#              tipo_movimiento, frecuencia_muestreo, motion_blob)
-#         )
+#     # Lookup from Responsables table
+#     responsable_id = prueba["responsable_id"]
+#     if responsable_id:
+#         cursor.execute("""
+#             SELECT nombre, correo, numero_contrato, fecha_contrato,
+#                    direccion, telefono, tipo, especialidad
+#             FROM Responsables
+#             WHERE responsable_id = ?
+#         """, (responsable_id,))
+#         responsable = cursor.fetchone()
+#         if responsable:
+#             meta.update({
+#                 "responsable_nombre": responsable["nombre"],
+#                 "responsable_correo": responsable["correo"],
+#                 "responsable_contrato": responsable["numero_contrato"],
+#                 "responsable_fecha_contrato": responsable["fecha_contrato"],
+#                 "responsable_direccion": responsable["direccion"],
+#                 "responsable_telefono": responsable["telefono"],
+#                 "responsable_tipo": responsable["tipo"],
+#                 "responsable_especialidad": responsable["especialidad"]
+#             })
+#         else:
+#             print(f"⚠️ Responsable not found for ID {responsable_id}")
+#     else:
+#         print("⚠️ No responsable assigned for this prueba.")
 
-#     conn.commit()
-#     cursor.close()
 #     conn.close()
+#     return meta
 
-# def get_enum_options(table_name, column_name):
-#     conn = get_connection()
+def get_prueba_metadata(prueba_contador_id, db_choice="SQLite"):
+    from database.db import get_connection
+    conn = get_connection(db_choice)
+    conn.row_factory = sqlite3.Row
+    cursor = conn.cursor()
+
+    # Get Prueba + Paciente data
+    cursor.execute("""
+        SELECT p.*,
+               pa.nombre, pa.apellido_1, pa.apellido_2, pa.genero, pa.cedula,
+               pa.consentimiento_informado, pa.updated_at
+        FROM Pruebas p
+        JOIN Pacientes pa ON pa.paciente_id = p.paciente_id
+        WHERE p.prueba_contador_id = ?
+    """, (prueba_contador_id,))
+    prueba = cursor.fetchone()
+    if not prueba:
+        conn.close()
+        return {}
+
+    meta = dict(prueba)
+
+    # Lookup additional info from Responsables table if set
+    responsable_id = prueba["responsable_id"]
+    print(f"🧩 responsable_id = {responsable_id}")
+    if responsable_id:
+        cursor.execute("""
+            SELECT nombre, correo, numero_contrato, fecha_contrato,
+                   direccion, telefono, tipo, especialidad
+            FROM Responsables
+            WHERE responsable_id = ?
+        """, (responsable_id,))
+        responsable = cursor.fetchone()
+        if responsable:
+            # <== ADD THIS
+            print(f"✅ Responsable fetched: {responsable['nombre']}")
+            meta.update({
+                "responsable_nombre": responsable["nombre"],
+                "responsable_correo": responsable["correo"],
+                "responsable_contrato": responsable["numero_contrato"],
+                "responsable_fecha_contrato": responsable["fecha_contrato"],
+                "responsable_direccion": responsable["direccion"],
+                "responsable_telefono": responsable["telefono"],
+                "responsable_tipo": responsable["tipo"],
+                "responsable_especialidad": responsable["especialidad"]
+            })
+        else:
+            print(f"⚠️ Responsable not found for ID {responsable_id}")
+    else:
+        print("⚠️ No responsable assigned for this prueba.")
+
+    conn.close()
+    return meta
+
+
+def build_report_replacements(meta):
+    # tipo = meta.get("responsable_tipo", "").lower()
+    tipo = (meta.get("responsable_tipo") or "").lower()
+
+    # Fill fields based on type
+    if tipo == "entidad":
+        entidad_nombre = meta.get("responsable_nombre", "")
+        entidad_correo = meta.get("responsable_correo", "")
+        medico_nombre = ""
+        medico_correo = ""
+    elif tipo == "medico":
+        entidad_nombre = ""
+        entidad_correo = ""
+        medico_nombre = meta.get("responsable_nombre", "")
+        medico_correo = meta.get("responsable_correo", "")
+    else:
+        entidad_nombre = entidad_correo = medico_nombre = medico_correo = ""
+
+    return {
+        "nombre": meta.get("nombre", ""),
+        "apellido_1": meta.get("apellido_1", ""),
+        "apellido_2": meta.get("apellido_2", ""),
+        "cedula": meta.get("cedula", ""),
+        "genero": meta.get("genero", ""),
+        "consentimiento_informado": "Sí" if meta.get("consentimiento_informado") == 1 else "No",
+        "updated_at": meta.get("updated_at", ""),
+        "fecha_realizacion": meta.get("fecha_realizacion", ""),
+
+        "prueba_contador_id": meta.get("prueba_contador_id", ""),
+        "paciente_prueba_numero": meta.get("paciente_prueba_numero", ""),
+        "tipo": meta.get("tipo", ""),
+        "simetria": meta.get("simetria", ""),
+        "hombro_afectado": meta.get("hombro_afectado", ""),
+
+        "responsable_tipo": tipo,
+        "responsable_especialidad": meta.get("responsable_especialidad", ""),
+        "responsable_telefono": meta.get("responsable_telefono", ""),
+        "responsable_direccion": meta.get("responsable_direccion", ""),
+        "responsable_contrato": meta.get("responsable_contrato", ""),
+        "responsable_fecha_contrato": meta.get("responsable_fecha_contrato", ""),
+
+        "entidad_nombre": entidad_nombre,
+        "entidad_correo": entidad_correo,
+        "medico_nombre": medico_nombre,
+        "medico_correo": medico_correo,
+        "numero_de_contrato": meta.get("responsable_contrato", ""),
+    }
+
+# def build_report_replacements(meta):
+#     return {
+#         "nombre": meta.get("nombre", ""),
+#         "apellido_1": meta.get("apellido_1", ""),
+#         "apellido_2": meta.get("apellido_2", ""),
+#         "cedula": meta.get("cedula", ""),
+#         "genero": meta.get("genero", ""),
+#         "consentimiento_informado": "Sí" if meta.get("consentimiento_informado") == 1 else "No",
+#         "updated_at": meta.get("updated_at", ""),
+
+#         "prueba_contador_id": meta.get("prueba_contador_id", ""),
+#         "paciente_prueba_numero": meta.get("paciente_prueba_numero", ""),
+#         "tipo": meta.get("tipo", ""),
+#         "simetria": meta.get("simetria", ""),
+#         "hombro_afectado": meta.get("hombro_afectado", ""),
+#         "fecha_realizacion": meta.get("fecha_realizacion", ""),
+
+#         "responsable_nombre": meta.get("responsable_nombre", ""),
+#         "responsable_correo": meta.get("responsable_correo", ""),
+#         "responsable_contrato": meta.get("responsable_contrato", ""),
+#         "responsable_fecha_contrato": meta.get("responsable_fecha_contrato", ""),
+#         "responsable_direccion": meta.get("responsable_direccion", ""),
+#         "responsable_telefono": meta.get("responsable_telefono", ""),
+#         "responsable_tipo": meta.get("responsable_tipo", ""),
+#         "responsable_especialidad": meta.get("responsable_especialidad", ""),
+#     }
+
+
+# def get_prueba_metadata(prueba_contador_id, db_choice="SQLite"):
+#     from database.db import get_connection
+#     conn = get_connection(db_choice)
+#     conn.row_factory = sqlite3.Row
 #     cursor = conn.cursor()
 
-#     query = """
-#         SELECT COLUMN_TYPE
-#         FROM INFORMATION_SCHEMA.COLUMNS
-#         WHERE TABLE_NAME = %s AND COLUMN_NAME = %s AND TABLE_SCHEMA = DATABASE()
-#     """
-#     cursor.execute(query, (table_name, column_name))
-#     result = cursor.fetchone()
+#     # Get prueba-level info
+#     cursor.execute("""
+#         SELECT p.*, pa.nombre, pa.apellido_1, pa.apellido_2, pa.genero, pa.cedula,
+#                pa.consentimiento_informado, pa.updated_at,
+#                pa.pedido_contrato_no
+#         FROM Pruebas p
+#         JOIN Pacientes pa ON pa.paciente_id = p.paciente_id
+#         WHERE p.prueba_contador_id = ?
+#     """, (prueba_contador_id,))
 
-#     cursor.close()
+#     prueba = cursor.fetchone()
+#     if not prueba:
+#         conn.close()
+#         return {}
+
+#     meta = dict(prueba)
+
+#     # Fetch Responsable info
+#     if prueba["responsable_id"]:
+#         cursor.execute("""
+#             SELECT nombre, correo, numero_contrato, fecha_contrato,
+#                    direccion, telefono, tipo, especialidad
+#             FROM Responsables
+#             WHERE responsable_id = ?
+#         """, (prueba["responsable_id"],))
+#         row = cursor.fetchone()
+#         if row:
+#             meta.update({
+#                 "responsable_nombre": row["nombre"],
+#                 "responsable_correo": row["correo"],
+#                 "responsable_contrato": row["numero_contrato"],
+#                 "responsable_fecha_contrato": row["fecha_contrato"],
+#                 "responsable_direccion": row["direccion"],
+#                 "responsable_telefono": row["telefono"],
+#                 "responsable_tipo": row["tipo"],
+#                 "responsable_especialidad": row["especialidad"],
+#             })
+
+#     conn.close()
+#     return meta
+
+
+# def build_report_replacements(meta):
+#     return {
+#         "{{responsable_nombre}}": meta.get("responsable_nombre", ""),
+#         "{{responsable_correo}}": meta.get("responsable_correo", ""),
+#         "{{responsable_contrato}}": meta.get("responsable_contrato", ""),
+#         "{{responsable_fecha_contrato}}": meta.get("responsable_fecha_contrato", ""),
+#         "{{responsable_direccion}}": meta.get("responsable_direccion", ""),
+#         "{{responsable_telefono}}": meta.get("responsable_telefono", ""),
+#         "{{responsable_tipo}}": meta.get("responsable_tipo", ""),
+#         "{{responsable_especialidad}}": meta.get("responsable_especialidad", ""),
+#     }
+
+
+# def get_prueba_metadata(prueba_contador_id, db_choice="SQLite"):
+#     from database.db import get_connection
+#     conn = get_connection(db_choice)
+#     conn.row_factory = sqlite3.Row
+#     cursor = conn.cursor()
+
+#     # Get prueba metadata
+#     cursor.execute("""
+#         SELECT prueba_contador_id, paciente_id, paciente_prueba_numero,
+#                fecha_realizacion, tipo, simetria, hombro_afectado,
+#                responsable_tipo, responsable_id
+#         FROM Pruebas
+#         WHERE prueba_contador_id = ?
+#     """, (prueba_contador_id,))
+#     prueba = cursor.fetchone()
+#     if not prueba:
+#         return {}
+
+#     meta = dict(prueba)
+
+#     # Fetch responsible party details
+#     if prueba["responsable_tipo"] == "entidad":
+#         cursor.execute("""
+#             SELECT nombre, correo_electronico, numero_de_contrato, fecha_del_contrato
+#             FROM EntidadContratante
+#             WHERE entidad_id = ?
+#         """, (prueba["responsable_id"],))
+#         row = cursor.fetchone()
+#         if row:
+#             meta.update({
+#                 "entidad_nombre": row[0],
+#                 "entidad_correo": row[1],
+#                 "entidad_contrato": row[2],
+#                 "entidad_fecha_contrato": row[3]
+#             })
+#     elif prueba["responsable_tipo"] == "medico":
+#         cursor.execute("""
+#             SELECT nombre, correo_electronico
+#             FROM ProfesionalTratanteMedico
+#             WHERE medico_id = ?
+#         """, (prueba["responsable_id"],))
+#         row = cursor.fetchone()
+#         if row:
+#             meta.update({
+#                 "medico_nombre": row[0],
+#                 "medico_correo": row[1]
+#             })
+
+#     conn.close()
+#     return meta
+
+
+# def get_prueba_metadata(prueba_contador_id, db_choice="SQLite"):
+#     conn = get_connection(db_choice)
+#     conn.row_factory = sqlite3.Row
+#     cursor = conn.cursor()
+
+#     cursor.execute("""
+#         SELECT
+#             prueba_contador_id, paciente_prueba_numero,
+#             simetria, hombro_afectado, fecha_realizacion
+#         FROM Pruebas
+#         WHERE prueba_contador_id = ?
+#     """, (prueba_contador_id,))
+#     row = cursor.fetchone()
 #     conn.close()
 
-#     if not result:
-#         return []
+#     return dict(row) if row else {}
 
-#     enum_str = result[0]  # e.g., "enum('A','B','C')"
-#     options = enum_str.strip("enum()").replace("'", "").split(",")
-#     return options
+
+def get_all_profesionales_medicos(db_choice="SQLite"):
+    import sqlite3
+    db_path = os.path.join(os.path.dirname(__file__),
+                           "../sqlite/bmcdatabase.db")
+    conn = sqlite3.connect(db_path)
+    cursor = conn.cursor()
+    cursor.execute("SELECT medico_id, nombre FROM ProfesionalTratanteMedico")
+    return cursor.fetchall()
+
+
+def get_medico_entidad_combo_options(db_choice="SQLite"):
+    from database.db import get_connection
+
+    conn = get_connection(db_choice)
+    cursor = conn.cursor()
+
+    options = []
+
+    # Load Entidades
+    cursor.execute("SELECT entidad_id, nombre FROM EntidadContratante")
+    for entidad_id, nombre in cursor.fetchall():
+        label = f"[Entidad] {nombre} | ID: {entidad_id}"
+        value = f"entidad:{entidad_id}"
+        options.append((label, value))
+
+    # # Load Médicos
+    # cursor.execute("SELECT medico_id, nombre FROM ProfesionalTratanteMedico")
+    # medicos = cursor.fetchall()
+    # print(f"👨‍⚕️ Médicos found: {len(medicos)}")
+    # for medico_id, nombre in medicos:
+    #     label = f"[Médico] {nombre} | ID: {medico_id}"
+    #     value = f"medico:{medico_id}"
+    #     options.append((label, value))
+
+    # Load Médicos
+    cursor.execute("SELECT medico_id, nombre FROM ProfesionalTratanteMedico")
+    for medico_id, nombre in cursor.fetchall():
+        label = f"[Médico] {nombre} | ID: {medico_id}"
+        value = f"medico:{medico_id}"
+        options.append((label, value))
+
+    conn.close()
+    return options
+
+
+def get_all_responsables(db_choice="SQLite"):
+    from database.db import get_connection
+
+    conn = get_connection(db_choice)
+    conn.row_factory = sqlite3.Row
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        SELECT responsable_id, nombre, tipo
+        FROM Responsables
+        ORDER BY responsable_id ASC
+    """)
+    rows = cursor.fetchall()
+    conn.close()
+    return rows
+
+
+def get_responsable_by_id(responsable_id, db_choice="SQLite"):
+    from database.db import get_connection
+    conn = get_connection(db_choice)
+    conn.row_factory = sqlite3.Row
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        SELECT responsable_id, nombre, tipo, direccion, telefono, correo,
+               numero_contrato, fecha_contrato, nit
+        FROM Responsables
+        WHERE responsable_id = ?
+    """, (responsable_id,))
+    row = cursor.fetchone()
+    conn.close()
+    return dict(row) if row else {}

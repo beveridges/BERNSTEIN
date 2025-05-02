@@ -2955,121 +2955,221 @@ class ApplicationWindow(QtWidgets.QMainWindow):
                 pass
 
         def load_dot_mot(self):
+            from PyQt5.QtWidgets import QFileDialog, QMessageBox
+            import logging
+            import pandas as pd
 
+            # Select MOT file
             try:
-                # This import .mot file in for plotting
-                path = QFileDialog.getOpenFileNames(
-                    self, "Abrir", "C:/Users/Scott/Dropbox/Model90_1_snapshots", "*.mot")[0]
-            except:
-                path = QFileDialog.getOpenFileNames(
-                    self, "Abrir", "./datos/ejemplos/modelos/ejemplo_de_salida/", "*.mot")[0]
-            # path = QFileDialog.getOpenFileNames(self, "Open", "./data/testdirs", "*.mot" )[0]
-            if not path:
-                print("\tWARNING: object has no attribute 'path'")
-                logging.warning("object has no attribute 'path'")
+                selected_paths = QFileDialog.getOpenFileNames(
+                    self,
+                    "Abrir",
+                    r"C:/Users/Scott/Dropbox/__PROJECTS__/BERNSTEIN/data/renamed_dual_mot_files",
+                    "*.mot"
+                )[0]
+            except Exception as e:
+                print(f"⚠️ File dialog failed: {e}")
+                selected_paths = QFileDialog.getOpenFileNames(
+                    self,
+                    "Abrir",
+                    "./datos/ejemplos/modelos/ejemplo_de_salida/",
+                    "*.mot"
+                )[0]
+
+            if not selected_paths:
+                print("⚠️ No file selected.")
+                logging.warning("No .mot file was selected.")
                 return
 
-            # Read mot file
-            self.imported_MOT = pd.read_csv(path[0], skiprows=6, sep='\t')
+            path = selected_paths[0]
 
-            # Initialize the plot size variables
+            # Read .mot file (skip 6-line OpenSim header)
+            try:
+                self.imported_MOT = pd.read_csv(path, skiprows=6, sep='\t')
+            except Exception as e:
+                QMessageBox.critical(
+                    self, "Error", f"No se pudo leer el archivo:\n{e}")
+                return
+
+            # Initialize graph and widgets
             self.initialize_graph_sizes()
-
-            # Initialize plotting widgets6
             self.initialize_plotting_widgets()
 
-            # This is called the first time the combo box is loaded
+            # Filter for valid, non-empty columns
+            columns = [
+                col for col in self.imported_MOT.columns
+                if col != "time" and self.imported_MOT[col].notna().sum() > 0
+            ]
+
+            if not columns:
+                QMessageBox.warning(
+                    self, "Archivo inválido", "El archivo MOT no contiene datos válidos para graficar.")
+                return
+
+            # Populate Y-axis combo box
+            self.ui.cbx_imported_mot_y.blockSignals(True)
+            self.ui.cbx_imported_mot_y.clear()
+            self.ui.cbx_imported_mot_y.addItems(sorted(columns))
+            self.ui.cbx_imported_mot_y.setCurrentIndex(0)
+            self.ui.cbx_imported_mot_y.blockSignals(False)
+
+            # Plot the first available column
             self.plot_mot()
+
+        # def load_dot_mot(self):
+        #     try:
+        #         path = QFileDialog.getOpenFileNames(
+        #             self, "Abrir", r"C:/Users/Scott/Dropbox/__PROJECTS__/BERNSTEIN/data/renamed_dual_mot_files", "*.mot")[0]
+        #     except:
+        #         path = QFileDialog.getOpenFileNames(
+        #             self, "Abrir", "./datos/ejemplos/modelos/ejemplo_de_salida/", "*.mot")[0]
+
+        #     if not path:
+        #         print("\tWARNING: object has no attribute 'path'")
+        #         logging.warning("object has no attribute 'path'")
+        #         return
+
+        #     # Read .mot file
+        #     self.imported_MOT = pd.read_csv(path, skiprows=6, sep='\t')
+
+        #     # Initialize graph and UI widgets
+        #     self.initialize_graph_sizes()
+        #     self.initialize_plotting_widgets()
+
+        #     # Filter out columns with only NaN
+        #     columns = [
+        #         col for col in self.imported_MOT.columns
+        #         if col != "time" and self.imported_MOT[col].notna().sum() > 0
+        #     ]
+
+        #     if not columns:
+        #         QMessageBox.warning(
+        #             self, "Archivo inválido", "El archivo MOT no contiene datos válidos para graficar.")
+        #         return
+
+        #     self.ui.cbx_imported_mot_y.blockSignals(True)
+        #     self.ui.cbx_imported_mot_y.clear()
+        #     self.ui.cbx_imported_mot_y.addItems(sorted(columns))
+        #     self.ui.cbx_imported_mot_y.setCurrentIndex(0)
+        #     self.ui.cbx_imported_mot_y.blockSignals(False)
+
+        #     # Trigger first plot
+        #     self.plot_mot()
+
+        # def load_dot_mot(self):
+
+        #     try:
+        #         # This import .mot file in for plotting
+        #         path = QFileDialog.getOpenFileNames(
+        #             self, "Abrir", r"C:/Users/Scott/Dropbox/__PROJECTS__/BERNSTEIN/data/renamed_dual_mot_files", "*.mot")[0]
+        #     except:
+        #         path = QFileDialog.getOpenFileNames(
+        #             self, "Abrir", "./datos/ejemplos/modelos/ejemplo_de_salida/", "*.mot")[0]
+        #     # path = QFileDialog.getOpenFileNames(self, "Open", "./data/testdirs", "*.mot" )[0]
+        #     if not path:
+        #         print("\tWARNING: object has no attribute 'path'")
+        #         logging.warning("object has no attribute 'path'")
+        #         return
+
+        #     # Read mot file
+        #     self.imported_MOT = pd.read_csv(path[0], skiprows=6, sep='\t')
+
+        #     # Initialize the plot size variables
+        #     self.initialize_graph_sizes()
+
+        #     # Initialize plotting widgets6
+        #     self.initialize_plotting_widgets()
+
+        #     columns = [
+        #         col for col in self.imported_MOT.columns if col != "time"]
+        #     self.ui.cbx_imported_mot_y.blockSignals(True)
+        #     self.ui.cbx_imported_mot_y.clear()
+        #     self.ui.cbx_imported_mot_y.addItems(sorted(columns))
+        #     self.ui.cbx_imported_mot_y.setCurrentIndex(0)
+        #     self.ui.cbx_imported_mot_y.blockSignals(False)
+
+        #     # This is called the first time the combo box is loaded
+        #     self.plot_mot()
 
         def plot_spinbox_changed(self):
             # This is called the first time the combo box is loaded
             self.plot_mot()
 
         def plot_mot(self):
+            if self.imported_MOT is None:
+                print("⚠️ No MOT file loaded.")
+                return
 
-            # print('#-#-#-#-#-#-#-#-#-#-#-#-# PLOT MOT #-#-#-#-#-#-#-#-#-#-#-#-#')
             x_plot_offset = 3
             self.ui.form_btm_graph.setStyleSheet("background-color: white;")
-
             self.ui.btn_reset_x_axis.setStyleSheet(GLOBAL_RESET_BUTTON_STYLE)
             self.ui.btn_reset_y_axis.setStyleSheet(GLOBAL_RESET_BUTTON_STYLE)
             self.ui.btn_reset_arriba.setStyleSheet(GLOBAL_RESET_BUTTON_STYLE)
             self.ui.btn_reset_abajo.setStyleSheet(GLOBAL_RESET_BUTTON_STYLE)
 
-            # Get list of column names
-            column_names = list(self.imported_MOT.columns.values)
-            # Add column names to combobox
-            self.ui.cbx_imported_mot_x.addItem('Tiempo')
-            self.ui.cbx_imported_mot_x.setEnabled(False)
-            column_names.remove('time')
-            self.ui.cbx_imported_mot_y.addItems(column_names)
-
             self.toolbar.setVisible(True)
             self.myFigTop.setVisible(True)
 
-            df = pd.DataFrame(self.imported_MOT, columns=[
-                              'time', self.ui.cbx_imported_mot_y.currentText()])
+            # Get selected Y-axis column from the combobox
+            y_col = self.ui.cbx_imported_mot_y.currentText()
+            if not y_col or y_col not in self.imported_MOT.columns:
+                print(f"❌ Invalid or missing Y column: '{y_col}'")
+                return
 
-            self.maxxY = round(
-                (df.loc[:, self.ui.cbx_imported_mot_y.currentText()].max()) + x_plot_offset)
-            self.minnY = round(
-                (df.loc[:, self.ui.cbx_imported_mot_y.currentText()].min()) - x_plot_offset)
-            self.maxxX = (df.loc[:, 'time'].max()) + x_plot_offset
-            self.minnX = (df.loc[:, 'time'].min()) - x_plot_offset
+            y_data = self.imported_MOT[y_col].dropna()
+            if y_data.empty:
+                print(f"❌ Column '{y_col}' has no valid data.")
+                return
 
-            # Set limits on plot
+            df = pd.DataFrame({
+                'time': self.imported_MOT['time'],
+                y_col: y_data
+            })
+
+            self.maxxY = round(y_data.max() + x_plot_offset)
+            self.minnY = round(y_data.min() - x_plot_offset)
+            self.maxxX = df['time'].max() + x_plot_offset
+            self.minnX = df['time'].min() - x_plot_offset
+
             self.myFigTop.axes.set_ylim(self.minnY, self.maxxY)
             self.myFigTop.axes.set_xlim(self.minnX, self.maxxX)
 
-            # SET UP ARROWS
-            # TOP
-            with QtCore.QSignalBlocker(self.ui.dsb_x_pos_arrow_top) as blocker:
+            with QtCore.QSignalBlocker(self.ui.dsb_x_pos_arrow_top):
                 self.ui.dsb_x_pos_arrow_top.setValue(0.8)
-            with QtCore.QSignalBlocker(self.ui.dsb_y_pos_arrow_top) as blocker:
+            with QtCore.QSignalBlocker(self.ui.dsb_y_pos_arrow_top):
                 self.ui.dsb_y_pos_arrow_top.setValue(0.75)
-            with QtCore.QSignalBlocker(self.ui.dsb_length_arrow_top) as blocker:
+            with QtCore.QSignalBlocker(self.ui.dsb_length_arrow_top):
                 self.ui.dsb_length_arrow_top.setValue(0.5)
             self.ui.led_flecha_arriba.setText('Marcador de posición')
             self.ui.cbx_show_flecha.setCheckState(False)
 
-            with QtCore.QSignalBlocker(self.ui.dsb_x_pos_arrow_bottom) as blocker:
+            with QtCore.QSignalBlocker(self.ui.dsb_x_pos_arrow_bottom):
                 self.ui.dsb_x_pos_arrow_bottom.setValue(0.8)
-            with QtCore.QSignalBlocker(self.ui.dsb_y_pos_arrow_bottom) as blocker:
+            with QtCore.QSignalBlocker(self.ui.dsb_y_pos_arrow_bottom):
                 self.ui.dsb_y_pos_arrow_bottom.setValue(0.25)
-            with QtCore.QSignalBlocker(self.ui.dsb_length_arrow_bottom) as blocker:
+            with QtCore.QSignalBlocker(self.ui.dsb_length_arrow_bottom):
                 self.ui.dsb_length_arrow_bottom.setValue(0.5)
             self.ui.led_flecha_abajo.setText('Marcador de posición')
             self.ui.cbx_show_flecha.setCheckState(False)
 
-            # Setting the values in the comboboxes
-
             with QtCore.QSignalBlocker(self.ui.dsb_y_axis_max):
                 self.ui.dsb_y_axis_max.setValue(self.maxxY)
-
             self.ui.RdAa_max.setValue(self.maxxY)
-            with QtCore.QSignalBlocker(self.ui.dsb_y_axis_min) as blocker:
+            with QtCore.QSignalBlocker(self.ui.dsb_y_axis_min):
                 self.ui.dsb_y_axis_min.setValue(self.minnY)
             self.ui.dsb_x_axis_max.setValue(self.maxxX)
             self.ui.dsb_x_axis_min.setValue(self.minnX)
             self.ui.RdAaB_min.setValue(self.minnY)
 
             self.myFigTop.axes.cla()
+            self.de_plot = df.plot(ax=self.myFigTop.axes, x='time',
+                                   y=y_col, linewidth=self.ui.spb_thickness_of_line.value())
 
-            # self.maxxX = self.myFigTop.axes.get_xlim()[1]
-            # self.minnX = self.myFigTop.axes.get_xlim()[0]
+            self.ui.led_legend_text.setText(y_col)
+            self.myFigTop.axes.legend(
+                [y_col], fontsize=self.ui.spb_legend_text_size.value(), loc='upper right')
+            self.myFigTop.axes.grid(True)
 
-            ### THE PLOTTING ###
-            self.de_plot = df.plot(ax=self.myFigTop.axes, x='time', y=self.ui.cbx_imported_mot_y.currentText(
-            ), linewidth=self.ui.spb_thickness_of_line.value())
-
-            self.ui.led_legend_text.setText(
-                self.ui.cbx_imported_mot_y.currentText())
-            self.myFigTop.axes.legend([self.ui.led_legend_text.text(
-            )], fontsize=self.ui.spb_legend_text_size.value(), loc='upper right')
-
-            self.myFigTop.axes.axes.grid(True)
-
-            # ('Tiempo (s)', fontsize=self.ui.spb_label_size.value())
             self.myFigTop.axes.set_xlabel(
                 'Tiempo (s)', fontsize=self.ui.spb_label_size.value())
             self.myFigTop.axes.set_ylabel(
@@ -3077,28 +3177,17 @@ class ApplicationWindow(QtWidgets.QMainWindow):
             self.myFigTop.axes.tick_params(
                 axis='both', labelsize=self.ui.spb_tick_size.value())
 
-            # self.myFigTop.xlabel(fontsize = 24)
+            self.range_offset = round((self.maxxY - self.minnY) / 5)
 
-            # class matplotlib.patches.Rectangle(xy, width, height, *, angle=0.0, rotation_point='xy', **kwargs)
-            #                +------------------+
-            #                |                  |
-            #              height               |
-            #                |                  |
-            #               (xy)---- width -----+
-
-            y_axis_plot_range = round(abs((self.maxxY) + abs(self.minnY)))
-
-            self.range_offset = round((self.maxxY - self.minnY)/5)
-
-            self.rect = patches.Rectangle((self.minnX, self.maxxY),                         self.maxxX +
-                                          10, -1*self.range_offset, linewidth=1, edgecolor='#ffa836', facecolor='#ffa836', alpha=0.5)
-            self.rect2 = patches.Rectangle((self.minnX,  self.maxxY - self.range_offset),   self.maxxX +
-                                           10, -1*self.range_offset, linewidth=1, edgecolor='#ffe060', facecolor='#ffe060', alpha=0.5)
-
-            self.rect3 = patches.Rectangle((self.minnX,  self.minnY + self.range_offset),  self.maxxX+10,
-                                           (self.range_offset), linewidth=1, edgecolor='#ffe060', facecolor='#ffe060', alpha=0.5)
-            self.rect4 = patches.Rectangle((self.minnX,  self.minnY),                      self.maxxX+10,
-                                           (self.range_offset), linewidth=1, edgecolor='#ffa836', facecolor='#ffa836', alpha=0.5)
+            from matplotlib import patches
+            self.rect = patches.Rectangle((self.minnX, self.maxxY), self.maxxX+10, -self.range_offset,
+                                          linewidth=1, edgecolor='#ffa836', facecolor='#ffa836', alpha=0.5)
+            self.rect2 = patches.Rectangle((self.minnX, self.maxxY - self.range_offset), self.maxxX+10, -self.range_offset,
+                                           linewidth=1, edgecolor='#ffe060', facecolor='#ffe060', alpha=0.5)
+            self.rect3 = patches.Rectangle((self.minnX, self.minnY + self.range_offset), self.maxxX+10, self.range_offset,
+                                           linewidth=1, edgecolor='#ffe060', facecolor='#ffe060', alpha=0.5)
+            self.rect4 = patches.Rectangle((self.minnX, self.minnY), self.maxxX+10, self.range_offset,
+                                           linewidth=1, edgecolor='#ffa836', facecolor='#ffa836', alpha=0.5)
 
             if self.ui.tgl_arriba_rDa.isChecked():
                 self.myFigTop.axes.add_patch(self.rect)
@@ -3114,45 +3203,369 @@ class ApplicationWindow(QtWidgets.QMainWindow):
 
             self.show()
 
-            # Set some  intial values for rectangles
             self.inital_upper_boundary = self.maxxY - self.range_offset
             self.ui.RdAa_limite.setValue(self.inital_upper_boundary)
-
-            # self.ui.RdAa_limite.setMinimum(-1*self.range_offset)
-
-            self.initial_rect2_bottom_limit = self.maxxY - 2*self.range_offset
+            self.initial_rect2_bottom_limit = self.maxxY - 2 * self.range_offset
             self.ui.RdAa_min.setValue(self.initial_rect2_bottom_limit)
-
-            self.initial_rect3_top_limit = self.minnY + 2*self.range_offset
+            self.initial_rect3_top_limit = self.minnY + 2 * self.range_offset
             self.ui.RdAaB_max.setValue(self.initial_rect3_top_limit)
-
-            self.initial_rect4_lower_boundary = self.minnY + 1*self.range_offset
+            self.initial_rect4_lower_boundary = self.minnY + 1 * self.range_offset
             self.ui.RdAaB_limite.setValue(self.initial_rect4_lower_boundary)
 
-            self.ui.led_titulo_text.setText(
-                self.ui.cbx_imported_mot_y.currentText())
-            self.myFigTop.axes.set_title(self.ui.led_titulo_text.text(
-            ), fontsize=self.ui.spb_titulo_text_size.value())
+            self.ui.led_titulo_text.setText(y_col)
+            self.myFigTop.axes.set_title(
+                y_col, fontsize=self.ui.spb_titulo_text_size.value())
 
             self.arriba_range_max = self.ui.RdAa_max.value()
             self.arriba_range_limit = self.ui.RdAa_limite.value()
             self.arriba_range_min = self.ui.RdAa_min.value()
 
-            # print(self.arriba_range_max)
-            # print(self.arriba_range_limit)
-            # print(self.arriba_range_min)
-
             self.abajo_range_max = self.ui.RdAaB_max.value()
             self.abajo_range_limit = self.ui.RdAaB_limite.value()
             self.abajo_range_min = self.ui.RdAaB_min.value()
 
-            # print(self.abajo_range_max)
-            # print(self.abajo_range_limit)
-            # print(self.abajo_range_min)
-
             self.main_reset_y_axis()
-
             self.myFigTop.draw()
+
+        # def plot_mot(self):
+        #     if self.imported_MOT is None:
+        #         return
+
+        #     x_plot_offset = 3
+        #     self.ui.form_btm_graph.setStyleSheet("background-color: white;")
+        #     self.ui.btn_reset_x_axis.setStyleSheet(GLOBAL_RESET_BUTTON_STYLE)
+        #     self.ui.btn_reset_y_axis.setStyleSheet(GLOBAL_RESET_BUTTON_STYLE)
+        #     self.ui.btn_reset_arriba.setStyleSheet(GLOBAL_RESET_BUTTON_STYLE)
+        #     self.ui.btn_reset_abajo.setStyleSheet(GLOBAL_RESET_BUTTON_STYLE)
+
+        #     # Safely reset the comboboxes
+        #     # column_names = list(self.imported_MOT.columns.values)
+        #     self.ui.cbx_imported_mot_x.blockSignals(True)
+        #     self.ui.cbx_imported_mot_x.clear()
+        #     self.ui.cbx_imported_mot_x.addItem('Tiempo')
+        #     self.ui.cbx_imported_mot_x.setEnabled(False)
+        #     self.ui.cbx_imported_mot_x.blockSignals(False)
+
+        #     column_names = list(self.imported_MOT.columns)
+
+        #     print("📊 Available MOT columns:",
+        #           self.imported_MOT.columns.tolist())
+
+        #     # if 'time' in column_names:
+        #     #     column_names.remove('time')
+
+        #     if 'time' in column_names:
+        #         column_names.remove('time')
+
+        #     # Only keep columns with actual data
+        #     valid_columns = [
+        #         col for col in column_names if self.imported_MOT[col].notna().sum() > 0]
+
+        #     self.ui.cbx_imported_mot_y.clear()
+        #     self.ui.cbx_imported_mot_y.addItems(sorted(valid_columns))
+
+        #     # self.ui.cbx_imported_mot_y.blockSignals(True)
+        #     # self.ui.cbx_imported_mot_y.clear()
+        #     # self.ui.cbx_imported_mot_y.addItems(sorted(set(column_names)))
+        #     # self.ui.cbx_imported_mot_y.blockSignals(False)
+
+        #     self.toolbar.setVisible(True)
+        #     self.myFigTop.setVisible(True)
+
+        #     y_col = self.ui.cbx_imported_mot_y.currentText()
+        #     if not y_col or y_col not in self.imported_MOT.columns:
+        #         print(f"❌ Invalid Y column: '{y_col}'")
+        #         return
+
+        #     y_data = self.imported_MOT[y_col].dropna()
+        #     if y_data.empty:
+        #         print("❌ Y data is empty after dropna()")
+        #         return
+
+        #     df = pd.DataFrame(
+        #         {'time': self.imported_MOT['time'], y_col: y_data})
+
+        #     self.maxxY = round(y_data.max() + x_plot_offset)
+        #     self.minnY = round(y_data.min() - x_plot_offset)
+        #     self.maxxX = df['time'].max() + x_plot_offset
+        #     self.minnX = df['time'].min() - x_plot_offset
+
+        #     self.myFigTop.axes.set_ylim(self.minnY, self.maxxY)
+        #     self.myFigTop.axes.set_xlim(self.minnX, self.maxxX)
+
+        #     with QtCore.QSignalBlocker(self.ui.dsb_x_pos_arrow_top):
+        #         self.ui.dsb_x_pos_arrow_top.setValue(0.8)
+        #     with QtCore.QSignalBlocker(self.ui.dsb_y_pos_arrow_top):
+        #         self.ui.dsb_y_pos_arrow_top.setValue(0.75)
+        #     with QtCore.QSignalBlocker(self.ui.dsb_length_arrow_top):
+        #         self.ui.dsb_length_arrow_top.setValue(0.5)
+        #     self.ui.led_flecha_arriba.setText('Marcador de posición')
+        #     self.ui.cbx_show_flecha.setCheckState(False)
+
+        #     with QtCore.QSignalBlocker(self.ui.dsb_x_pos_arrow_bottom):
+        #         self.ui.dsb_x_pos_arrow_bottom.setValue(0.8)
+        #     with QtCore.QSignalBlocker(self.ui.dsb_y_pos_arrow_bottom):
+        #         self.ui.dsb_y_pos_arrow_bottom.setValue(0.25)
+        #     with QtCore.QSignalBlocker(self.ui.dsb_length_arrow_bottom):
+        #         self.ui.dsb_length_arrow_bottom.setValue(0.5)
+        #     self.ui.led_flecha_abajo.setText('Marcador de posición')
+        #     self.ui.cbx_show_flecha.setCheckState(False)
+
+        #     with QtCore.QSignalBlocker(self.ui.dsb_y_axis_max):
+        #         self.ui.dsb_y_axis_max.setValue(self.maxxY)
+        #     self.ui.RdAa_max.setValue(self.maxxY)
+        #     with QtCore.QSignalBlocker(self.ui.dsb_y_axis_min):
+        #         self.ui.dsb_y_axis_min.setValue(self.minnY)
+        #     self.ui.dsb_x_axis_max.setValue(self.maxxX)
+        #     self.ui.dsb_x_axis_min.setValue(self.minnX)
+        #     self.ui.RdAaB_min.setValue(self.minnY)
+
+        #     self.myFigTop.axes.cla()
+        #     self.de_plot = df.plot(ax=self.myFigTop.axes, x='time',
+        #                            y=y_col, linewidth=self.ui.spb_thickness_of_line.value())
+
+        #     self.ui.led_legend_text.setText(y_col)
+        #     self.myFigTop.axes.legend([self.ui.led_legend_text.text(
+        #     )], fontsize=self.ui.spb_legend_text_size.value(), loc='upper right')
+        #     self.myFigTop.axes.axes.grid(True)
+
+        #     self.myFigTop.axes.set_xlabel(
+        #         'Tiempo (s)', fontsize=self.ui.spb_label_size.value())
+        #     self.myFigTop.axes.set_ylabel(
+        #         'Grados (°)', fontsize=self.ui.spb_label_size.value())
+        #     self.myFigTop.axes.tick_params(
+        #         axis='both', labelsize=self.ui.spb_tick_size.value())
+
+        #     self.range_offset = round((self.maxxY - self.minnY)/5)
+        #     from matplotlib import patches
+        #     self.rect = patches.Rectangle((self.minnX, self.maxxY), self.maxxX+10, -1*self.range_offset,
+        #                                   linewidth=1, edgecolor='#ffa836', facecolor='#ffa836', alpha=0.5)
+        #     self.rect2 = patches.Rectangle((self.minnX, self.maxxY - self.range_offset), self.maxxX +
+        #                                    10, -1*self.range_offset, linewidth=1, edgecolor='#ffe060', facecolor='#ffe060', alpha=0.5)
+        #     self.rect3 = patches.Rectangle((self.minnX, self.minnY + self.range_offset), self.maxxX+10,
+        #                                    self.range_offset, linewidth=1, edgecolor='#ffe060', facecolor='#ffe060', alpha=0.5)
+        #     self.rect4 = patches.Rectangle((self.minnX, self.minnY), self.maxxX+10, self.range_offset,
+        #                                    linewidth=1, edgecolor='#ffa836', facecolor='#ffa836', alpha=0.5)
+
+        #     if self.ui.tgl_arriba_rDa.isChecked():
+        #         self.myFigTop.axes.add_patch(self.rect)
+        #         self.boundary_line = self.myFigTop.axes.axhline(
+        #             y=self.maxxY - self.range_offset, color='r', linestyle='-')
+        #         self.myFigTop.axes.add_patch(self.rect2)
+
+        #     if self.ui.tgl_abajo_rDa.isChecked():
+        #         self.myFigTop.axes.add_patch(self.rect3)
+        #         self.boundary_line_lower = self.myFigTop.axes.axhline(
+        #             y=self.minnY + self.range_offset, color='r', linestyle='-')
+        #         self.myFigTop.axes.add_patch(self.rect4)
+
+        #     self.show()
+
+        #     self.inital_upper_boundary = self.maxxY - self.range_offset
+        #     self.ui.RdAa_limite.setValue(self.inital_upper_boundary)
+        #     self.initial_rect2_bottom_limit = self.maxxY - 2*self.range_offset
+        #     self.ui.RdAa_min.setValue(self.initial_rect2_bottom_limit)
+        #     self.initial_rect3_top_limit = self.minnY + 2*self.range_offset
+        #     self.ui.RdAaB_max.setValue(self.initial_rect3_top_limit)
+        #     self.initial_rect4_lower_boundary = self.minnY + 1*self.range_offset
+        #     self.ui.RdAaB_limite.setValue(self.initial_rect4_lower_boundary)
+
+        #     self.ui.led_titulo_text.setText(y_col)
+        #     self.myFigTop.axes.set_title(self.ui.led_titulo_text.text(
+        #     ), fontsize=self.ui.spb_titulo_text_size.value())
+
+        #     self.arriba_range_max = self.ui.RdAa_max.value()
+        #     self.arriba_range_limit = self.ui.RdAa_limite.value()
+        #     self.arriba_range_min = self.ui.RdAa_min.value()
+
+        #     self.abajo_range_max = self.ui.RdAaB_max.value()
+        #     self.abajo_range_limit = self.ui.RdAaB_limite.value()
+        #     self.abajo_range_min = self.ui.RdAaB_min.value()
+
+        #     self.main_reset_y_axis()
+        #     self.myFigTop.draw()
+
+        # def plot_mot(self):
+
+        #     if self.imported_MOT is None:
+        #         return  # Do nothing if no .mot file loaded yet
+
+        #      # Clear comboboxes before re-populating
+        #     self.ui.cbx_imported_mot_x.blockSignals(True)
+        #     self.ui.cbx_imported_mot_x.clear()
+        #     self.ui.cbx_imported_mot_x.blockSignals(False)
+
+        #     self.ui.cbx_imported_mot_y.blockSignals(True)
+        #     self.ui.cbx_imported_mot_y.clear()
+        #     self.ui.cbx_imported_mot_y.blockSignals(False)
+
+        #     # print('#-#-#-#-#-#-#-#-#-#-#-#-# PLOT MOT #-#-#-#-#-#-#-#-#-#-#-#-#')
+        #     x_plot_offset = 3
+        #     self.ui.form_btm_graph.setStyleSheet("background-color: white;")
+
+        #     self.ui.btn_reset_x_axis.setStyleSheet(GLOBAL_RESET_BUTTON_STYLE)
+        #     self.ui.btn_reset_y_axis.setStyleSheet(GLOBAL_RESET_BUTTON_STYLE)
+        #     self.ui.btn_reset_arriba.setStyleSheet(GLOBAL_RESET_BUTTON_STYLE)
+        #     self.ui.btn_reset_abajo.setStyleSheet(GLOBAL_RESET_BUTTON_STYLE)
+
+        #     # Get list of column names
+        #     column_names = list(self.imported_MOT.columns.values)
+        #     # Add column names to combobox
+        #     self.ui.cbx_imported_mot_x.addItem('Tiempo')
+        #     self.ui.cbx_imported_mot_x.setEnabled(False)
+        #     column_names.remove('time')
+        #     self.ui.cbx_imported_mot_y.clear()
+        #     self.ui.cbx_imported_mot_y.addItems(column_names)
+
+        #     self.toolbar.setVisible(True)
+        #     self.myFigTop.setVisible(True)
+
+        #     df = pd.DataFrame(self.imported_MOT, columns=[
+        #                       'time', self.ui.cbx_imported_mot_y.currentText()])
+
+        #     self.maxxY = round(
+        #         (df.loc[:, self.ui.cbx_imported_mot_y.currentText()].max()) + x_plot_offset)
+        #     self.minnY = round(
+        #         (df.loc[:, self.ui.cbx_imported_mot_y.currentText()].min()) - x_plot_offset)
+        #     self.maxxX = (df.loc[:, 'time'].max()) + x_plot_offset
+        #     self.minnX = (df.loc[:, 'time'].min()) - x_plot_offset
+
+        #     # Set limits on plot
+        #     self.myFigTop.axes.set_ylim(self.minnY, self.maxxY)
+        #     self.myFigTop.axes.set_xlim(self.minnX, self.maxxX)
+
+        #     # SET UP ARROWS
+        #     # TOP
+        #     with QtCore.QSignalBlocker(self.ui.dsb_x_pos_arrow_top) as blocker:
+        #         self.ui.dsb_x_pos_arrow_top.setValue(0.8)
+        #     with QtCore.QSignalBlocker(self.ui.dsb_y_pos_arrow_top) as blocker:
+        #         self.ui.dsb_y_pos_arrow_top.setValue(0.75)
+        #     with QtCore.QSignalBlocker(self.ui.dsb_length_arrow_top) as blocker:
+        #         self.ui.dsb_length_arrow_top.setValue(0.5)
+        #     self.ui.led_flecha_arriba.setText('Marcador de posición')
+        #     self.ui.cbx_show_flecha.setCheckState(False)
+
+        #     with QtCore.QSignalBlocker(self.ui.dsb_x_pos_arrow_bottom) as blocker:
+        #         self.ui.dsb_x_pos_arrow_bottom.setValue(0.8)
+        #     with QtCore.QSignalBlocker(self.ui.dsb_y_pos_arrow_bottom) as blocker:
+        #         self.ui.dsb_y_pos_arrow_bottom.setValue(0.25)
+        #     with QtCore.QSignalBlocker(self.ui.dsb_length_arrow_bottom) as blocker:
+        #         self.ui.dsb_length_arrow_bottom.setValue(0.5)
+        #     self.ui.led_flecha_abajo.setText('Marcador de posición')
+        #     self.ui.cbx_show_flecha.setCheckState(False)
+
+        #     # Setting the values in the comboboxes
+
+        #     with QtCore.QSignalBlocker(self.ui.dsb_y_axis_max):
+        #         self.ui.dsb_y_axis_max.setValue(self.maxxY)
+
+        #     self.ui.RdAa_max.setValue(self.maxxY)
+        #     with QtCore.QSignalBlocker(self.ui.dsb_y_axis_min) as blocker:
+        #         self.ui.dsb_y_axis_min.setValue(self.minnY)
+        #     self.ui.dsb_x_axis_max.setValue(self.maxxX)
+        #     self.ui.dsb_x_axis_min.setValue(self.minnX)
+        #     self.ui.RdAaB_min.setValue(self.minnY)
+
+        #     self.myFigTop.axes.cla()
+
+        #     # self.maxxX = self.myFigTop.axes.get_xlim()[1]
+        #     # self.minnX = self.myFigTop.axes.get_xlim()[0]
+
+        #     ### THE PLOTTING ###
+        #     self.de_plot = df.plot(ax=self.myFigTop.axes, x='time', y=self.ui.cbx_imported_mot_y.currentText(
+        #     ), linewidth=self.ui.spb_thickness_of_line.value())
+
+        #     self.ui.led_legend_text.setText(
+        #         self.ui.cbx_imported_mot_y.currentText())
+        #     self.myFigTop.axes.legend([self.ui.led_legend_text.text(
+        #     )], fontsize=self.ui.spb_legend_text_size.value(), loc='upper right')
+
+        #     self.myFigTop.axes.axes.grid(True)
+
+        #     # ('Tiempo (s)', fontsize=self.ui.spb_label_size.value())
+        #     self.myFigTop.axes.set_xlabel(
+        #         'Tiempo (s)', fontsize=self.ui.spb_label_size.value())
+        #     self.myFigTop.axes.set_ylabel(
+        #         'Grados (°)', fontsize=self.ui.spb_label_size.value())
+        #     self.myFigTop.axes.tick_params(
+        #         axis='both', labelsize=self.ui.spb_tick_size.value())
+
+        #     # self.myFigTop.xlabel(fontsize = 24)
+
+        #     # class matplotlib.patches.Rectangle(xy, width, height, *, angle=0.0, rotation_point='xy', **kwargs)
+        #     #                +------------------+
+        #     #                |                  |
+        #     #              height               |
+        #     #                |                  |
+        #     #               (xy)---- width -----+
+
+        #     y_axis_plot_range = round(abs((self.maxxY) + abs(self.minnY)))
+
+        #     self.range_offset = round((self.maxxY - self.minnY)/5)
+
+        #     self.rect = patches.Rectangle((self.minnX, self.maxxY),                         self.maxxX +
+        #                                   10, -1*self.range_offset, linewidth=1, edgecolor='#ffa836', facecolor='#ffa836', alpha=0.5)
+        #     self.rect2 = patches.Rectangle((self.minnX,  self.maxxY - self.range_offset),   self.maxxX +
+        #                                    10, -1*self.range_offset, linewidth=1, edgecolor='#ffe060', facecolor='#ffe060', alpha=0.5)
+
+        #     self.rect3 = patches.Rectangle((self.minnX,  self.minnY + self.range_offset),  self.maxxX+10,
+        #                                    (self.range_offset), linewidth=1, edgecolor='#ffe060', facecolor='#ffe060', alpha=0.5)
+        #     self.rect4 = patches.Rectangle((self.minnX,  self.minnY),                      self.maxxX+10,
+        #                                    (self.range_offset), linewidth=1, edgecolor='#ffa836', facecolor='#ffa836', alpha=0.5)
+
+        #     if self.ui.tgl_arriba_rDa.isChecked():
+        #         self.myFigTop.axes.add_patch(self.rect)
+        #         self.boundary_line = self.myFigTop.axes.axhline(
+        #             y=self.maxxY - self.range_offset, color='r', linestyle='-')
+        #         self.myFigTop.axes.add_patch(self.rect2)
+
+        #     if self.ui.tgl_abajo_rDa.isChecked():
+        #         self.myFigTop.axes.add_patch(self.rect3)
+        #         self.boundary_line_lower = self.myFigTop.axes.axhline(
+        #             y=self.minnY + self.range_offset, color='r', linestyle='-')
+        #         self.myFigTop.axes.add_patch(self.rect4)
+
+        #     self.show()
+
+        #     # Set some  intial values for rectangles
+        #     self.inital_upper_boundary = self.maxxY - self.range_offset
+        #     self.ui.RdAa_limite.setValue(self.inital_upper_boundary)
+
+        #     # self.ui.RdAa_limite.setMinimum(-1*self.range_offset)
+
+        #     self.initial_rect2_bottom_limit = self.maxxY - 2*self.range_offset
+        #     self.ui.RdAa_min.setValue(self.initial_rect2_bottom_limit)
+
+        #     self.initial_rect3_top_limit = self.minnY + 2*self.range_offset
+        #     self.ui.RdAaB_max.setValue(self.initial_rect3_top_limit)
+
+        #     self.initial_rect4_lower_boundary = self.minnY + 1*self.range_offset
+        #     self.ui.RdAaB_limite.setValue(self.initial_rect4_lower_boundary)
+
+        #     self.ui.led_titulo_text.setText(
+        #         self.ui.cbx_imported_mot_y.currentText())
+        #     self.myFigTop.axes.set_title(self.ui.led_titulo_text.text(
+        #     ), fontsize=self.ui.spb_titulo_text_size.value())
+
+        #     self.arriba_range_max = self.ui.RdAa_max.value()
+        #     self.arriba_range_limit = self.ui.RdAa_limite.value()
+        #     self.arriba_range_min = self.ui.RdAa_min.value()
+
+        #     # print(self.arriba_range_max)
+        #     # print(self.arriba_range_limit)
+        #     # print(self.arriba_range_min)
+
+        #     self.abajo_range_max = self.ui.RdAaB_max.value()
+        #     self.abajo_range_limit = self.ui.RdAaB_limite.value()
+        #     self.abajo_range_min = self.ui.RdAaB_min.value()
+
+        #     # print(self.abajo_range_max)
+        #     # print(self.abajo_range_limit)
+        #     # print(self.abajo_range_min)
+
+        #     self.main_reset_y_axis()
+
+        #     self.myFigTop.draw()
 
         def initialize_graph_sizes(self):
 
