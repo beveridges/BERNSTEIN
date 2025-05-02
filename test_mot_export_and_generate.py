@@ -3,7 +3,7 @@ import sqlite3
 from reports.generate_report import ReportGenerator
 
 # ---- SETTINGS ----
-PRUEBA_CONTADOR_ID = 15  # Change to the test ID you want
+PRUEBA_CONTADOR_ID = 18  # Change to the test ID you want
 DB_PATH = os.path.join(os.path.dirname(__file__), "sqlite", "bmcdatabase.db")
 EXPORT_DIR = os.path.join(os.path.dirname(__file__), "test_exports")
 os.makedirs(EXPORT_DIR, exist_ok=True)

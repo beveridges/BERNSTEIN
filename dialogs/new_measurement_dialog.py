@@ -120,6 +120,7 @@ class NewMeasurementDialog(QDialog):
         self.buttonBox.rejected.connect(self.reject)
         self.btnGuardarPrueba.clicked.connect(self.submit)
         self.btnCancelar.clicked.connect(self.reject)
+        self.btnCerrarPrueba.clicked.connect(self.reject)
         self.pushBorradatos.clicked.connect(self.clear_uploaded_files)
 
         self.uploaded_files = []
