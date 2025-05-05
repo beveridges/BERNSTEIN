@@ -2,6 +2,7 @@
 import matplotlib.pyplot as plt
 import io
 
+
 class JointRangePlotter:
     def __init__(self, movement_type="flexion_extension"):
         self.movement_type = movement_type
@@ -18,19 +19,20 @@ class JointRangePlotter:
             "flexion_extension": {
                 "title": "Rango Articular - Flexión/Extensión",
                 "zones": [(0, 45, 'whitesmoke', 'Neutro (0–45°)'),
-                          (45, 90, 'yellow', 'Medio (46–90°)'),
-                          (90, 180, 'orange', 'Extremo (>90°)')]
+                          (46, 90, 'yellow', 'Medio (46–90°)'),
+                          (91, 180, 'orange', 'Extremo (>90°)')]
             },
             "abduccion_aduccion": {
                 "title": "Rango Articular - Abducción/Aducción",
-                "zones": [(-30, 0, 'lightblue', 'Aducción (<0°)'),
-                          (0, 90, 'lightgreen', 'Abducción (0–90°)'),
-                          (90, 180, 'orange', 'Abducción Extrema (>90°)')]
+                "zones": [(0, 45, 'whitesmoke', 'Aducción (<45°)'),
+                          (46, 90, 'yellow', 'Abducción (46–90°)'),
+                          (91, 180, 'orange', 'Abducción Extrema (>90°)')]
             },
             "rotacion_interna_externa": {
                 "title": "Rango Articular - Rotación Interna/Externa",
-                "zones": [(-90, 0, 'lightcoral', 'Rot. Interna'),
-                          (0, 90, 'lightseagreen', 'Rot. Externa')]
+                "zones": [(0, 15, 'whitesmoke', 'Rot. Interna'),
+                          (16, 30, 'yellow', 'Rot. Externa'),
+                          (31, 90, 'orange', 'Abducción Extrema (>30°)')]
             }
         }
         if movement_type not in configs:

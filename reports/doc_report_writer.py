@@ -1,15 +1,10 @@
-# report/doc_report_writer.py
+
 from docx import Document
 from docx.shared import Inches
 from datetime import datetime
+from io import BytesIO
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
-import pandas as pd
-from io import StringIO
-
-from .plotters.plot_radar import generate_radar_plot
-from .plotters.plot_angle_velocity import generate_angle_velocity_plot
-from .plotters.plot_joint_range import JointRangePlotter
 
 
 def add_page_x_of_y(paragraph, current_datetime):
@@ -54,54 +49,65 @@ def add_page_x_of_y(paragraph, current_datetime):
     paragraph.add_run(f" — Generado el {current_datetime}")
 
 
-def replace_placeholders(template_file, output_file, replacements):
+# print("📂 TEMPLATE PATH =", template_path)
+# print("📂 TEMPLATE EXISTS?", os.path.exists(template_path))
+
+
+def replace_placeholders(template_file, output_file, replacements, image_map=None):
     doc = Document(template_file)
-    replacements = {key: str(value) for key, value in replacements.items()}
+    replacements = {str(k): str(v) for k, v in replacements.items()}
+    image_map = image_map or {}
 
-    print("🔍 Available replacements:", list(replacements.keys()))
+    print("🔍 Replacements:", list(replacements.keys()))
+    print("🖼️ Images:", list(image_map.keys()))
 
-    # === Update text inside all table cells ===
+    def replace_in_paragraphs(paragraphs):
+        for paragraph in paragraphs:
+            if not paragraph.text:
+                continue
+
+            text = paragraph.text
+
+            # Insert images if placeholder is found
+            for img_tag, image in image_map.items():
+                placeholder = f"{{{{{img_tag}}}}}"
+                if placeholder in text:
+                    paragraph.clear()
+                    run = paragraph.add_run()
+                    run.add_picture(image, width=Inches(5))
+                    print(f"✅ Inserted image for: {img_tag}")
+                    return  # only one image per paragraph
+
+            # Replace text fields
+            for key, val in replacements.items():
+                tag = f"{{{{{key}}}}}"
+                if tag in text:
+                    text = text.replace(tag, val)
+            paragraph.text = text
+
+    # === BODY (text and images) ===
+    for paragraph in doc.paragraphs:
+        replace_in_paragraphs([paragraph])
+
     for table in doc.tables:
         for row in table.rows:
             for cell in row.cells:
-                for paragraph in cell.paragraphs:
-                    for placeholder, value in replacements.items():
-                        tag = f"{{{{{placeholder}}}}}"
-                        if tag in paragraph.text:
-                            paragraph.text = paragraph.text.replace(tag, value)
+                replace_in_paragraphs(cell.paragraphs)
 
-    # === Update text inside the header ===
+    # === HEADERS (text only, no images) ===
     for section in doc.sections:
         header = section.first_page_header
         for table in header.tables:
             for row in table.rows:
                 for cell in row.cells:
                     for paragraph in cell.paragraphs:
-                        for placeholder, value in replacements.items():
-                            tag = f"{{{{{placeholder}}}}}"
+                        for key, val in replacements.items():
+                            tag = f"{{{{{key}}}}}"
                             if tag in paragraph.text:
                                 paragraph.text = paragraph.text.replace(
-                                    tag, value)
+                                    tag, val)
 
-    # === Add plot images ===
-    # doc.add_page_break()
-    # doc.add_heading("Joint Range Plot", level=1)
-    # doc.add_paragraph("This joint range plot represents sample metrics.")
-    # df = pd.read_csv(StringIO(replacements['motion_file']), skiprows=6, sep='\t')
-    # values = df.iloc[:, 1]
-    # plotter = JointRangePlotter("flexion_extension")
-    # joint_range_plot = plotter.generate_plot(values)
-    # doc.add_picture(joint_range_plot, width=Inches(5))
-
-    # doc.add_heading("Radar Plot", level=1)
-    # radar_plot = generate_radar_plot([60, 50, 40, 30, 45, 55], [50, 45, 35, 25, 40, 50])
-    # doc.add_picture(radar_plot, width=Inches(5))
-
-    # doc.add_heading("Angle velocity Plot", level=1)
-    # angle_velocity_plot = generate_angle_velocity_plot()
-    # doc.add_picture(angle_velocity_plot, width=Inches(5))
-
-    # === Footer with page numbers ===
+    # === FOOTER ===
     current_datetime = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     for section in doc.sections:
         footer = section.footer
@@ -110,3 +116,4 @@ def replace_placeholders(template_file, output_file, replacements):
         add_page_x_of_y(paragraph, current_datetime)
 
     doc.save(output_file)
+    print(f"✅ Report saved: {output_file}")
