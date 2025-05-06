@@ -10,6 +10,8 @@ from helpers.prueba_helpers import get_prueba_metadata, build_report_replacement
 from reports.doc_report_writer import replace_placeholders
 from reports.plotters.plot_tiempo_de_perm import plot_tiempo_de_permanencia_grid
 from reports.plotters.plot_radar_sets import plot_radar_sets_from_mot_data
+from reports.plotters.plot_angle_velocity_sets import plot_angle_velocity_grid
+from reports.plotters.plot_angle_acceleration_grid import plot_angle_acceleration_grid
 
 
 import io
@@ -263,29 +265,34 @@ if __name__ == "__main__":
         "joint_range_hd": buf_hd
     }
 
-    # ⏱ Generate Tiempo de Permanencia plot from raw .mot motion data
+    # 4. Generate Tiempo de Permanencia plot from raw .mot motion data
     print("📊 Creating Tiempo de Permanencia plot...")
     for entry in mot_data:
         print(
             f"📌 resultado_id={entry['resultado_id']} set={entry.get('set')} ejercicio={entry['ejercicio']}")
 
-    # buf_perm = plot_tiempo_de_permanencia_grid(mot_data, show_debug=True)
     buf_perm = plot_tiempo_de_permanencia_grid(mot_data)
     image_map["tiempo_permanencia"] = buf_perm
     print("✅ Tiempo de Permanencia plot added to image map.")
 
-    # buf_radar_hi = plot_radar_sets_from_mot_data(mot_data, "HI", True)
-    # buf_radar_hd = plot_radar_sets_from_mot_data(mot_data, "HD", True)
-    
-    buf_radar_hi = plot_radar_sets_from_mot_data(mot_data, "HI", show_debug=True)
-    buf_radar_hd = plot_radar_sets_from_mot_data(mot_data, "HD", show_debug=True)
-    
-    # image_map = {
-    #     "radar_plot_hi": buf_radar_hi,
-    #     "radar_plot_hd": buf_radar_hd
-    # }
+    # 5. Radar plots
+    buf_radar_hi = plot_radar_sets_from_mot_data(
+        mot_data, "HI", show_debug=False)
+    buf_radar_hd = plot_radar_sets_from_mot_data(
+        mot_data, "HD", show_debug=False)
 
-    # 4. Output path
+    image_map["radar_plot_hi"] = buf_radar_hi
+    image_map["radar_plot_hd"] = buf_radar_hd
+
+    # 6. Angle vs Velocity
+    buf_av_sets = plot_angle_velocity_grid(mot_data, show_debug=False)
+    image_map["angle_velocity"] = buf_av_sets
+
+    # 7. Angle vs Acceleration
+    buf_aa_sets = plot_angle_acceleration_grid(mot_data, show_debug=False)
+    image_map["angle_acceleration"] = buf_aa_sets
+
+    # -- Output path
     paciente_id = get_paciente_id_from_prueba(PRUEBA_CONTADOR_ID)
     output_path = os.path.join(
         EXPORT_DIR, f"reporte_paciente_{paciente_id}.docx")
