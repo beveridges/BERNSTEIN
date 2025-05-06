@@ -45,15 +45,24 @@ def plot_radar_sets_from_mot_data(mot_data, shoulder_label="HI", show_debug=Fals
                 sets[set_number]["rot_max"] = df[column].max()
                 sets[set_number]["rot_min"] = df[column].min()
 
-    fig, axes = plt.subplots(3, 2, figsize=(10, 12), subplot_kw=dict(polar=True))
+    fig = plt.figure(figsize=(10, 12))
+
+    # [left, bottom, width, height]
+    positions = [
+        [0.05, 0.70, 0.35, 0.23], [0.55, 0.70, 0.35, 0.23],  # Set 1
+        [0.05, 0.39, 0.35, 0.23], [0.55, 0.39, 0.35, 0.23],  # Set 2
+        [0.05, 0.08, 0.35, 0.23], [0.55, 0.08, 0.35, 0.23],  # Set 3
+    ]
 
     for i, set_number in enumerate(sorted(sets.keys())):
-        ax = axes[i, 0]
+        ax = fig.add_axes(positions[i * 2], polar=True)
+        table_ax = fig.add_axes(positions[i * 2 + 1])
+        table_ax.axis("off")
+
         ax.set_theta_offset(np.pi / 2)
         ax.set_theta_direction(-1)
         ax.set_rlabel_position(0)
-        ax.set_xticks(angles[:-1])
-        ax.set_xticklabels(labels, fontsize=8)
+        ax.set_xticks([])
 
         s = sets[set_number]
         if len(s) < 6:
@@ -72,10 +81,28 @@ def plot_radar_sets_from_mot_data(mot_data, shoulder_label="HI", show_debug=Fals
         color = color_palettes[shoulder_label][i]
         ax.plot(angles, values, color=color, linewidth=2)
         ax.fill(angles, values, color=color, alpha=0.25)
-        ax.set_title("")  # Clear previous title
 
-        table_ax = axes[i, 1]
-        table_ax.axis("off")
+        # push_labels = {"Abducción", "Aducción", "Rotación Ext.", "Rotación Int."}
+        # for angle, label in zip(angles[:-1], labels):
+        #     radius = 1.35 if label in push_labels else 1.05
+        push_labels = {"Abducción", "Aducción"}
+        for angle, label in zip(angles[:-1], labels):
+            if label in push_labels:
+                radius = 1.35
+            elif label in {"Flexión", "Extensión"}:
+                radius = 1.15  # was 1.05 — bump it out slightly
+            else:
+                radius = 1.4
+            ax.text(
+                angle,
+                radius,
+                label,
+                size=10,
+                weight='bold',
+                ha='center',
+                va='center',
+                transform=ax.get_xaxis_transform()
+            )
 
         row_labels = ["Flexión", "Abducción", "Rotación"]
         col_labels = ["Max", "Min"]
@@ -84,7 +111,6 @@ def plot_radar_sets_from_mot_data(mot_data, shoulder_label="HI", show_debug=Fals
             [f"{s.get('abd_max', 0):.1f}", f"{s.get('abd_min', 0):.1f}"],
             [f"{s.get('rot_max', 0):.1f}", f"{s.get('rot_min', 0):.1f}"],
         ]
-
         table = table_ax.table(
             cellText=cell_data,
             rowLabels=row_labels,
@@ -92,8 +118,6 @@ def plot_radar_sets_from_mot_data(mot_data, shoulder_label="HI", show_debug=Fals
             loc='center',
             cellLoc='center'
         )
-
-        # Color ONLY Max/Min header cells
         for (row, col), cell in table.get_celld().items():
             txt = cell.get_text().get_text().strip().lower()
             if txt in ["max", "min"]:
@@ -102,13 +126,12 @@ def plot_radar_sets_from_mot_data(mot_data, shoulder_label="HI", show_debug=Fals
             else:
                 cell.set_facecolor("white")
 
-        # Centered supertitle above this row
         fig.text(
-            0.5,                # center horizontally
-            0.93 - (i * 0.305), # vertically place each title near its row
+            0.5, 0.93 - (i * 0.305),
             f"{shoulder_label} - Set {set_number}",
             ha='center', va='bottom',
-            fontsize=14, weight='bold'
+            fontsize=14,
+            weight='bold'
         )
 
     plt.tight_layout(rect=[0, 0, 1, 0.96])
