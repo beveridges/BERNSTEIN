@@ -5,6 +5,7 @@ from datetime import datetime
 from io import BytesIO
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
+from docx.enum.text import WD_ALIGN_PARAGRAPH
 
 
 def add_page_x_of_y(paragraph, current_datetime):
@@ -49,10 +50,6 @@ def add_page_x_of_y(paragraph, current_datetime):
     paragraph.add_run(f" — Generado el {current_datetime}")
 
 
-# print("📂 TEMPLATE PATH =", template_path)
-# print("📂 TEMPLATE EXISTS?", os.path.exists(template_path))
-
-
 def replace_placeholders(template_file, output_file, replacements, image_map=None):
     doc = Document(template_file)
     replacements = {str(k): str(v) for k, v in replacements.items()}
@@ -73,8 +70,10 @@ def replace_placeholders(template_file, output_file, replacements, image_map=Non
                 placeholder = f"{{{{{img_tag}}}}}"
                 if placeholder in text:
                     paragraph.clear()
+                    paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
                     run = paragraph.add_run()
-                    run.add_picture(image, width=Inches(5))
+                    # run.add_picture(image, width=Inches(5))
+                    run.add_picture(image, width=Inches(6.79))
                     print(f"✅ Inserted image for: {img_tag}")
                     return  # only one image per paragraph
 
@@ -107,13 +106,42 @@ def replace_placeholders(template_file, output_file, replacements, image_map=Non
                                 paragraph.text = paragraph.text.replace(
                                     tag, val)
 
-    # === FOOTER ===
+    # === FOOTER (ensure shown on all pages, preserve headers) ===
     current_datetime = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     for section in doc.sections:
+        # Add to main footer
         footer = section.footer
         paragraph = footer.paragraphs[0] if footer.paragraphs else footer.add_paragraph(
         )
+        paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
         add_page_x_of_y(paragraph, current_datetime)
+
+        # Also add to first-page footer if different_first_page is enabled
+        if section.different_first_page_header_footer:
+            fp_footer = section.first_page_footer
+            paragraph = fp_footer.paragraphs[0] if fp_footer.paragraphs else fp_footer.add_paragraph(
+            )
+            paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            add_page_x_of_y(paragraph, current_datetime)
+
+    # # === FOOTER (apply to all pages) ===
+    # current_datetime = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    # for section in doc.sections:
+    #     # ✅ Show same footer on all pages
+    #     section.different_first_page_header_footer = False
+    #     footer = section.footer
+    #     paragraph = footer.paragraphs[0] if footer.paragraphs else footer.add_paragraph(
+    #     )
+    #     paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    #     add_page_x_of_y(paragraph, current_datetime)
+
+    # # === FOOTER ===
+    # current_datetime = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    # for section in doc.sections:
+    #     footer = section.footer
+    #     paragraph = footer.paragraphs[0] if footer.paragraphs else footer.add_paragraph(
+    #     )
+    #     add_page_x_of_y(paragraph, current_datetime)
 
     doc.save(output_file)
     print(f"✅ Report saved: {output_file}")
