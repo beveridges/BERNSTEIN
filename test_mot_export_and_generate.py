@@ -9,6 +9,7 @@ from reports.plotters.plot_joint_range import JointRangePlotter
 from helpers.prueba_helpers import get_prueba_metadata, build_report_replacements
 from reports.doc_report_writer import replace_placeholders
 from reports.plotters.plot_tiempo_de_perm import plot_tiempo_de_permanencia_grid
+from reports.plotters.plot_radar_sets import plot_radar_sets_from_mot_data
 
 
 import io
@@ -101,180 +102,11 @@ def extract_mot_files_from_db(prueba_contador_id, db_path=DB_PATH):
     return mot_data
 
 
-# def extract_mot_files_from_db(prueba_contador_id, db_path=DB_PATH):
-#     conn = sqlite3.connect(db_path)
-#     cursor = conn.cursor()
-#     cursor.execute("""
-#         SELECT resultado_id, ejercicio, motion_file
-#         FROM PruebaResultados
-#         WHERE prueba_contador_id = ?
-#     """, (prueba_contador_id,))
-#     rows = cursor.fetchall()
-#     conn.close()
-
-#     ejercicio_map = {
-#         "flexionextension": "flex",
-#         "abduccionaduccion": "abd",
-#         "rotacionintrotacionext": "rot"
-#     }
-
-#     mot_data = []
-#     for resultado_id, ejercicio, blob in rows:
-#         if blob:
-#             try:
-#                 df = pd.read_csv(io.BytesIO(blob), sep="\t", skiprows=6)
-#                 if "time" not in df.columns:
-#                     sampling_interval = 1 / 60.0
-#                     df.insert(
-#                         0, "time", [i * sampling_interval for i in range(len(df))])
-
-#                 key = normalize_string(ejercicio)
-#                 motion_type = ejercicio_map.get(key)
-#                 if not motion_type:
-#                     print(
-#                         f"⚠️ Unknown ejercicio '{ejercicio}' for resultado_id={resultado_id}")
-#                     continue
-
-#                 # Extract set number from second-to-last digit of resultado_id
-#                 resultado_str = str(resultado_id)
-#                 try:
-#                     # Customize this logic if needed
-#                     set_number = int(resultado_str[-2])
-#                 except Exception:
-#                     set_number = 1
-
-#                 mot_data.append({
-#                     "resultado_id": resultado_id,
-#                     "ejercicio": motion_type,
-#                     "data": df,
-#                     "filename": f"{resultado_id}_{ejercicio}.mot",
-#                     "set": set_number  # ✅ CRITICAL FIX
-#                 })
-
-#                 print(
-#                     f"✅ Extracted resultado_id={resultado_id}, ejercicio={motion_type}, set={set_number}")
-
-#             except Exception as e:
-#                 print(
-#                     f"❌ Failed to parse BLOB resultado_id={resultado_id}: {e}")
-#         else:
-#             print(f"⚠️ Empty BLOB for resultado_id={resultado_id}")
-
-#     return mot_data
-
-
-# def extract_mot_files_from_db(prueba_contador_id, db_path=DB_PATH):
-#     conn = sqlite3.connect(db_path)
-#     cursor = conn.cursor()
-#     cursor.execute("""
-#         SELECT resultado_id, ejercicio, motion_file
-#         FROM PruebaResultados
-#         WHERE prueba_contador_id = ?
-#     """, (prueba_contador_id,))
-#     rows = cursor.fetchall()
-#     conn.close()
-
-#     ejercicio_map = {
-#         "flexionextension": "flex",
-#         "abduccionaduccion": "abd",
-#         "rotacionintrotacionext": "rot"
-#     }
-
-#     mot_data = []
-#     for resultado_id, ejercicio, blob in rows:
-#         if blob:
-#             try:
-#                 df = pd.read_csv(io.BytesIO(blob), sep="\t", skiprows=6)
-#                 if "time" not in df.columns:
-#                     sampling_interval = 1 / 60.0
-#                     df.insert(
-#                         0, "time", [i * sampling_interval for i in range(len(df))])
-
-#                 key = normalize_string(ejercicio)
-#                 motion_type = ejercicio_map.get(key)
-#                 if not motion_type:
-#                     print(
-#                         f"⚠️ Unknown ejercicio '{ejercicio}' for resultado_id={resultado_id}")
-#                     continue
-
-#                 # Simulate filename for consistency
-#                 filename = f"{resultado_id}_{ejercicio}.mot"
-
-#                 # Try to extract set number from second-last digit of resultado_id
-#                 resultado_str = str(resultado_id)
-#                 set_number = int(
-#                     resultado_str[-2]) if len(resultado_str) >= 2 else 1
-
-#                 mot_data.append({
-#                     "resultado_id": resultado_id,
-#                     "ejercicio": motion_type,
-#                     "data": df,
-#                     "filename": filename,
-#                     "set": set_number
-#                 })
-
-#             except Exception as e:
-#                 print(
-#                     f"❌ Failed to parse BLOB resultado_id={resultado_id}: {e}")
-#         else:
-#             print(f"⚠️ Empty BLOB for resultado_id={resultado_id}")
-#     return mot_data
-
-
-# def extract_mot_files_from_db(prueba_contador_id, db_path=DB_PATH):
-#     conn = sqlite3.connect(db_path)
-#     cursor = conn.cursor()
-#     cursor.execute("""
-#         SELECT resultado_id, ejercicio, motion_file
-#         FROM PruebaResultados
-#         WHERE prueba_contador_id = ?
-#     """, (prueba_contador_id,))
-#     rows = cursor.fetchall()
-#     conn.close()
-
-#     ejercicio_map = {
-#         "flexionextension": "flex",
-#         "abduccionaduccion": "abd",
-#         "rotacionintrotacionext": "rot"
-#     }
-
-#     mot_data = []
-#     for resultado_id, ejercicio, blob in rows:
-#         if blob:
-#             try:
-#                 df = pd.read_csv(io.BytesIO(blob), sep="\t", skiprows=6)
-#                 if "time" not in df.columns:
-#                     sampling_interval = 1 / 60.0
-#                     df.insert(
-#                         0, "time", [i * sampling_interval for i in range(len(df))])
-#                 key = normalize_string(ejercicio)
-#                 motion_type = ejercicio_map.get(key)
-#                 if motion_type:
-#                     mot_data.append({
-#                         "resultado_id": resultado_id,
-#                         "ejercicio": motion_type,
-#                         "data": df,
-#                         "filename": f"{resultado_id}_{ejercicio}.mot"
-#                     })
-#                 else:
-#                     print(
-#                         f"⚠️ Unknown ejercicio '{ejercicio}' for resultado_id={resultado_id}")
-#             except Exception as e:
-#                 print(
-#                     f"❌ Failed to parse BLOB resultado_id={resultado_id}: {e}")
-#         else:
-#             print(f"⚠️ Empty BLOB for resultado_id={resultado_id}")
-#     return mot_data
-
-
 def plot_all_motions_per_shoulder(mot_data_list, output_target, shoulder_label):
     """
     Create one image for HI or HD with 3 subplots (flex, abd, rot).
     The image can be saved to disk or to a BytesIO buffer.
     """
-    from reports.plotters.plot_joint_range import JointRangePlotter
-    import matplotlib.pyplot as plt
-
     motion_map = {
         "HI": {"flex": "arm_flex_l", "abd": "arm_add_l", "rot": "arm_rot_l"},
         "HD": {"flex": "arm_flex_r", "abd": "arm_add_r", "rot": "arm_rot_r"},
@@ -437,9 +269,21 @@ if __name__ == "__main__":
         print(
             f"📌 resultado_id={entry['resultado_id']} set={entry.get('set')} ejercicio={entry['ejercicio']}")
 
-    buf_perm = plot_tiempo_de_permanencia_grid(mot_data, show_debug=True)
+    # buf_perm = plot_tiempo_de_permanencia_grid(mot_data, show_debug=True)
+    buf_perm = plot_tiempo_de_permanencia_grid(mot_data)
     image_map["tiempo_permanencia"] = buf_perm
     print("✅ Tiempo de Permanencia plot added to image map.")
+
+    # buf_radar_hi = plot_radar_sets_from_mot_data(mot_data, "HI", True)
+    # buf_radar_hd = plot_radar_sets_from_mot_data(mot_data, "HD", True)
+    
+    buf_radar_hi = plot_radar_sets_from_mot_data(mot_data, "HI", show_debug=True)
+    buf_radar_hd = plot_radar_sets_from_mot_data(mot_data, "HD", show_debug=True)
+    
+    # image_map = {
+    #     "radar_plot_hi": buf_radar_hi,
+    #     "radar_plot_hd": buf_radar_hd
+    # }
 
     # 4. Output path
     paciente_id = get_paciente_id_from_prueba(PRUEBA_CONTADOR_ID)
