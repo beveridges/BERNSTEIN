@@ -431,6 +431,34 @@
    </item>
   </layout>
  </widget>
+ <tabstops>
+  <tabstop>inputPacienteID</tabstop>
+  <tabstop>inputNumero</tabstop>
+  <tabstop>inputContadorID</tabstop>
+  <tabstop>inputFecha</tabstop>
+  <tabstop>inputTipo</tabstop>
+  <tabstop>inputSimetria</tabstop>
+  <tabstop>inputHombro</tabstop>
+  <tabstop>comboResponsable</tabstop>
+  <tabstop>inputDireccion</tabstop>
+  <tabstop>inputTelefono</tabstop>
+  <tabstop>inputNIT</tabstop>
+  <tabstop>inputCorreo</tabstop>
+  <tabstop>inputContrato</tabstop>
+  <tabstop>inputFechaContrato</tabstop>
+  <tabstop>pushButtonCrear</tabstop>
+  <tabstop>pushButtonGuardarCambios</tabstop>
+  <tabstop>pushButtonEditar</tabstop>
+  <tabstop>pushButtonBorrar</tabstop>
+  <tabstop>btnUpload</tabstop>
+  <tabstop>pushBorradatos</tabstop>
+  <tabstop>btnGuardarPrueba</tabstop>
+  <tabstop>btnCerrarPrueba</tabstop>
+  <tabstop>btnCancelar</tabstop>
+  <tabstop>comboEntidadID</tabstop>
+  <tabstop>tableUploadedFiles</tabstop>
+  <tabstop>checkSinArchivo</tabstop>
+ </tabstops>
  <resources/>
  <connections/>
 </ui>

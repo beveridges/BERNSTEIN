@@ -43,7 +43,7 @@
       </widget>
      </item>
      <item row="1" column="1">
-      <widget class="QLineEdit" name="inputApellido1">
+      <widget class="QLineEdit" name="lineEditApellido1">
        <property name="font">
         <font>
          <pointsize>12</pointsize>
@@ -52,7 +52,7 @@
       </widget>
      </item>
      <item row="2" column="3">
-      <widget class="QLineEdit" name="inputMunicipio">
+      <widget class="QLineEdit" name="lineEditMunicipio">
        <property name="font">
         <font>
          <pointsize>12</pointsize>
@@ -76,7 +76,7 @@
       </widget>
      </item>
      <item row="2" column="1">
-      <widget class="QLineEdit" name="inputApellido2">
+      <widget class="QLineEdit" name="lineEditApellido2">
        <property name="font">
         <font>
          <pointsize>12</pointsize>
@@ -90,6 +90,9 @@
         <font>
          <pointsize>12</pointsize>
         </font>
+       </property>
+       <property name="insertPolicy">
+        <enum>QComboBox::NoInsert</enum>
        </property>
        <item>
         <property name="text">
@@ -121,7 +124,7 @@
       </widget>
      </item>
      <item row="3" column="1">
-      <widget class="QLineEdit" name="inputNombre">
+      <widget class="QLineEdit" name="lineEditNombre">
        <property name="font">
         <font>
          <pointsize>12</pointsize>
@@ -131,6 +134,9 @@
      </item>
      <item row="4" column="3">
       <widget class="QComboBox" name="inputBarrio">
+       <property name="insertPolicy">
+        <enum>QComboBox::InsertAtTop</enum>
+       </property>
        <item>
         <property name="text">
          <string/>
@@ -214,7 +220,7 @@
       </widget>
      </item>
      <item row="1" column="3">
-      <widget class="QLineEdit" name="inputDireccion">
+      <widget class="QLineEdit" name="lineEditDireccion">
        <property name="font">
         <font>
          <pointsize>12</pointsize>
@@ -235,7 +241,7 @@
       </widget>
      </item>
      <item row="0" column="3">
-      <widget class="QLineEdit" name="inputTelefono">
+      <widget class="QLineEdit" name="lineEditTelefono">
        <property name="font">
         <font>
          <pointsize>12</pointsize>
@@ -244,7 +250,7 @@
       </widget>
      </item>
      <item row="3" column="3">
-      <widget class="QLineEdit" name="inputCiudad">
+      <widget class="QLineEdit" name="lineEditCiudad">
        <property name="font">
         <font>
          <pointsize>12</pointsize>
@@ -277,7 +283,7 @@
       </widget>
      </item>
      <item row="0" column="1">
-      <widget class="QLineEdit" name="inputCedula">
+      <widget class="QLineEdit" name="lineEditCedula">
        <property name="font">
         <font>
          <pointsize>12</pointsize>
@@ -287,6 +293,9 @@
      </item>
      <item row="5" column="3">
       <widget class="QComboBox" name="inputComuna">
+       <property name="insertPolicy">
+        <enum>QComboBox::InsertAtTop</enum>
+       </property>
        <item>
         <property name="text">
          <string/>
@@ -334,7 +343,7 @@
       </widget>
      </item>
      <item row="7" column="3">
-      <widget class="QLineEdit" name="inputCorreo">
+      <widget class="QLineEdit" name="lineEditCorreo">
        <property name="font">
         <font>
          <pointsize>12</pointsize>
@@ -393,6 +402,25 @@
    </item>
   </layout>
  </widget>
+ <tabstops>
+  <tabstop>lineEditCedula</tabstop>
+  <tabstop>lineEditApellido1</tabstop>
+  <tabstop>lineEditApellido2</tabstop>
+  <tabstop>lineEditNombre</tabstop>
+  <tabstop>inputFechaNacimiento</tabstop>
+  <tabstop>inputGenero</tabstop>
+  <tabstop>checkConsent</tabstop>
+  <tabstop>lineEditTelefono</tabstop>
+  <tabstop>lineEditDireccion</tabstop>
+  <tabstop>lineEditMunicipio</tabstop>
+  <tabstop>lineEditCiudad</tabstop>
+  <tabstop>inputBarrio</tabstop>
+  <tabstop>inputComuna</tabstop>
+  <tabstop>lineEditCorreo</tabstop>
+  <tabstop>btnGuardar</tabstop>
+  <tabstop>btnCancelar</tabstop>
+  <tabstop>btnSimulate</tabstop>
+ </tabstops>
  <resources/>
  <connections/>
 </ui>

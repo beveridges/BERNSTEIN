@@ -224,6 +224,11 @@
        </column>
        <column>
         <property name="text">
+         <string>Paciente id</string>
+        </property>
+       </column>
+       <column>
+        <property name="text">
          <string>Paciente prueba numbero</string>
         </property>
        </column>
@@ -249,22 +254,12 @@
        </column>
        <column>
         <property name="text">
-         <string>Entadad id </string>
+         <string>responsable_tipo</string>
         </property>
        </column>
        <column>
         <property name="text">
-         <string>Entidad nombre</string>
-        </property>
-       </column>
-       <column>
-        <property name="text">
-         <string>Medico id</string>
-        </property>
-       </column>
-       <column>
-        <property name="text">
-         <string>Medico nombre</string>
+         <string>responsable_id</string>
         </property>
        </column>
       </widget>
@@ -392,6 +387,25 @@
    </item>
   </layout>
  </widget>
+ <tabstops>
+  <tabstop>lineEditPatientID</tabstop>
+  <tabstop>lineEditPatientName</tabstop>
+  <tabstop>lineEditCedula</tabstop>
+  <tabstop>lineEditFechaNacimiento</tabstop>
+  <tabstop>pushButtonSearch</tabstop>
+  <tabstop>pushButtonCreate</tabstop>
+  <tabstop>pushButtonEditPatient</tabstop>
+  <tabstop>pushButtonDeletePatient</tabstop>
+  <tabstop>pushButtonClearPatient</tabstop>
+  <tabstop>pushButtonGenerateReport</tabstop>
+  <tabstop>pushButtonNewSeries</tabstop>
+  <tabstop>pushButtonEditSeries</tabstop>
+  <tabstop>pushButtonDeleteSeries</tabstop>
+  <tabstop>pushButtonExit</tabstop>
+  <tabstop>databaseComboBox</tabstop>
+  <tabstop>tableWidgetPatients</tabstop>
+  <tabstop>tableWidgetSeries</tabstop>
+ </tabstops>
  <resources/>
  <connections/>
 </ui>

@@ -233,12 +233,21 @@ class PatientDialog(QDialog):
         conn, db_type = self.get_selected_connection()
         cursor = conn.cursor()
 
+        # query = """
+        # SELECT prueba_contador_id, paciente_id, paciente_prueba_numero, fecha_realizacion, tipo, simetria, hombro_afectado, entidad_id, medico_id
+        # FROM Pruebas
+        # WHERE paciente_id = %s
+        # ORDER BY fecha_realizacion DESC
+        # """
+
         query = """
-        SELECT prueba_contador_id, paciente_id, paciente_prueba_numero, fecha_realizacion, tipo, simetria, hombro_afectado, entidad_id, medico_id
+        SELECT prueba_contador_id, paciente_id, paciente_prueba_numero, fecha_realizacion,
+               tipo, simetria, hombro_afectado, responsable_tipo, responsable_id
         FROM Pruebas
         WHERE paciente_id = %s
         ORDER BY fecha_realizacion DESC
         """
+
         cursor.execute(query if db_type == "mysql" else query.replace(
             "%s", "?"), (paciente_id,))
         data = cursor.fetchall()
@@ -250,7 +259,7 @@ class PatientDialog(QDialog):
         self.tableWidgetSeries.setRowCount(0)
         self.tableWidgetSeries.setHorizontalHeaderLabels([
             "prueba_contador_id", "paciente_id", "paciente_prueba_numero", "fecha_realizacion", "tipo",
-            "simetria", "hombro_afectado", "entidad_id", "medico_id", ""
+            "simetria", "hombro_afectado", "responsable_tipo", "responsable_id"
         ])
 
         if not data:
@@ -258,7 +267,7 @@ class PatientDialog(QDialog):
             return
 
         self.tableWidgetSeries.setRowCount(len(data))
-        self.tableWidgetSeries.setColumnCount(10)
+        self.tableWidgetSeries.setColumnCount(9)
         self.tableWidgetSeries.horizontalHeader().setVisible(True)
 
         # for row_idx, row in enumerate(data):
@@ -325,17 +334,17 @@ class PatientDialog(QDialog):
             self.tableWidgetSeries.setItem(
                 row_idx, 6, QTableWidgetItem(row["hombro_afectado"]))
             self.tableWidgetSeries.setItem(
-                row_idx, 7, QTableWidgetItem(str(row["entidad_id"])))
+                row_idx, 7, QTableWidgetItem(str(row["responsable_tipo"])))
             self.tableWidgetSeries.setItem(
-                row_idx, 8, QTableWidgetItem(str(row["medico_id"])))
+                row_idx, 8, QTableWidgetItem(str(row["responsable_id"])))
 
-            checkbox = QCheckBox()
-            container = QWidget()
-            layout = QHBoxLayout(container)
-            layout.addWidget(checkbox)
-            layout.setAlignment(checkbox, Qt.AlignCenter)
-            layout.setContentsMargins(0, 0, 0, 0)
-            self.tableWidgetSeries.setCellWidget(row_idx, 9, container)
+            # checkbox = QCheckBox()
+            # container = QWidget()
+            # layout = QHBoxLayout(container)
+            # layout.addWidget(checkbox)
+            # layout.setAlignment(checkbox, Qt.AlignCenter)
+            # layout.setContentsMargins(0, 0, 0, 0)
+            # self.tableWidgetSeries.setCellWidget(row_idx, 9, container)
         self.tableWidgetSeries.resizeColumnsToContents()
 
     def on_patient_selected(self, row, column):
@@ -350,9 +359,11 @@ class PatientDialog(QDialog):
             self.clear_patient_tables()
             self.lineEditPatientID.clear()
 
-            paciente_id = dialog.lineEditPatientID.text().strip()
+            # paciente_id = dialog.lineEditPatientID.text().strip()
+            paciente_id = dialog.paciente_id
+
             cedula = dialog.lineEditCedula.text().strip()
-            fecha_nacimiento = dialog.lineEditFechaNacimiento.date().toString("yyyy-MM-dd")
+            fecha_nacimiento = dialog.inputFechaNacimiento.date().toString("yyyy-MM-dd")
 
             if not (paciente_id and cedula and fecha_nacimiento):
                 QMessageBox.warning(
@@ -855,27 +866,55 @@ class PatientDialog(QDialog):
         QMessageBox.information(
             self, "Eliminación completa", f"✅ {len(prueba_ids)} series eliminadas.")
 
+    # def edit_selected_series(self):
+    #     selected_row = self.tableWidgetSeries.currentRow()
+    #     if selected_row < 0:
+    #         QMessageBox.warning(self, "Selecciona una serie",
+    #                             "Selecciona una serie primero.")
+    #         return
+
+    #     prueba_contador_id = self.tableWidgetSeries.item(
+    #         selected_row, 0).text()
+
+    #     from helpers.prueba_helpers import get_prueba_by_id
+    #     db_choice = self.databaseComboBox.currentText() if hasattr(
+    #         self, "databaseComboBox") else "SQLite"
+    #     prueba_data = get_prueba_by_id(prueba_contador_id, db_choice=db_choice)
+    #     # prueba_data = get_prueba_by_id(
+    #     #     prueba_contador_id, db_choice=self.selected_db)
+
+    #     if not prueba_data:
+    #         QMessageBox.critical(
+    #             self, "Error", f"No se pudo cargar la serie con ID {prueba_contador_id}")
+    #         return
+
+    #     dialog = NewMeasurementDialog(
+    #         self, edit_mode=True, prueba_data=prueba_data)
+    #     if dialog.exec_():
+    #         paciente_id = prueba_data["paciente_id"]
+    #         self.load_series(paciente_id)
+
     def edit_selected_series(self):
         selected_row = self.tableWidgetSeries.currentRow()
         if selected_row < 0:
-            QMessageBox.warning(self, "Selecciona una serie",
-                                "Selecciona una serie primero.")
+            QMessageBox.warning(self, "Selecciona una prueba",
+                                "Selecciona una prueba para editar.")
             return
 
-        prueba_contador_id = self.tableWidgetSeries.item(
-            selected_row, 0).text()
+        # Extract data from selected row
+        prueba_data = {
+            "prueba_contador_id": int(self.tableWidgetSeries.item(selected_row, 0).text()),
+            "paciente_id": int(self.tableWidgetSeries.item(selected_row, 1).text()),
+            "paciente_prueba_numero": int(self.tableWidgetSeries.item(selected_row, 2).text()),
+            "fecha_realizacion": self.tableWidgetSeries.item(selected_row, 3).text(),
+            "tipo": self.tableWidgetSeries.item(selected_row, 4).text(),
+            "simetria": self.tableWidgetSeries.item(selected_row, 5).text(),
+            "hombro_afectado": self.tableWidgetSeries.item(selected_row, 6).text(),
+            "responsable_tipo": self.tableWidgetSeries.item(selected_row, 7).text(),
+            "responsable_id": int(self.tableWidgetSeries.item(selected_row, 8).text())
+        }
 
-        from helpers.prueba_helpers import get_prueba_by_id
-        db_choice = self.databaseComboBox.currentText() if hasattr(
-            self, "databaseComboBox") else "SQLite"
-        prueba_data = get_prueba_by_id(prueba_contador_id, db_choice=db_choice)
-        # prueba_data = get_prueba_by_id(
-        #     prueba_contador_id, db_choice=self.selected_db)
-
-        if not prueba_data:
-            QMessageBox.critical(
-                self, "Error", f"No se pudo cargar la serie con ID {prueba_contador_id}")
-            return
+        print("Opening edit dialog with prueba_data:", prueba_data)
 
         dialog = NewMeasurementDialog(
             self, edit_mode=True, prueba_data=prueba_data)

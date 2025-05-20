@@ -166,11 +166,18 @@ def insert_prueba(data, db_choice="SQLite"):
 
     cursor = conn.cursor()
 
+    # query = (
+    #     f"INSERT INTO Pruebas ("
+    #     "prueba_contador_id, paciente_id, paciente_prueba_numero, fecha_realizacion, "
+    #     "tipo, simetria, hombro_afectado, archivo_medido"
+    #     f") VALUES ({', '.join([placeholder] * 8)})"
+    # )
+
     query = (
         f"INSERT INTO Pruebas ("
         "prueba_contador_id, paciente_id, paciente_prueba_numero, fecha_realizacion, "
-        "tipo, simetria, hombro_afectado, archivo_medido"
-        f") VALUES ({', '.join([placeholder] * 8)})"
+        "tipo, simetria, hombro_afectado, archivo_medido, responsable_tipo, responsable_id"
+        f") VALUES ({', '.join([placeholder] * 10)})"
     )
 
     values = (
@@ -181,8 +188,21 @@ def insert_prueba(data, db_choice="SQLite"):
         data["tipo"],
         data["simetria"],
         data["hombro_afectado"],
-        data.get("archivo_medido")
+        data.get("archivo_medido"),
+        data.get("responsable_tipo"),
+        data.get("responsable_id")
     )
+
+    # values = (
+    #     data["prueba_contador_id"],
+    #     data["paciente_id"],
+    #     data["paciente_prueba_numero"],
+    #     data["fecha_realizacion"],
+    #     data["tipo"],
+    #     data["simetria"],
+    #     data["hombro_afectado"],
+    #     data.get("archivo_medido")
+    # )
 
     cursor.execute(query, values)
     conn.commit()
@@ -227,37 +247,84 @@ def update_prueba(data, db_choice="SQLite"):
         conn = get_connection()
         placeholder = "%s"
     else:
-        import sqlite3
-        import os
         db_path = os.path.join(os.path.dirname(
-            __file__), "../sqlite/bmcdatabase.db")
+            __file__), ".././sqlite/bmcdatabase.db")
         conn = sqlite3.connect(db_path)
+        conn.row_factory = sqlite3.Row
         placeholder = "?"
 
     cursor = conn.cursor()
-    query = f"""
-        UPDATE Pruebas SET
-            paciente_id = {placeholder},
-            paciente_prueba_numero = {placeholder},
-            fecha_realizacion = {placeholder},
-            tipo = {placeholder},
-            simetria = {placeholder},
-            hombro_afectado = {placeholder},
-            archivo_medido = {placeholder}
-        WHERE prueba_contador_id = {placeholder}
-    """
-    cursor.execute(query, (
+
+    query = (
+        f"UPDATE Pruebas SET "
+        "paciente_id = ?, "
+        "paciente_prueba_numero = ?, "
+        "fecha_realizacion = ?, "
+        "tipo = ?, "
+        "simetria = ?, "
+        "hombro_afectado = ?, "
+        "archivo_medido = ?, "
+        "responsable_tipo = ?, "
+        "responsable_id = ? "
+        "WHERE prueba_contador_id = ?"
+    )
+
+    values = (
         data["paciente_id"],
         data["paciente_prueba_numero"],
         data["fecha_realizacion"],
         data["tipo"],
         data["simetria"],
         data["hombro_afectado"],
-        data["archivo_medido"],
+        data.get("archivo_medido"),
+        data.get("responsable_tipo"),
+        data.get("responsable_id"),
         data["prueba_contador_id"]
-    ))
+    )
+
+    cursor.execute(query, values)
     conn.commit()
+    cursor.close()
     conn.close()
+
+
+# def update_prueba(data, db_choice="SQLite"):
+#     if db_choice == "MySQL":
+#         from database.db import get_connection
+#         conn = get_connection()
+#         placeholder = "%s"
+#     else:
+#         import sqlite3
+#         import os
+#         db_path = os.path.join(os.path.dirname(
+#             __file__), "../sqlite/bmcdatabase.db")
+#         conn = sqlite3.connect(db_path)
+#         placeholder = "?"
+
+#     cursor = conn.cursor()
+#     query = f"""
+#         UPDATE Pruebas SET
+#             paciente_id = {placeholder},
+#             paciente_prueba_numero = {placeholder},
+#             fecha_realizacion = {placeholder},
+#             tipo = {placeholder},
+#             simetria = {placeholder},
+#             hombro_afectado = {placeholder},
+#             archivo_medido = {placeholder}
+#         WHERE prueba_contador_id = {placeholder}
+#     """
+#     cursor.execute(query, (
+#         data["paciente_id"],
+#         data["paciente_prueba_numero"],
+#         data["fecha_realizacion"],
+#         data["tipo"],
+#         data["simetria"],
+#         data["hombro_afectado"],
+#         data["archivo_medido"],
+#         data["prueba_contador_id"]
+#     ))
+#     conn.commit()
+#     conn.close()
 
 
 # def update_prueba(prueba_contador_id, data, db_choice="SQLite"):

@@ -54,7 +54,7 @@ class NewMeasurementDialog(QDialog):
         ) if parent and hasattr(parent, "databaseComboBox") else "SQLite"
 
         self.setWindowTitle(
-            "Editar medición" if self.edit_mode else "Nueva medición")
+            "Editar medicion" if self.edit_mode else "Nueva medicion")
 
         # Populate dropdowns
         self.inputTipo.addItems(get_enum_options(
@@ -65,6 +65,15 @@ class NewMeasurementDialog(QDialog):
             "Pruebas", "hombro_afectado", db_choice=self.selected_db))
 
         if self.edit_mode and self.prueba_data:
+            # First populate responsable dropdowns before accessing responsable_lookup
+            self.load_entidad_contrante_options()
+
+            print("EDIT MODE responsable_id:",
+                  self.prueba_data.get("responsable_id"))
+            print("EDIT MODE responsable_tipo:",
+                  self.prueba_data.get("responsable_tipo"))
+
+            # Fill basic prueba data
             self.inputPacienteID.setText(str(self.prueba_data["paciente_id"]))
             self.inputContadorID.setText(
                 str(self.prueba_data["prueba_contador_id"]))
@@ -79,6 +88,19 @@ class NewMeasurementDialog(QDialog):
             self.inputSimetria.setCurrentText(self.prueba_data["simetria"])
             self.inputHombro.setCurrentText(
                 self.prueba_data["hombro_afectado"])
+
+            # Load responsable data
+            responsable_id = self.prueba_data.get("responsable_id")
+            responsable_tipo = self.prueba_data.get("responsable_tipo")
+
+            if responsable_id and responsable_tipo:
+                for i, item in self.responsable_lookup.items():
+                    if item and item["responsable_id"] == responsable_id:
+                        self.comboResponsable.setCurrentIndex(i)
+                        break
+                self.comboEntidadID.setCurrentText(str(responsable_id))
+                self._update_fields_for_responsable_id(responsable_id)
+
         else:
             if paciente_id:
                 self.inputPacienteID.setText(str(paciente_id))
@@ -90,7 +112,7 @@ class NewMeasurementDialog(QDialog):
                     contador_id = get_next_prueba_contador_id(self.selected_db)
                     self.inputContadorID.setText(str(contador_id))
                 except Exception as e:
-                    print(f"❌ Failed to get next contador ID: {e}")
+                    print(f"\u274c Failed to get next contador ID: {e}")
                     self.inputContadorID.setText("1001")
 
             try:
@@ -99,7 +121,7 @@ class NewMeasurementDialog(QDialog):
                         self.inputPacienteID.text(), db_choice=self.selected_db)
                 self.inputNumero.setText(str(paciente_prueba_numero))
             except Exception as e:
-                print(f"❌ Failed to get next prueba number: {e}")
+                print(f"\u274c Failed to get next prueba number: {e}")
                 self.inputNumero.setText("1")
 
             if fecha_realizacion:
@@ -127,42 +149,205 @@ class NewMeasurementDialog(QDialog):
         self.tableUploadedFiles.setEditTriggers(
             QAbstractItemView.NoEditTriggers)
 
-        # self.entidad_map = {}  # Maps ID to full row
-        # self.comboEntidadID.currentIndexChanged.connect(
-        #     self.sync_entidad_from_id)
-        # self.comboEntidadNombre.currentIndexChanged.connect(
-        #     self.sync_entidad_from_name)
-
-        # self.load_entidad_contrante_options()
-        # self.load_medico_entidad_options()
         self.load_entidad_contrante_options()
 
         self.comboResponsable.currentIndexChanged.connect(
             self.sync_responsable_details_from_responsable)
         self.comboEntidadID.currentIndexChanged.connect(
             self.sync_responsable_details_from_id)
-
-        self.selected_source_type = None   # "medico" or "entidad"
-        self.selected_source_id = None     # ID from the dropdown
-
         self.comboResponsable.currentIndexChanged.connect(
             self.sync_responsable_details)
 
-        # self.pushButtonEditar.clicked.connect(self.enable_edit_mode)
+        self.selected_source_type = None
+        self.selected_source_id = None
+
         self.pushButtonBorrar.clicked.connect(self.delete_responsable)
         self.pushButtonGuardarCambios.clicked.connect(
             self.save_responsable_changes)
-
-        self.pushButtonGuardarCambios.setEnabled(
-            False)  # Always visible, but disabled
         self.pushButtonEditar.clicked.connect(self.enable_edit_mode)
-        # self.pushButtonGuardarCambios.clicked.connect(
-        #     self.save_responsable_changes)
 
-        # self.pushButtonGuardarCambios.hide()
-        # Ensure Guardar button is visible but initially disabled
         self.pushButtonGuardarCambios.setVisible(True)
         self.pushButtonGuardarCambios.setEnabled(False)
+
+    # def __init__(self, parent=None, paciente_id=None, prueba_contador_id=None, paciente_prueba_numero=None, fecha_realizacion=None, edit_mode=False, prueba_data=None):
+    #     super().__init__(parent)
+
+    #     ui_path = os.path.join(os.path.dirname(
+    #         __file__), "../uis/NewMeasurementDialog.ui")
+    #     uic.loadUi(ui_path, self)
+
+    #     self.edit_mode = edit_mode
+    #     self.prueba_data = prueba_data
+    #     self.paciente_id = paciente_id
+    #     self.selected_db = parent.databaseComboBox.currentText(
+    #     ) if parent and hasattr(parent, "databaseComboBox") else "SQLite"
+
+    #     self.setWindowTitle(
+    #         "Editar medición" if self.edit_mode else "Nueva medición")
+
+    #     # Populate dropdowns
+    #     self.inputTipo.addItems(get_enum_options(
+    #         "Pruebas", "tipo", db_choice=self.selected_db))
+    #     self.inputSimetria.addItems(get_enum_options(
+    #         "Pruebas", "simetria", db_choice=self.selected_db))
+    #     self.inputHombro.addItems(get_enum_options(
+    #         "Pruebas", "hombro_afectado", db_choice=self.selected_db))
+
+    #     # if self.edit_mode and self.prueba_data:
+    #     #     self.inputPacienteID.setText(str(self.prueba_data["paciente_id"]))
+    #     #     self.inputContadorID.setText(
+    #     #         str(self.prueba_data["prueba_contador_id"]))
+    #     #     self.inputNumero.setText(
+    #     #         str(self.prueba_data["paciente_prueba_numero"]))
+
+    #     #     dt = QDateTime.fromString(
+    #     #         self.prueba_data["fecha_realizacion"], "yyyy-MM-dd HH:mm:ss")
+    #     #     self.inputFecha.setDateTime(dt)
+
+    #     #     self.inputTipo.setCurrentText(self.prueba_data["tipo"])
+    #     #     self.inputSimetria.setCurrentText(self.prueba_data["simetria"])
+    #     #     self.inputHombro.setCurrentText(
+    #     #         self.prueba_data["hombro_afectado"])  # ✅ missing!
+
+    #     #     # ✅ Load responsable fields
+    #     #     responsable_id = self.prueba_data.get("responsable_id")
+    #     #     responsable_tipo = self.prueba_data.get("responsable_tipo")
+
+    #     #     if responsable_id and responsable_tipo:
+    #     #         for i, item in self.responsable_lookup.items():
+    #     #             if item and item["responsable_id"] == responsable_id:
+    #     #                 self.comboResponsable.setCurrentIndex(i)
+    #     #                 break
+
+    #     #     self.comboEntidadID.setCurrentText(str(responsable_id))
+    #     #     self._update_fields_for_responsable_id(responsable_id)
+
+    #     if self.edit_mode and self.prueba_data:
+    #          # First populate dropdowns for responsable (needed before setting current index)
+    #          self.load_entidad_contrante_options()
+
+    #          # Basic prueba info
+    #          self.inputPacienteID.setText(
+    #              str(self.prueba_data["paciente_id"]))
+    #          self.inputContadorID.setText(
+    #              str(self.prueba_data["prueba_contador_id"]))
+    #          self.inputNumero.setText(
+    #              str(self.prueba_data["paciente_prueba_numero"]))
+
+    #          dt = QDateTime.fromString(
+    #              self.prueba_data["fecha_realizacion"], "yyyy-MM-dd HH:mm:ss")
+    #          self.inputFecha.setDateTime(dt)
+
+    #          self.inputTipo.setCurrentText(self.prueba_data["tipo"])
+    #          self.inputSimetria.setCurrentText(self.prueba_data["simetria"])
+    #          self.inputHombro.setCurrentText(
+    #              self.prueba_data["hombro_afectado"])
+
+    #          # Responsable data
+    #          responsable_id = self.prueba_data.get("responsable_id")
+    #          responsable_tipo = self.prueba_data.get("responsable_tipo")
+
+    #          if responsable_id and responsable_tipo:
+    #              for i, item in self.responsable_lookup.items():
+    #                  if item and item["responsable_id"] == responsable_id:
+    #                      self.comboResponsable.setCurrentIndex(i)
+    #                      break
+
+    #              self.comboEntidadID.setCurrentText(str(responsable_id))
+    #              self._update_fields_for_responsable_id(responsable_id)
+
+    #         # dt = QDateTime.fromString(
+    #         #     self.prueba_data["fecha_realizacion"], "yyyy-MM-dd HH:mm:ss")
+    #         # self.inputFecha.setDateTime(dt)
+
+    #         self.inputTipo.setCurrentText(self.prueba_data["tipo"])
+    #         self.inputSimetria.setCurrentText(self.prueba_data["simetria"])
+    #         self.inputHombro.setCurrentText(
+    #             self.prueba_data["hombro_afectado"])
+    #     else:
+    #         if paciente_id:
+    #             self.inputPacienteID.setText(str(paciente_id))
+
+    #         if prueba_contador_id:
+    #             self.inputContadorID.setText(str(prueba_contador_id))
+    #         else:
+    #             try:
+    #                 contador_id = get_next_prueba_contador_id(self.selected_db)
+    #                 self.inputContadorID.setText(str(contador_id))
+    #             except Exception as e:
+    #                 print(f"❌ Failed to get next contador ID: {e}")
+    #                 self.inputContadorID.setText("1001")
+
+    #         try:
+    #             if not paciente_prueba_numero:
+    #                 paciente_prueba_numero = get_next_paciente_prueba_numero(
+    #                     self.inputPacienteID.text(), db_choice=self.selected_db)
+    #             self.inputNumero.setText(str(paciente_prueba_numero))
+    #         except Exception as e:
+    #             print(f"❌ Failed to get next prueba number: {e}")
+    #             self.inputNumero.setText("1")
+
+    #         if fecha_realizacion:
+    #             if isinstance(fecha_realizacion, QDateTime):
+    #                 dt = fecha_realizacion
+    #             elif isinstance(fecha_realizacion, QDate):
+    #                 dt = QDateTime(fecha_realizacion, QTime.currentTime())
+    #             else:
+    #                 dt = QDateTime.fromString(
+    #                     fecha_realizacion, "yyyy-MM-dd HH:mm:ss")
+    #             self.inputFecha.setDateTime(dt)
+    #         else:
+    #             self.inputFecha.setDateTime(QDateTime.currentDateTime())
+
+    #     # Connect signals
+    #     self.btnUpload.clicked.connect(self.upload_file)
+    #     self.buttonBox.accepted.connect(self.submit)
+    #     self.buttonBox.rejected.connect(self.reject)
+    #     self.btnGuardarPrueba.clicked.connect(self.submit)
+    #     self.btnCancelar.clicked.connect(self.reject)
+    #     self.btnCerrarPrueba.clicked.connect(self.reject)
+    #     self.pushBorradatos.clicked.connect(self.clear_uploaded_files)
+
+    #     self.uploaded_files = []
+    #     self.tableUploadedFiles.setEditTriggers(
+    #         QAbstractItemView.NoEditTriggers)
+
+    #     # self.entidad_map = {}  # Maps ID to full row
+    #     # self.comboEntidadID.currentIndexChanged.connect(
+    #     #     self.sync_entidad_from_id)
+    #     # self.comboEntidadNombre.currentIndexChanged.connect(
+    #     #     self.sync_entidad_from_name)
+
+    #     # self.load_entidad_contrante_options()
+    #     # self.load_medico_entidad_options()
+    #     self.load_entidad_contrante_options()
+
+    #     self.comboResponsable.currentIndexChanged.connect(
+    #         self.sync_responsable_details_from_responsable)
+    #     self.comboEntidadID.currentIndexChanged.connect(
+    #         self.sync_responsable_details_from_id)
+
+    #     self.selected_source_type = None   # "medico" or "entidad"
+    #     self.selected_source_id = None     # ID from the dropdown
+
+    #     self.comboResponsable.currentIndexChanged.connect(
+    #         self.sync_responsable_details)
+
+    #     # self.pushButtonEditar.clicked.connect(self.enable_edit_mode)
+    #     self.pushButtonBorrar.clicked.connect(self.delete_responsable)
+    #     self.pushButtonGuardarCambios.clicked.connect(
+    #         self.save_responsable_changes)
+
+    #     self.pushButtonGuardarCambios.setEnabled(
+    #         False)  # Always visible, but disabled
+    #     self.pushButtonEditar.clicked.connect(self.enable_edit_mode)
+    #     # self.pushButtonGuardarCambios.clicked.connect(
+    #     #     self.save_responsable_changes)
+
+    #     # self.pushButtonGuardarCambios.hide()
+    #     # Ensure Guardar button is visible but initially disabled
+    #     self.pushButtonGuardarCambios.setVisible(True)
+    #     self.pushButtonGuardarCambios.setEnabled(False)
 
     def upload_file(self):
         from PyQt5.QtWidgets import QFileDialog, QMessageBox
@@ -228,7 +413,9 @@ class NewMeasurementDialog(QDialog):
             "tipo": tipo,
             "simetria": simetria,
             "hombro_afectado": hombro_afectado,
-            "archivo_medido": None
+            "archivo_medido": None,
+            "responsable_tipo": self.selected_source_type,
+            "responsable_id": self.selected_source_id
         }
 
         insert_prueba(new_data, selected_db)
@@ -826,6 +1013,8 @@ class NewMeasurementDialog(QDialog):
                     "simetria": simetria,
                     "hombro_afectado": hombro,
                     "archivo_medido": file_path,
+                    "responsable_id": self.responsable_id,
+                    "responsable_tipo": self.responsable_tipo,
                 }
 
                 insert_prueba(data, db_choice=self.selected_db)
