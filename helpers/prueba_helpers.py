@@ -3,6 +3,7 @@ import sqlite3
 import os
 import re
 
+from config.constants import DEFAULT_FRECUENCIA_MUESTREO
 
 # def get_next_prueba_contador_id():
 #     conn = get_connection()
@@ -13,48 +14,90 @@ import re
 #     conn.close()
 #     return (result[0] or 1000) + 1  # Start from 1001
 
-def get_next_prueba_contador_id(db_choice="SQLite"):
-    if db_choice == "SQLite":
-        # import sqlite3
-        # use your actual path
-        db_path = os.path.join(os.path.dirname(
-            __file__), ".././sqlite/bmcdatabase.db")
-        conn = sqlite3.connect(db_path)  # ✅ FIX: this was missing
+# def get_next_prueba_contador_id(db_choice="SQLite"):
+#     if db_choice == "SQLite":
+#         # import sqlite3
+#         # use your actual path
+#         db_path = os.path.join(os.path.dirname(
+#             __file__), ".././sqlite/bmcdatabase.db")
+#         conn = sqlite3.connect(db_path)  # ✅ FIX: this was missing
+#         cursor = conn.cursor()
+#         cursor.execute("SELECT MAX(prueba_contador_id) FROM Pruebas")
+#         result = cursor.fetchone()
+#         conn.close()
+#         return (result[0] or 0) + 1
+#     else:
+#         import mysql.connector
+#         conn = mysql.connector.connect(  # add your config here
+#             host="localhost", user="root", password="", database="your_db")
+#         cursor = conn.cursor()
+#         cursor.execute("SELECT MAX(prueba_contador_id) FROM Pruebas")
+#         result = cursor.fetchone()
+#         conn.close()
+#         return (result[0] or 0) + 1
+
+
+def get_next_prueba_contador_id(conn=None, db_choice="SQLite"):
+    own_conn = False
+    if conn is None:
+        conn = get_connection(db_choice)
+        own_conn = True
+
+    try:
         cursor = conn.cursor()
         cursor.execute("SELECT MAX(prueba_contador_id) FROM Pruebas")
         result = cursor.fetchone()
-        conn.close()
         return (result[0] or 0) + 1
-    else:
-        import mysql.connector
-        conn = mysql.connector.connect(  # add your config here
-            host="localhost", user="root", password="", database="your_db")
+    finally:
+        cursor.close()
+        if own_conn:
+            conn.close()
+
+
+def get_next_paciente_prueba_numero(paciente_id, conn=None, db_choice="SQLite"):
+    own_conn = False
+    cursor = None
+
+    if conn is None:
+        conn = get_connection(db_choice)
+        own_conn = True
+
+    try:
         cursor = conn.cursor()
-        cursor.execute("SELECT MAX(prueba_contador_id) FROM Pruebas")
+        cursor.execute(
+            "SELECT MAX(paciente_prueba_numero) FROM Pruebas WHERE paciente_id = ?"
+            if db_choice == "SQLite"
+            else "SELECT MAX(paciente_prueba_numero) FROM Pruebas WHERE paciente_id = %s",
+            (paciente_id,)
+        )
         result = cursor.fetchone()
-        conn.close()
         return (result[0] or 0) + 1
+    finally:
+        if cursor:
+            cursor.close()
+        if own_conn:
+            conn.close()
 
 
-def get_next_paciente_prueba_numero(paciente_id, db_choice="SQLite"):
-    if db_choice == "MySQL":
-        from database.db import get_connection
-        conn = get_connection()
-        placeholder = "%s"
-    else:
-        import sqlite3
-        db_path = os.path.join(os.path.dirname(
-            __file__), "../sqlite/bmcdatabase.db")
-        conn = sqlite3.connect(db_path)
-        placeholder = "?"
+# def get_next_paciente_prueba_numero(paciente_id, db_choice="SQLite"):
+#     if db_choice == "MySQL":
+#         from database.db import get_connection
+#         conn = get_connection()
+#         placeholder = "%s"
+#     else:
+#         import sqlite3
+#         db_path = os.path.join(os.path.dirname(
+#             __file__), "../sqlite/bmcdatabase.db")
+#         conn = sqlite3.connect(db_path)
+#         placeholder = "?"
 
-    cursor = conn.cursor()
-    query = f"SELECT MAX(paciente_prueba_numero) FROM Pruebas WHERE paciente_id = {placeholder}"
-    cursor.execute(query, (paciente_id,))
-    result = cursor.fetchone()
-    cursor.close()
-    conn.close()
-    return (result[0] or 0) + 1
+#     cursor = conn.cursor()
+#     query = f"SELECT MAX(paciente_prueba_numero) FROM Pruebas WHERE paciente_id = {placeholder}"
+#     cursor.execute(query, (paciente_id,))
+#     result = cursor.fetchone()
+#     cursor.close()
+#     conn.close()
+#     return (result[0] or 0) + 1
 
 
 def delete_prueba_by_id(prueba_contador_id, db_choice="SQLite"):
@@ -373,6 +416,36 @@ def update_prueba(data, db_choice="SQLite"):
 #         conn.commit()
 #         conn.close()
 
+# def get_mot_files_for_prueba(prueba_contador_id, db_choice="SQLite"):
+#     conn = get_connection(db_choice)
+#     cursor = conn.cursor()
+
+#     cursor.execute("""
+#         SELECT ejercicio, motion_file
+#         FROM PruebaResultados
+#         WHERE prueba_contador_id = ?
+#         ORDER BY resultado_id
+#     """, (prueba_contador_id,))
+#     return cursor.fetchall()
+
+
+def get_mot_files_for_prueba(prueba_contador_id, db_choice="SQLite"):
+    from database.db import get_connection
+
+    conn = get_connection(db_choice)
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        SELECT ejercicio, motion_file, file_path
+        FROM PruebaResultados
+        WHERE prueba_contador_id = ?
+        ORDER BY resultado_id
+    """, (prueba_contador_id,))
+
+    results = cursor.fetchall()
+    conn.close()
+    return results
+
 
 def get_prueba_by_id(prueba_contador_id, db_choice="SQLite"):
     if db_choice == "MySQL":
@@ -440,25 +513,174 @@ def determine_ejercicio_from_filename(file_path):
 #         return 0  # unknown
 
 
+# def insert_mot_results(prueba_contador_id, tipo_movimiento, uploaded_files, db_choice="SQLite"):
+#     from database.db import get_connection  # ensure this matches your real import
+#     import os
+
+#     conn = get_connection()
+#     cursor = conn.cursor()
+
+#     for i, file_path in enumerate(uploaded_files, start=1):
+#         resultado_id = i
+#         ejercicio = determine_ejercicio_from_filename(file_path)
+#         frecuencia_muestreo = 60
+
+#         if not os.path.isfile(file_path):
+#             print(f"⚠️ File not found: {file_path}")
+#             continue
+
+#         try:
+#             with open(file_path, 'rb') as f:
+#                 motion_blob = f.read()
+
+#             cursor.execute(
+#                 """
+#                 INSERT INTO PruebaResultados (
+#                     resultado_id,
+#                     prueba_contador_id,
+#                     ejercicio,
+#                     tipo_movimiento,
+#                     frecuencia_muestreo,
+#                     motion_file
+#                 ) VALUES (?, ?, ?, ?, ?, ?)
+#                 """,
+#                 (resultado_id, prueba_contador_id, ejercicio,
+#                  tipo_movimiento, frecuencia_muestreo, motion_blob)
+#             )
+#         except Exception as e:
+#             print(f"❌ Error processing file {file_path}: {e}")
+#             continue
+
+#     conn.commit()
+#     cursor.close()
+#     conn.close()
+
+    # def parse_motion_file(blob):
+    #     """
+    #     Extract sampling frequency from a .mot file blob if possible.
+    #     Currently returns None. Extend this if needed.
+    #     """
+    #     try:
+    #         text = blob.decode("utf-8", errors="ignore")
+    #         for line in text.splitlines():
+    #             if "frequency" in line.lower():
+    #                 tokens = line.split()
+    #                 for token in tokens:
+    #                     try:
+    #                         return float(token)
+    #                     except ValueError:
+    #                         continue
+    #     except Exception as e:
+    #         print(f"⚠️ Failed to parse .mot file: {e}")
+    #     return None
+
+
+def parse_motion_file(blob):
+    """
+    Returns the global default frequency.
+    Does not scan file contents.
+    """
+    return DEFAULT_FRECUENCIA_MUESTREO
+
+
+# def parse_motion_file(blob):
+#     try:
+#         text = blob.decode("utf-8", errors="ignore")
+#         print("----- .mot file content preview -----")
+#         print(text[:500])  # show first 500 characters
+#         for line in text.splitlines():
+#             if "frequency" in line.lower():
+#                 for token in line.split():
+#                     try:
+#                         return float(token)
+#                     except ValueError:
+#                         continue
+#     except Exception as e:
+#         print(f"⚠️ Failed to parse .mot file: {e}")
+#     return None
+
+
+# def insert_mot_results(prueba_contador_id, tipo_movimiento, uploaded_files, db_choice="SQLite"):
+#     import os
+#     from database.db import get_connection
+#     # from helpers.motion_parser import parse_motion_file
+
+#     conn = get_connection(db_choice)
+#     cursor = conn.cursor()
+
+#     for i, file_data in enumerate(uploaded_files, start=1):
+#         # Support both old (file_path, binary) and new (ejercicio, binary, path)
+#         if len(file_data) == 2:
+#             file_path, motion_blob = file_data
+#             ejercicio = os.path.basename(file_path).replace(".mot", "")
+#         elif len(file_data) == 3:
+#             ejercicio, motion_blob, file_path = file_data
+#         else:
+#             print(f"❌ Unexpected uploaded file format: {file_data}")
+#             continue
+
+#         # Try to parse .mot to extract sampling frequency if available
+#         frecuencia_muestreo = None
+#         try:
+#             frecuencia_muestreo = parse_motion_file(motion_blob)
+#         except Exception as e:
+#             print(
+#                 f"⚠️ Could not parse sampling frequency from {file_path}: {e}")
+
+#         resultado_id = i  # 1–9 per prueba_contador_id
+
+#         cursor.execute(
+#             """
+#             INSERT INTO PruebaResultados (
+#                 resultado_id,
+#                 prueba_contador_id,
+#                 ejercicio,
+#                 tipo_movimiento,
+#                 frecuencia_muestreo,
+#                 motion_file,
+#                 file_path
+#             ) VALUES (?, ?, ?, ?, ?, ?, ?)
+#             """,
+#             (
+#                 resultado_id,
+#                 prueba_contador_id,
+#                 ejercicio,
+#                 tipo_movimiento,
+#                 frecuencia_muestreo,
+#                 motion_blob,
+#                 file_path
+#             )
+#         )
+
+#     cursor.close()
+#     conn.commit()
+#     conn.close()
+
 def insert_mot_results(prueba_contador_id, tipo_movimiento, uploaded_files, db_choice="SQLite"):
-    from database.db import get_connection  # ensure this matches your real import
     import os
+    from helpers.prueba_helpers import parse_motion_file  # Make sure this exists
 
-    conn = get_connection()
-    cursor = conn.cursor()
+    conn = get_connection(db_choice)
+    try:
+        cursor = conn.cursor()
 
-    for i, file_path in enumerate(uploaded_files, start=1):
-        resultado_id = i
-        ejercicio = determine_ejercicio_from_filename(file_path)
-        frecuencia_muestreo = 60
+        for i, file_data in enumerate(uploaded_files, start=1):
+            if len(file_data) == 2:
+                file_path, motion_blob = file_data
+                ejercicio = os.path.basename(file_path).replace(".mot", "")
+            elif len(file_data) == 3:
+                ejercicio, motion_blob, file_path = file_data
+            else:
+                print(f"❌ Unexpected uploaded file format: {file_data}")
+                continue
 
-        if not os.path.isfile(file_path):
-            print(f"⚠️ File not found: {file_path}")
-            continue
-
-        try:
-            with open(file_path, 'rb') as f:
-                motion_blob = f.read()
+            frecuencia_muestreo = None
+            try:
+                frecuencia_muestreo = parse_motion_file(motion_blob)
+                if frecuencia_muestreo is None:
+                    frecuencia_muestreo = DEFAULT_FRECUENCIA_MUESTREO
+            except Exception as e:
+                print(f"⚠️ Could not parse sampling frequency: {e}")
 
             cursor.execute(
                 """
@@ -468,19 +690,25 @@ def insert_mot_results(prueba_contador_id, tipo_movimiento, uploaded_files, db_c
                     ejercicio,
                     tipo_movimiento,
                     frecuencia_muestreo,
-                    motion_file
-                ) VALUES (?, ?, ?, ?, ?, ?)
+                    motion_file,
+                    file_path
+                ) VALUES (?, ?, ?, ?, ?, ?, ?)
                 """,
-                (resultado_id, prueba_contador_id, ejercicio,
-                 tipo_movimiento, frecuencia_muestreo, motion_blob)
+                (
+                    i,  # resultado_id
+                    prueba_contador_id,
+                    ejercicio,
+                    tipo_movimiento,
+                    frecuencia_muestreo,
+                    motion_blob,
+                    file_path
+                )
             )
-        except Exception as e:
-            print(f"❌ Error processing file {file_path}: {e}")
-            continue
 
-    conn.commit()
-    cursor.close()
-    conn.close()
+        conn.commit()
+    finally:
+        cursor.close()
+        conn.close()
 
 
 def get_all_entidad_contratante():

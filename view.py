@@ -53,6 +53,14 @@ from dialogs.one_click_dialog import InputDialogONECLICK
 
 # -- CUSTOM UTILITY FUNCTIONS ---
 from utilities.utilities import load_confirmation
+from utilities.version_info import (
+    GITREVHEAD,
+    BUILDNUMBER,
+    VERSIONNUMBER,
+    VERSIONNAME,
+    COMPANYNAME,
+    FRIENDLYVERSIONNAME
+)
 from dialogs.about_dialog import AboutDialog
 
 
@@ -86,19 +94,11 @@ import matplotlib.patches as patches
 sys.path.append(os.path.join(os.path.dirname(__file__), 'dialogs'))
 
 
-# BMC version
-VERSIONNUMBER = "25.03-alpha.01"
-BUILDNUMBER = "25.03-alpha.01.20"
-GITREVHEAD = "8941819"  # last entry from 'git rev-parse --short HEAD'
-VERSIONNAME = "MOTUS.25.03-alpha.01.20"
-FRIENDLYVERSIONNAME = "MOTUS"
-
-
 ONE_CLICK_BUTTON_STYLE = """
                         QPushButton {
                         border: 1px solid #E5E4E2;
                         background-image : url(./resources/images/one_clic_arm_large.png);
-                        background-position: center;
+                        # background-position: center;
                         background-repeat: no-repeat;
                         background-color: white;
                         }

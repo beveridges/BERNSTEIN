@@ -31,7 +31,7 @@
           </font>
          </property>
          <property name="text">
-          <string>Patient Id:</string>
+          <string>Paciente ID:</string>
          </property>
         </widget>
        </item>
@@ -52,7 +52,7 @@
           </font>
          </property>
          <property name="text">
-          <string>Patient Name:</string>
+          <string>Patient nombre:</string>
          </property>
         </widget>
        </item>
@@ -187,17 +187,17 @@
        </property>
        <column>
         <property name="text">
-         <string>Patient Name</string>
+         <string>Paciente ID</string>
+        </property>
+       </column>
+       <column>
+        <property name="text">
+         <string>Patient nombre</string>
         </property>
        </column>
        <column>
         <property name="text">
          <string>Cedula</string>
-        </property>
-       </column>
-       <column>
-        <property name="text">
-         <string>Patient ID</string>
         </property>
        </column>
        <column>
@@ -219,12 +219,12 @@
        </property>
        <column>
         <property name="text">
-         <string>Prueba contador id</string>
+         <string>Paciente ID</string>
         </property>
        </column>
        <column>
         <property name="text">
-         <string>Paciente id</string>
+         <string>Prueba contador id</string>
         </property>
        </column>
        <column>
@@ -402,9 +402,9 @@
   <tabstop>pushButtonEditSeries</tabstop>
   <tabstop>pushButtonDeleteSeries</tabstop>
   <tabstop>pushButtonExit</tabstop>
-  <tabstop>databaseComboBox</tabstop>
   <tabstop>tableWidgetPatients</tabstop>
   <tabstop>tableWidgetSeries</tabstop>
+  <tabstop>databaseComboBox</tabstop>
  </tabstops>
  <resources/>
  <connections/>

@@ -29,6 +29,7 @@ from helpers.prueba_helpers import insert_mot_results
 from helpers.prueba_helpers import get_all_entidad_contratante
 from helpers.prueba_helpers import get_medico_entidad_combo_options
 from database.db import get_connection
+from config.constants import DEFAULT_FRECUENCIA_MUESTREO
 
 
 import datetime
@@ -64,9 +65,49 @@ class NewMeasurementDialog(QDialog):
         self.inputHombro.addItems(get_enum_options(
             "Pruebas", "hombro_afectado", db_choice=self.selected_db))
 
+        self.load_entidad_contrante_options(keep_selection=self.edit_mode)
+
         if self.edit_mode and self.prueba_data:
             # First populate responsable dropdowns before accessing responsable_lookup
-            self.load_entidad_contrante_options()
+            # self.load_entidad_contrante_options()
+
+            # self.load_entidad_contrante_options(keep_selection=self.edit_mode)
+
+            from helpers.prueba_helpers import get_mot_files_for_prueba
+
+            mot_results = get_mot_files_for_prueba(
+                self.prueba_data["prueba_contador_id"], db_choice=self.selected_db
+            )
+
+            self.uploaded_files = []
+
+            # for ejercicio, binary_blob, file_path in mot_results:
+            #     self.uploaded_files.append((ejercicio, binary_blob))
+
+            #     row_position = self.tableUploadedFiles.rowCount()
+            #     self.tableUploadedFiles.insertRow(row_position)
+            #     self.tableUploadedFiles.setItem(
+            #         row_position, 0, QTableWidgetItem(ejercicio))
+            #     self.tableUploadedFiles.setItem(
+            #         row_position, 1, QTableWidgetItem("✔ Archivo cargado"))
+            for ejercicio, binary_blob, file_path in mot_results:
+                self.uploaded_files.append((ejercicio, binary_blob, file_path))
+
+                row_position = self.tableUploadedFiles.rowCount()
+                self.tableUploadedFiles.insertRow(row_position)
+                # self.tableUploadedFiles.setItem(
+                #     row_position, 0, QTableWidgetItem(ejercicio))
+
+                if file_path:
+                    display_text = f"{file_path} ({os.path.basename(file_path)})"
+                else:
+                    display_text = "✔ Archivo cargado"
+
+                self.tableUploadedFiles.setItem(
+                    row_position, 0, QTableWidgetItem(display_text))
+
+                # self.tableUploadedFiles.setItem(
+                #     row_position, 1, QTableWidgetItem(file_path or "✔ Archivo cargado"))
 
             print("EDIT MODE responsable_id:",
                   self.prueba_data.get("responsable_id"))
@@ -98,7 +139,13 @@ class NewMeasurementDialog(QDialog):
                     if item and item["responsable_id"] == responsable_id:
                         self.comboResponsable.setCurrentIndex(i)
                         break
-                self.comboEntidadID.setCurrentText(str(responsable_id))
+                # self.comboEntidadID.setCurrentText(str(responsable_id))
+                # self._update_fields_for_responsable_id(responsable_id)
+
+                index = self.comboEntidadID.findText(str(responsable_id))
+                if index != -1:
+                    self.comboEntidadID.setCurrentIndex(index)
+
                 self._update_fields_for_responsable_id(responsable_id)
 
         else:
@@ -109,7 +156,8 @@ class NewMeasurementDialog(QDialog):
                 self.inputContadorID.setText(str(prueba_contador_id))
             else:
                 try:
-                    contador_id = get_next_prueba_contador_id(self.selected_db)
+                    contador_id = get_next_prueba_contador_id(
+                        db_choice=self.selected_db)
                     self.inputContadorID.setText(str(contador_id))
                 except Exception as e:
                     print(f"\u274c Failed to get next contador ID: {e}")
@@ -149,7 +197,7 @@ class NewMeasurementDialog(QDialog):
         self.tableUploadedFiles.setEditTriggers(
             QAbstractItemView.NoEditTriggers)
 
-        self.load_entidad_contrante_options()
+        # self.load_entidad_contrante_options()
 
         self.comboResponsable.currentIndexChanged.connect(
             self.sync_responsable_details_from_responsable)
@@ -349,6 +397,31 @@ class NewMeasurementDialog(QDialog):
     #     self.pushButtonGuardarCambios.setVisible(True)
     #     self.pushButtonGuardarCambios.setEnabled(False)
 
+    # def upload_file(self):
+    #     from PyQt5.QtWidgets import QFileDialog, QMessageBox
+
+    #     file_paths, _ = QFileDialog.getOpenFileNames(
+    #         self,
+    #         "Seleccionar archivos de movimiento",
+    #         "",
+    #         "Archivos de movimiento (*.mot);;Todos los archivos (*)"
+    #     )
+
+    #     if file_paths:
+    #         for path in file_paths:
+    #             if path not in self.uploaded_files:
+    #                 self.uploaded_files.append(path)
+
+    #         self.populate_uploaded_files_table()  # 👈 this was missing
+    #         QMessageBox.information(
+    #             self,
+    #             "Archivos cargados",
+    #             f"{len(file_paths)} archivo(s) agregado(s) correctamente."
+    #         )
+    #     else:
+    #         QMessageBox.information(
+    #             self, "Sin selección", "No se seleccionaron archivos.")
+
     def upload_file(self):
         from PyQt5.QtWidgets import QFileDialog, QMessageBox
 
@@ -361,10 +434,16 @@ class NewMeasurementDialog(QDialog):
 
         if file_paths:
             for path in file_paths:
-                if path not in self.uploaded_files:
-                    self.uploaded_files.append(path)
+                if not any(path == f[0] for f in self.uploaded_files):
+                    try:
+                        with open(path, "rb") as f:
+                            binary = f.read()
+                        self.uploaded_files.append((path, binary))  # ✅ fixed
+                    except Exception as e:
+                        print(f"❌ Error reading {path}: {e}")
+                        continue
 
-            self.populate_uploaded_files_table()  # 👈 this was missing
+            self.populate_uploaded_files_table()
             QMessageBox.information(
                 self,
                 "Archivos cargados",
@@ -373,6 +452,88 @@ class NewMeasurementDialog(QDialog):
         else:
             QMessageBox.information(
                 self, "Sin selección", "No se seleccionaron archivos.")
+
+    # def submit(self):
+    #     from helpers.prueba_helpers import insert_prueba, delete_prueba_by_id, get_next_prueba_contador_id, insert_mot_results
+    #     import os
+    #     from PyQt5.QtWidgets import QMessageBox
+
+    #     paciente_id = self.inputPacienteID.text().strip()
+    #     paciente_prueba_numero = int(self.inputNumero.text())
+    #     fecha_realizacion = self.inputFecha.dateTime().toString("yyyy-MM-dd HH:mm:ss")
+    #     tipo = self.inputTipo.currentText()
+    #     simetria = self.inputSimetria.currentText()
+    #     hombro_afectado = self.inputHombro.currentText()
+    #     selected_db = self.selected_db
+
+    #     # Delete previous entry if editing
+    #     if self.edit_mode and self.prueba_data:
+    #         old_id = int(self.prueba_data.get("prueba_contador_id"))
+    #         # delete_prueba_by_id(old_id, selected_db)
+    #         delete_prueba_by_id(old_id, db_choice=self.selected_db)
+
+    #         # Rename folder if it exists
+    #         old_folder = self.prueba_data.get("folder_name")
+    #         if old_folder:
+    #             cedula = self.prueba_data.get("cedula", "")
+    #             fecha_nacimiento = self.prueba_data.get("fecha_nacimiento", "")
+    #             root_dir = os.path.join(
+    #                 "pacientes", f"{paciente_id}_{cedula}_{fecha_nacimiento}")
+    #             old_path = os.path.join(root_dir, old_folder)
+    #             if os.path.exists(old_path):
+    #                 os.rename(old_path, f"{old_path}_old")
+
+    #     # Get responsable directly from combo box
+    #     responsable_index = self.comboResponsable.currentIndex()
+    #     responsable_entry = self.responsable_lookup.get(responsable_index)
+
+    #     responsable_tipo = responsable_entry["tipo"] if responsable_entry else None
+    #     responsable_id = responsable_entry["responsable_id"] if responsable_entry else None
+
+    #     # Insert new Pruebas entry
+    #     new_prueba_contador_id = get_next_prueba_contador_id(
+    #         db_choice=self.selected_db)
+    #     new_data = {
+    #         "prueba_contador_id": new_prueba_contador_id,
+    #         "paciente_id": paciente_id,
+    #         "paciente_prueba_numero": paciente_prueba_numero,
+    #         "fecha_realizacion": fecha_realizacion,
+    #         "tipo": tipo,
+    #         "simetria": simetria,
+    #         "hombro_afectado": hombro_afectado,
+    #         "archivo_medido": None,
+    #         "responsable_tipo": responsable_tipo,
+    #         "responsable_id": responsable_id
+    #         # "responsable_tipo": self.selected_source_type,
+    #         # "responsable_id": self.selected_source_id
+    #     }
+
+    #     # insert_prueba(new_data, selected_db)
+    #     insert_prueba(new_data, db_choice=self.selected_db)
+
+    #     # Optional: save .mot files to PruebaResultados
+    #     if hasattr(self, "uploaded_files") and self.uploaded_files:
+    #         insert_mot_results(
+    #             prueba_contador_id=new_prueba_contador_id,
+    #             tipo_movimiento=tipo,
+    #             uploaded_files=self.uploaded_files,
+    #             db_choice=selected_db
+    #         )
+
+    #         # saved_names = [os.path.basename(f) for f in self.uploaded_files]
+    #         saved_names = [os.path.basename(file_path)
+    #                        for file_path, _ in self.uploaded_files]
+    #         message = "\n".join(saved_names)
+    #         QMessageBox.information(
+    #             self,
+    #             "Resultados guardados",
+    #             f"{len(saved_names)} archivo(s) .mot guardado(s) en la base de datos:\n\n{message}"
+    #         )
+    #     else:
+    #         QMessageBox.information(
+    #             self, "Éxito", "Prueba guardada sin archivos .mot.")
+
+    #     self.accept()
 
     def submit(self):
         from helpers.prueba_helpers import insert_prueba, delete_prueba_by_id, get_next_prueba_contador_id, insert_mot_results
@@ -385,12 +546,11 @@ class NewMeasurementDialog(QDialog):
         tipo = self.inputTipo.currentText()
         simetria = self.inputSimetria.currentText()
         hombro_afectado = self.inputHombro.currentText()
-        selected_db = self.selected_db
 
         # Delete previous entry if editing
         if self.edit_mode and self.prueba_data:
             old_id = int(self.prueba_data.get("prueba_contador_id"))
-            delete_prueba_by_id(old_id, selected_db)
+            delete_prueba_by_id(old_id, db_choice=self.selected_db)
 
             # Rename folder if it exists
             old_folder = self.prueba_data.get("folder_name")
@@ -403,8 +563,16 @@ class NewMeasurementDialog(QDialog):
                 if os.path.exists(old_path):
                     os.rename(old_path, f"{old_path}_old")
 
+        # Get responsable directly from combo box
+        responsable_index = self.comboResponsable.currentIndex()
+        responsable_entry = self.responsable_lookup.get(responsable_index)
+
+        responsable_tipo = responsable_entry["tipo"] if responsable_entry else None
+        responsable_id = responsable_entry["responsable_id"] if responsable_entry else None
+
         # Insert new Pruebas entry
-        new_prueba_contador_id = get_next_prueba_contador_id(selected_db)
+        new_prueba_contador_id = get_next_prueba_contador_id(
+            db_choice=self.selected_db)
         new_data = {
             "prueba_contador_id": new_prueba_contador_id,
             "paciente_id": paciente_id,
@@ -414,22 +582,23 @@ class NewMeasurementDialog(QDialog):
             "simetria": simetria,
             "hombro_afectado": hombro_afectado,
             "archivo_medido": None,
-            "responsable_tipo": self.selected_source_type,
-            "responsable_id": self.selected_source_id
+            "responsable_tipo": responsable_tipo,
+            "responsable_id": responsable_id
         }
 
-        insert_prueba(new_data, selected_db)
+        insert_prueba(new_data, db_choice=self.selected_db)
 
-        # Optional: save .mot files to PruebaResultados
+        # Save .mot files if uploaded
         if hasattr(self, "uploaded_files") and self.uploaded_files:
             insert_mot_results(
                 prueba_contador_id=new_prueba_contador_id,
                 tipo_movimiento=tipo,
                 uploaded_files=self.uploaded_files,
-                db_choice=selected_db
+                db_choice=self.selected_db
             )
 
-            saved_names = [os.path.basename(f) for f in self.uploaded_files]
+            saved_names = [os.path.basename(file_path)
+                           for file_path, _ in self.uploaded_files]
             message = "\n".join(saved_names)
             QMessageBox.information(
                 self,
@@ -438,12 +607,17 @@ class NewMeasurementDialog(QDialog):
             )
         else:
             QMessageBox.information(
-                self, "Éxito", "Prueba guardada sin archivos .mot.")
+                self, "Éxito", "Prueba guardada sin archivos .mot."
+            )
 
         self.accept()
 
-    def load_entidad_contrante_options(self):
+    def load_entidad_contrante_options(self, keep_selection=False):
         from helpers.prueba_helpers import get_all_responsables
+
+        current_responsable_index = self.comboResponsable.currentIndex()
+        current_entidad_id = self.comboEntidadID.currentText()
+
         self.comboResponsable.clear()
         self.comboEntidadID.clear()
         self.responsable_lookup = {}
@@ -459,15 +633,49 @@ class NewMeasurementDialog(QDialog):
             display = f"[{row['tipo'].capitalize()}] {row['nombre']}"
             self.comboResponsable.addItem(display)
             self.comboEntidadID.addItem(str(row["responsable_id"]))
-
             self.responsable_lookup[idx] = {
                 "responsable_id": row["responsable_id"],
                 "tipo": row["tipo"]
             }
 
-        # Default to blank (index 0)
-        self.comboResponsable.setCurrentIndex(0)
-        self.comboEntidadID.setCurrentIndex(0)
+        # Restore previous selection if desired
+        if keep_selection:
+            self.comboResponsable.setCurrentIndex(current_responsable_index)
+
+            idx = self.comboEntidadID.findText(current_entidad_id)
+            if idx != -1:
+                self.comboEntidadID.setCurrentIndex(idx)
+        else:
+            # Default to blank (index 0)
+            self.comboResponsable.setCurrentIndex(0)
+            self.comboEntidadID.setCurrentIndex(0)
+
+    # def load_entidad_contrante_options(self):
+    #     from helpers.prueba_helpers import get_all_responsables
+    #     self.comboResponsable.clear()
+    #     self.comboEntidadID.clear()
+    #     self.responsable_lookup = {}
+
+    #     # Add blank entry first
+    #     self.comboResponsable.addItem("")
+    #     self.comboEntidadID.addItem("")
+    #     self.responsable_lookup[0] = None
+
+    #     rows = get_all_responsables()
+
+    #     for idx, row in enumerate(rows, start=1):
+    #         display = f"[{row['tipo'].capitalize()}] {row['nombre']}"
+    #         self.comboResponsable.addItem(display)
+    #         self.comboEntidadID.addItem(str(row["responsable_id"]))
+
+    #         self.responsable_lookup[idx] = {
+    #             "responsable_id": row["responsable_id"],
+    #             "tipo": row["tipo"]
+    #         }
+
+    #     # Default to blank (index 0)
+    #     self.comboResponsable.setCurrentIndex(0)
+    #     self.comboEntidadID.setCurrentIndex(0)
 
     # def load_entidad_contrante_options(self):
     #     from helpers.prueba_helpers import get_all_responsables
@@ -1073,11 +1281,11 @@ class NewMeasurementDialog(QDialog):
             QSizePolicy.Expanding, QSizePolicy.Preferred)
         self.tableUploadedFiles.setColumnWidth(0, 659)
 
-        for row_idx, file_path in enumerate(self.uploaded_files):
+        for row_idx, (file_path, _) in enumerate(self.uploaded_files):
             # filename_item = QTableWidgetItem(os.path.basename(file_path))
-            filename_item = QTableWidgetItem(file_path)
-            filename_item.setToolTip(file_path)
-            self.tableUploadedFiles.setItem(row_idx, 0, filename_item)
+            item = QTableWidgetItem(file_path)
+            item.setToolTip(file_path)
+            self.tableUploadedFiles.setItem(row_idx, 0, item)
 
         # Delay the column width setting until the table is rendered
         # QTimer.singleShot(0, lambda: self.tableUploadedFiles.setColumnWidth(
@@ -1136,7 +1344,8 @@ class NewMeasurementDialog(QDialog):
         saved_names = []
 
         for file_path in self.uploaded_files:
-            new_prueba_contador_id = get_next_prueba_contador_id(selected_db)
+            new_prueba_contador_id = get_next_prueba_contador_id(
+                db_choice=selected_db)
             paciente_prueba_numero = get_next_paciente_prueba_numero(
                 paciente_id, db_choice=selected_db)
             archivo_medido = os.path.basename(file_path)
@@ -1313,12 +1522,13 @@ class NewMeasurementDialog(QDialog):
                 self, "Error", "No hay responsable seleccionado.")
             return
 
-        confirm = QMessageBox.question(
+        confirm = QMessageBox.warning(
             self,
             "Confirmar eliminación",
-            "¿Seguro que deseas eliminar este responsable?",
+            "¿Seguro que deseas eliminar este responsable? \n El contratante será eliminado permanentemente de la base de datos.",
             QMessageBox.Yes | QMessageBox.No
         )
+
         if confirm == QMessageBox.Yes:
             from database.db import get_connection
             conn = get_connection("SQLite")

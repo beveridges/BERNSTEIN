@@ -54,8 +54,11 @@ class PatientDialog(QDialog):
         self.tableWidgetSeries.setSelectionMode(
             QAbstractItemView.ExtendedSelection)
 
+        # self.tableWidgetSeries.cellDoubleClicked.connect(
+        # self.open_series_from_table)
+
         self.tableWidgetSeries.cellDoubleClicked.connect(
-            self.open_series_from_table)
+            lambda row, col: self.edit_selected_series())
 
         # self.tableWidgetSeries.cellDoubleClicked.connect(
         #     self.on_tableWidgetSeries_cellClicked)
@@ -74,7 +77,10 @@ class PatientDialog(QDialog):
         self.tableWidgetPatients.setColumnWidth(0, 120)  # ID
         self.tableWidgetPatients.setColumnWidth(1, 120)  # Patient ID
         self.tableWidgetPatients.setColumnWidth(2, 120)   # Test #
-        self.tableWidgetPatients.setColumnWidth(3, 200)  # Date/time
+        self.tableWidgetPatients.setColumnWidth(3, 220)  # Date/time
+
+        self.tableWidgetSeries.setColumnWidth(0, 120)  # ID
+        self.tableWidgetSeries.setColumnWidth(0, 120)  # ID
 
     def get_selected_connection(self):
         db_choice = self.databaseComboBox.currentText()
@@ -792,8 +798,15 @@ class PatientDialog(QDialog):
 
         QMessageBox.information(
             self, "Pacientes eliminados", "✅ Eliminación completada.")
-        self.lineEditPatientID.setText("*")  # show all patients
-        self.search_patients()
+
+        # Tidy up and clear after patient delete
+        self.lineEditPatientID.clear()
+        self.clear_patient_tables()
+        self.lineEditPatientName.clear()
+        self.lineEditCedula.clear()
+        self.lineEditFechaNacimiento.setSpecialValueText("00/00/0000")
+        self.lineEditFechaNacimiento.setDate(
+            self.lineEditFechaNacimiento.minimumDate())
 
     def get_next_prueba_numero(self, paciente_id):
         conn = sqlite3.connect("./sqlite/bmcdatabase.db")
