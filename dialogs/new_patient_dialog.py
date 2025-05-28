@@ -346,9 +346,108 @@ class NewPatientDialog(QDialog):
     #     self.inputComuna.setCurrentText(comuna)
     #     self.checkConsent.setChecked(True)
 
+    # def save_patient(self):
+    #     import sqlite3
+    #     from PyQt5.QtWidgets import QMessageBox
+
+    #     nombre = self.lineEditNombre.text().strip()
+    #     cedula = self.lineEditCedula.text().strip()
+    #     fecha_nacimiento = self.inputFechaNacimiento.date().toString("yyyy-MM-dd")
+
+    #     if not (nombre and cedula and fecha_nacimiento):
+    #         QMessageBox.critical(
+    #             self,
+    #             "Faltan datos obligatorios",
+    #             "Por favor completa los campos obligatorios: Nombre, Cédula y Fecha de nacimiento."
+    #         )
+    #         return
+
+    #     conn = None
+    #     try:
+    #         conn, db_type = self.get_selected_connection()
+    #         cursor = conn.cursor()
+
+    #         values = [
+    #             self.lineEditCedula.text(),
+    #             self.lineEditApellido1.text(),
+    #             self.lineEditApellido2.text(),
+    #             self.lineEditNombre.text(),
+    #             self.inputFechaNacimiento.date().toString("yyyy-MM-dd"),
+    #             self.inputGenero.currentText(),
+    #             self.lineEditCorreo.text(),
+    #             self.lineEditTelefono.text(),
+    #             self.lineEditDireccion.text(),
+    #             self.lineEditMunicipio.text(),
+    #             self.lineEditCiudad.text(),
+    #             int(self.checkConsent.isChecked()),
+    #             self.inputBarrio.currentText(),
+    #             self.inputComuna.currentText(),
+    #         ]
+
+    #         if self.edit_mode:
+    #             # UPDATE existing patient
+    #             update_query = f"""
+    #                 UPDATE Pacientes SET
+    #                     cedula = ?, apellido_1 = ?, apellido_2 = ?, nombre = ?,
+    #                     fecha_de_nacimiento = ?, genero = ?, correo_electronico = ?,
+    #                     telefono = ?, direccion = ?, municipio = ?, cuidad = ?,
+    #                     consentimiento_informado = ?, barrio = ?, comuna = ?
+    #                 WHERE paciente_id = ?
+    #             """
+    #             values.append(self.paciente_id)
+    #             cursor.execute(update_query, values)
+
+    #         else:
+    #             if getattr(self, "forced_patient_id", None) is not None:
+    #                 # DEBUG_MODE = True → force ID between 1–10
+    #                 insert_query = f"""
+    #                     REPLACE INTO Pacientes (
+    #                         paciente_id, cedula, apellido_1, apellido_2, nombre,
+    #                         fecha_de_nacimiento, genero, correo_electronico,
+    #                         telefono, direccion, municipio, cuidad,
+    #                         consentimiento_informado, barrio, comuna
+    #                     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    #                 """
+    #                 values = [self.forced_patient_id] + values
+    #                 cursor.execute(insert_query, values)
+    #                 self.paciente_id = self.forced_patient_id
+    #             else:
+    #                 # Normal insert with auto-increment
+    #                 insert_query = f"""
+    #                     INSERT INTO Pacientes (
+    #                         cedula, apellido_1, apellido_2, nombre,
+    #                         fecha_de_nacimiento, genero, correo_electronico,
+    #                         telefono, direccion, municipio, cuidad,
+    #                         consentimiento_informado, barrio, comuna
+    #                     ) VALUES ({','.join(['?'] * len(values))})
+    #                 """
+    #                 cursor.execute(insert_query, values)
+    #                 self.paciente_id = cursor.lastrowid
+
+    #         conn.commit()
+    #         # self.create_patient_folder(self.paciente_id) #################### THIS CAN YOU BACK IN AT SOME POINT
+
+    #         QMessageBox.information(
+    #             self, "Paciente guardado",
+    #             f"✅ Paciente guardado con ID: {self.paciente_id}"
+    #         )
+    #         self.accept()
+
+    #     except Exception as e:
+    #         QMessageBox.critical(
+    #             self, "Error", f"❌ No se pudo guardar el paciente:\n{str(e)}"
+    #         )
+    #     finally:
+    #         if conn:
+    #             try:
+    #                 conn.close()
+    #             except:
+    #                 pass
+
     def save_patient(self):
         import sqlite3
         from PyQt5.QtWidgets import QMessageBox
+        from datetime import datetime
 
         nombre = self.lineEditNombre.text().strip()
         cedula = self.lineEditCedula.text().strip()
@@ -367,7 +466,9 @@ class NewPatientDialog(QDialog):
             conn, db_type = self.get_selected_connection()
             cursor = conn.cursor()
 
-            values = [
+            now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+            base_values = [
                 self.lineEditCedula.text(),
                 self.lineEditApellido1.text(),
                 self.lineEditApellido2.text(),
@@ -391,41 +492,44 @@ class NewPatientDialog(QDialog):
                         cedula = ?, apellido_1 = ?, apellido_2 = ?, nombre = ?,
                         fecha_de_nacimiento = ?, genero = ?, correo_electronico = ?,
                         telefono = ?, direccion = ?, municipio = ?, cuidad = ?,
-                        consentimiento_informado = ?, barrio = ?, comuna = ?
+                        consentimiento_informado = ?, barrio = ?, comuna = ?,
+                        actualizado = ?
                     WHERE paciente_id = ?
                 """
-                values.append(self.paciente_id)
+                values = base_values + [now, self.paciente_id]
                 cursor.execute(update_query, values)
 
             else:
+                # INSERT new patient
                 if getattr(self, "forced_patient_id", None) is not None:
-                    # DEBUG_MODE = True → force ID between 1–10
                     insert_query = f"""
                         REPLACE INTO Pacientes (
                             paciente_id, cedula, apellido_1, apellido_2, nombre,
                             fecha_de_nacimiento, genero, correo_electronico,
                             telefono, direccion, municipio, cuidad,
-                            consentimiento_informado, barrio, comuna
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                            consentimiento_informado, barrio, comuna,
+                            creado, actualizado
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """
-                    values = [self.forced_patient_id] + values
+                    values = [self.forced_patient_id] + \
+                        base_values + [now, now]
                     cursor.execute(insert_query, values)
                     self.paciente_id = self.forced_patient_id
                 else:
-                    # Normal insert with auto-increment
                     insert_query = f"""
                         INSERT INTO Pacientes (
                             cedula, apellido_1, apellido_2, nombre,
                             fecha_de_nacimiento, genero, correo_electronico,
                             telefono, direccion, municipio, cuidad,
-                            consentimiento_informado, barrio, comuna
-                        ) VALUES ({','.join(['?'] * len(values))})
+                            consentimiento_informado, barrio, comuna,
+                            creado, actualizado
+                        ) VALUES ({','.join(['?'] * (len(base_values) + 2))})
                     """
+                    values = base_values + [now, now]
                     cursor.execute(insert_query, values)
                     self.paciente_id = cursor.lastrowid
 
             conn.commit()
-            # self.create_patient_folder(self.paciente_id) #################### THIS CAN YOU BACK IN AT SOME POINT
 
             QMessageBox.information(
                 self, "Paciente guardado",
@@ -444,27 +548,141 @@ class NewPatientDialog(QDialog):
                 except:
                     pass
 
+    # def simulate_data(self):
+    #     # from random import choice, randint
+    #     # from PyQt5.QtCore import QDate
+
+    #     nombres = ["Laura", "Carlos", "María",
+    #                "Andrés", "Luisa", "Juan", "Sofía"]
+    #     apellidos = ["Pérez", "Gómez", "Rodríguez", "López", "Martínez"]
+
+    #     self.lineEditCedula.setText(str(randint(100000000, 999999999)))
+    #     self.lineEditNombre.setText(choice(nombres))
+    #     self.lineEditApellido1.setText(choice(apellidos))
+    #     self.lineEditApellido2.setText(choice(apellidos))
+    #     self.lineEditCorreo.setText("demo@example.com")
+    #     self.lineEditTelefono.setText(str(randint(3000000000, 3999999999)))
+    #     self.lineEditDireccion.setText("Calle Falsa 123")
+    #     self.lineEditMunicipio.setText("Medellín")
+    #     self.lineEditCiudad.setText("Medellín")
+    #     self.inputGenero.setCurrentText("Mujer")
+    #     self.inputBarrio.setCurrentText("Belén")
+    #     self.inputComuna.setCurrentText("Belén")
+    #     self.inputFechaNacimiento.setDate(QDate(1990, 1, 1))
+    #     self.checkConsent.setChecked(True)
+
+    #     if DEBUG_MODE:
+    #         self.forced_patient_id = randint(1, 10)
+    #     else:
+    #         self.forced_patient_id = None
+
+    # def simulate_data(self):
+
+    #     from random import choice, randint
+    #     from PyQt5.QtCore import QDate
+    #     from datetime import datetime, timedelta
+
+    #     nombres = ["Laura", "Carlos", "María",
+    #                "Andrés", "Luisa", "Juan", "Sofía"]
+    #     apellidos = ["Pérez", "Gómez", "Rodríguez", "López", "Martínez"]
+    #     barrios = ["Belén", "Laureles", "El Poblado", "Robledo", "Castilla"]
+    #     comunas = ["Comuna 1", "Comuna 2", "Comuna 3", "Comuna 4"]
+    #     municipios = ["Medellín", "Envigado", "Itagüí", "Bello"]
+    #     ciudades = ["Medellín", "Bogotá", "Cali"]
+    #     generos = ["Mujer", "Hombre", "Otro"]
+
+    #     nombre = choice(nombres)
+    #     apellido1 = choice(apellidos)
+    #     apellido2 = choice(apellidos)
+
+    #     # Random birth date between 18 and 80 years ago
+    #     random_days = randint(18 * 365, 80 * 365)
+    #     fecha_nacimiento = datetime.today() - timedelta(days=random_days)
+    #     qdate_nacimiento = QDate(
+    #         fecha_nacimiento.year, fecha_nacimiento.month, fecha_nacimiento.day)
+
+    #     self.lineEditCedula.setText(str(randint(100000000, 999999999)))
+    #     self.lineEditNombre.setText(nombre)
+    #     self.lineEditApellido1.setText(apellido1)
+    #     self.lineEditApellido2.setText(apellido2)
+    #     self.lineEditCorreo.setText(
+    #         f"{nombre.lower()}.{apellido1.lower()}@example.com")
+    #     self.lineEditTelefono.setText(str(randint(3000000000, 3999999999)))
+    #     self.lineEditDireccion.setText(
+    #         f"Calle {randint(1, 100)} #{randint(1, 100)}")
+    #     self.lineEditMunicipio.setText(choice(municipios))
+    #     self.lineEditCiudad.setText(choice(ciudades))
+    #     self.inputGenero.setCurrentText(choice(generos))
+    #     self.inputBarrio.setCurrentText(choice(barrios))
+    #     self.inputComuna.setCurrentText(choice(comunas))
+    #     self.inputFechaNacimiento.setDate(qdate_nacimiento)
+    #     self.checkConsent.setChecked(True)
+
+    #     if DEBUG_MODE:
+    #         self.forced_patient_id = randint(1, 10)
+    #     else:
+    #         self.forced_patient_id = None
+
     def simulate_data(self):
-        # from random import choice, randint
-        # from PyQt5.QtCore import QDate
+        from random import choice, randint
+        from PyQt5.QtCore import QDate
+        from datetime import datetime, timedelta, date
 
         nombres = ["Laura", "Carlos", "María",
                    "Andrés", "Luisa", "Juan", "Sofía"]
         apellidos = ["Pérez", "Gómez", "Rodríguez", "López", "Martínez"]
+        municipios = ["Medellín", "Envigado", "Itagüí", "Bello"]
+        ciudades = ["Medellín", "Bogotá", "Cali"]
+        generos = ["Mujer", "Hombre", "Otro"]
+
+        barrio_comuna_map = {
+            "Laureles": "Laureles-Estadio",
+            "El Poblado": "El Poblado",
+            "Belén": "Belén",
+            "Robledo": "Castilla",
+            "Buenos Aires": "Buenos Aires"
+        }
+
+        nombre = choice(nombres)
+        apellido1 = choice(apellidos)
+        apellido2 = choice(apellidos)
+
+        # Random DOB (18–80 yrs ago)
+        random_days = randint(18 * 365, 80 * 365)
+        birthdate = datetime.today() - timedelta(days=random_days)
+        qdate_nacimiento = QDate(
+            birthdate.year, birthdate.month, birthdate.day)
+
+        barrio = choice(list(barrio_comuna_map.keys()))
+        comuna = barrio_comuna_map[barrio]
 
         self.lineEditCedula.setText(str(randint(100000000, 999999999)))
-        self.lineEditNombre.setText(choice(nombres))
-        self.lineEditApellido1.setText(choice(apellidos))
-        self.lineEditApellido2.setText(choice(apellidos))
-        self.lineEditCorreo.setText("demo@example.com")
+        self.lineEditNombre.setText(nombre)
+        self.lineEditApellido1.setText(apellido1)
+        self.lineEditApellido2.setText(apellido2)
+        self.inputFechaNacimiento.setDate(qdate_nacimiento)
+
+        genero = choice(generos)
+        if self.inputGenero.findText(genero) == -1:
+            self.inputGenero.addItem(genero)
+        self.inputGenero.setCurrentText(genero)
+
+        self.lineEditCorreo.setText(
+            f"{nombre.lower()}.{apellido1.lower()}@example.com")
         self.lineEditTelefono.setText(str(randint(3000000000, 3999999999)))
-        self.lineEditDireccion.setText("Calle Falsa 123")
-        self.lineEditMunicipio.setText("Medellín")
-        self.lineEditCiudad.setText("Medellín")
-        self.inputGenero.setCurrentText("Mujer")
-        self.inputBarrio.setCurrentText("Belén")
-        self.inputComuna.setCurrentText("Belén")
-        self.inputFechaNacimiento.setDate(QDate(1990, 1, 1))
+        self.lineEditDireccion.setText(
+            f"Calle {randint(1, 100)} #{randint(1, 100)}")
+        self.lineEditMunicipio.setText(choice(municipios))
+        self.lineEditCiudad.setText(choice(ciudades))
+
+        if self.inputBarrio.findText(barrio) == -1:
+            self.inputBarrio.addItem(barrio)
+        self.inputBarrio.setCurrentText(barrio)
+
+        if self.inputComuna.findText(comuna) == -1:
+            self.inputComuna.addItem(comuna)
+        self.inputComuna.setCurrentText(comuna)
+
         self.checkConsent.setChecked(True)
 
         if DEBUG_MODE:
@@ -472,45 +690,45 @@ class NewPatientDialog(QDialog):
         else:
             self.forced_patient_id = None
 
-        def create_patient_folder(self, paciente_id):
+    def create_patient_folder(self, paciente_id):
 
-            if not paciente_id:
-                return
+        if not paciente_id:
+            return
 
-            cedula = self.lineEditCedula.text().strip()
-            fecha_nacimiento = self.inputFechaNacimiento.date().toString("yyyy-MM-dd")
+        cedula = self.lineEditCedula.text().strip()
+        fecha_nacimiento = self.inputFechaNacimiento.date().toString("yyyy-MM-dd")
 
-            if not (cedula and fecha_nacimiento):
-                QMessageBox.warning(
-                    self, "Missing Data", "Cannot create patient folder. Cedula or birthdate missing.")
-                return
+        if not (cedula and fecha_nacimiento):
+            QMessageBox.warning(
+                self, "Missing Data", "Cannot create patient folder. Cedula or birthdate missing.")
+            return
 
-            fecha_nacimiento_clean = fecha_nacimiento.replace("/", "-")
-            folder_name = f"{paciente_id}_{cedula}_{fecha_nacimiento_clean}"
-            pacientes_dir = os.path.join(".", "pacientes")
-            os.makedirs(pacientes_dir, exist_ok=True)
-            folder_path = os.path.join(pacientes_dir, folder_name)
+        fecha_nacimiento_clean = fecha_nacimiento.replace("/", "-")
+        folder_name = f"{paciente_id}_{cedula}_{fecha_nacimiento_clean}"
+        pacientes_dir = os.path.join(".", "pacientes")
+        os.makedirs(pacientes_dir, exist_ok=True)
+        folder_path = os.path.join(pacientes_dir, folder_name)
 
-            # 🔎 Check if any folder already exists for the same Cedula + DOB (regardless of ID)
-            match_suffix = f"{cedula}_{fecha_nacimiento_clean}"
-            for existing in os.listdir(pacientes_dir):
-                if existing.endswith(match_suffix):
-                    if SHOW_OVERWRITE_WARNING:
-                        confirm = QMessageBox.question(
-                            self,
-                            "Overwrite Existing Patient?",
-                            f"A folder already exists for this Cedula and Birthdate.\nDo you want to overwrite it?",
-                            QMessageBox.Yes | QMessageBox.No
-                        )
-                        if confirm != QMessageBox.Yes:
-                            return
-                    break  # Proceed only if confirmed
+        # 🔎 Check if any folder already exists for the same Cedula + DOB (regardless of ID)
+        match_suffix = f"{cedula}_{fecha_nacimiento_clean}"
+        for existing in os.listdir(pacientes_dir):
+            if existing.endswith(match_suffix):
+                if SHOW_OVERWRITE_WARNING:
+                    confirm = QMessageBox.question(
+                        self,
+                        "Overwrite Existing Patient?",
+                        f"A folder already exists for this Cedula and Birthdate.\nDo you want to overwrite it?",
+                        QMessageBox.Yes | QMessageBox.No
+                    )
+                    if confirm != QMessageBox.Yes:
+                        return
+                break  # Proceed only if confirmed
 
-            try:
-                os.makedirs(folder_path, exist_ok=True)
-            except Exception as e:
-                QMessageBox.critical(
-                    self, "Error", f"Could not create patient folder:\n{e}")
+        try:
+            os.makedirs(folder_path, exist_ok=True)
+        except Exception as e:
+            QMessageBox.critical(
+                self, "Error", f"Could not create patient folder:\n{e}")
 
     def populate_fields(self):
         self.lineEditCedula.setText(self.patient_data.get("cedula", ""))

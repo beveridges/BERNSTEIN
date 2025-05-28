@@ -180,6 +180,225 @@ def update_prueba(data, db_choice="SQLite"):
 #         conn.close()
 
 
+def get_all_entidad_contratante(db_choice="SQLite"):
+    conn = get_connection(db_choice)
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT * FROM Entidades" if db_choice == "SQLite" else
+            "SELECT * FROM Entidades"
+        )
+        results = cursor.fetchall()
+        if db_choice == "SQLite":
+            return [dict(row) for row in results]
+        return results
+    finally:
+        cursor.close()
+        conn.close()
+
+
+def get_next_resultado_id(cursor, prueba_contador_id):
+    cursor.execute("""
+        SELECT MAX(resultado_id)
+        FROM PruebaResultados
+        WHERE prueba_contador_id = ?
+    """, (prueba_contador_id,))
+    result = cursor.fetchone()
+    return (result[0] or 0) + 1
+
+
+def insert_mot_results(prueba_contador_id, tipo_movimiento, uploaded_files, db_choice="SQLite"):
+    conn = get_connection(db_choice)
+    inserted_ids = []
+
+    try:
+        cursor = conn.cursor()
+
+        for _, ejercicio, binary_blob, file_path in uploaded_files:
+            # ✅ Dynamically assign resultado_id
+            resultado_id = get_next_resultado_id(cursor, prueba_contador_id)
+
+            cursor.execute(
+                """
+                INSERT INTO PruebaResultados (
+                    resultado_id, prueba_contador_id, ejercicio,
+                    tipo_movimiento, frecuencia_muestreo,
+                    motion_file, file_path
+                ) VALUES (?, ?, ?, ?, ?, ?, ?)
+                """ if db_choice == "SQLite" else
+                """
+                INSERT INTO PruebaResultados (
+                    resultado_id, prueba_contador_id, ejercicio,
+                    tipo_movimiento, frecuencia_muestreo,
+                    motion_file, file_path
+                ) VALUES (%s, %s, %s, %s, %s, %s, %s)
+                """,
+                (
+                    resultado_id,
+                    prueba_contador_id,
+                    ejercicio,
+                    tipo_movimiento,
+                    DEFAULT_FRECUENCIA_MUESTREO,
+                    binary_blob,
+                    file_path
+                )
+            )
+
+            inserted_ids.append(resultado_id)
+
+        conn.commit()
+        return inserted_ids
+
+    finally:
+        cursor.close()
+        conn.close()
+
+
+# def insert_mot_results(prueba_contador_id, tipo_movimiento, uploaded_files, db_choice="SQLite"):
+#     conn = get_connection(db_choice)
+#     inserted_ids = []
+
+#     try:
+#         cursor = conn.cursor()
+
+#         for i, (_, ejercicio, binary_blob, file_path) in enumerate(uploaded_files):
+#             resultado_id = i + 1  # ✅ Always start from 1 per test
+#             cursor.execute(
+#                 """
+#                 INSERT INTO PruebaResultados (
+#                     resultado_id, prueba_contador_id, ejercicio,
+#                     tipo_movimiento, frecuencia_muestreo,
+#                     motion_file, file_path
+#                 ) VALUES (?, ?, ?, ?, ?, ?, ?)
+#                 """ if db_choice == "SQLite" else
+#                 """
+#                 INSERT INTO PruebaResultados (
+#                     resultado_id, prueba_contador_id, ejercicio,
+#                     tipo_movimiento, frecuencia_muestreo,
+#                     motion_file, file_path
+#                 ) VALUES (%s, %s, %s, %s, %s, %s, %s)
+#                 """,
+#                 (
+#                     resultado_id,
+#                     prueba_contador_id,
+#                     ejercicio,
+#                     tipo_movimiento,
+#                     DEFAULT_FRECUENCIA_MUESTREO,
+#                     binary_blob,
+#                     file_path
+#                 )
+#             )
+#             inserted_ids.append(resultado_id)
+
+#         conn.commit()
+#         return inserted_ids
+
+#     finally:
+#         cursor.close()
+#         conn.close()
+
+
+# def insert_mot_results(prueba_contador_id, tipo_movimiento, uploaded_files, db_choice="SQLite"):
+#     conn = get_connection(db_choice)
+#     inserted_ids = []
+
+#     try:
+#         cursor = conn.cursor()
+#         for _, ejercicio, binary_blob, file_path in uploaded_files:
+#             cursor.execute(
+#                 """
+#                 INSERT INTO PruebaResultados (
+#                     prueba_contador_id, ejercicio, tipo_movimiento,
+#                     frecuencia_muestreo, motion_file, file_path
+#                 ) VALUES (?, ?, ?, ?, ?, ?)
+#                 """ if db_choice == "SQLite" else
+#                 """
+#                 INSERT INTO PruebaResultados (
+#                     prueba_contador_id, ejercicio, tipo_movimiento,
+#                     frecuencia_muestreo, motion_file, file_path
+#                 ) VALUES (%s, %s, %s, %s, %s, %s)
+#                 """,
+#                 (
+#                     prueba_contador_id,
+#                     ejercicio,
+#                     tipo_movimiento,
+#                     DEFAULT_FRECUENCIA_MUESTREO,
+#                     binary_blob,
+#                     file_path
+#                 )
+#             )
+#             inserted_ids.append(cursor.lastrowid)
+
+#         conn.commit()
+#         print(
+#             f"✅ Inserted {len(inserted_ids)} .mot files with IDs: {inserted_ids}")
+#         return inserted_ids
+
+#     except Exception as e:
+#         print(f"❌ Failed to insert .mot files: {e}")
+#         return []
+
+#     finally:
+#         cursor.close()
+#         conn.close()
+
+
+# def insert_mot_results(prueba_contador_id, tipo_movimiento, uploaded_files, db_choice="SQLite"):
+#     conn = get_connection(db_choice)
+#     try:
+#         cursor = conn.cursor()
+#         for _, ejercicio, binary_blob, file_path in uploaded_files:
+#             cursor.execute(
+#                 """
+#                 INSERT INTO PruebaResultados (
+#                     prueba_contador_id, ejercicio, tipo_movimiento,
+#                     frecuencia_muestreo, motion_file, file_path
+#                 ) VALUES (?, ?, ?, ?, ?, ?)
+#                 """ if db_choice == "SQLite" else
+#                 """
+#                 INSERT INTO PruebaResultados (
+#                     prueba_contador_id, ejercicio, tipo_movimiento,
+#                     frecuencia_muestreo, motion_file, file_path
+#                 ) VALUES (%s, %s, %s, %s, %s, %s)
+#                 """,
+#                 (
+#                     prueba_contador_id,
+#                     ejercicio,
+#                     tipo_movimiento,
+#                     DEFAULT_FRECUENCIA_MUESTREO,  # typically 60
+#                     binary_blob,
+#                     file_path
+#                 )
+#             )
+#         conn.commit()
+#         print(f"✅ Inserted {len(uploaded_files)} .mot file(s)")
+#     except Exception as e:
+#         print(f"❌ Failed to insert .mot files: {e}")
+#     finally:
+#         cursor.close()
+#         conn.close()
+
+
+def delete_all_mot_for_prueba(prueba_contador_id, db_choice="SQLite"):
+    conn = get_connection(db_choice)
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            DELETE FROM PruebaResultados WHERE prueba_contador_id = ?
+            """ if db_choice == "SQLite" else
+            """
+            DELETE FROM PruebaResultados WHERE prueba_contador_id = %s
+            """,
+            (prueba_contador_id,)
+        )
+        conn.commit()
+        print(f"✅ Deleted all .mot files for prueba {prueba_contador_id}")
+    finally:
+        cursor.close()
+        conn.close()
+
+
 def delete_mot_by_resultado_id(prueba_contador_id, resultado_id, db_choice="SQLite"):
     from database.db import get_connection
     conn = get_connection(db_choice)
@@ -294,6 +513,8 @@ def get_next_paciente_prueba_numero(paciente_id, conn=None, db_choice="SQLite"):
 
 
 def delete_prueba_by_id(prueba_contador_id, db_choice="SQLite"):
+    print(f"🔥 DELETING Prueba {prueba_contador_id}")
+
     if db_choice == "MySQL":
         from database.db import get_connection
         conn = get_connection()
@@ -452,8 +673,8 @@ def get_enum_options(table_name, column_name, db_choice="SQLite"):
         cursor = conn.cursor()
 
         query = """
-            SELECT COLUMN_TYPE 
-            FROM INFORMATION_SCHEMA.COLUMNS 
+            SELECT COLUMN_TYPE
+            FROM INFORMATION_SCHEMA.COLUMNS
             WHERE TABLE_NAME = %s AND COLUMN_NAME = %s AND TABLE_SCHEMA = DATABASE()
         """
         cursor.execute(query, (table_name, column_name))
@@ -1009,92 +1230,117 @@ def parse_motion_file(blob):
 #         cursor.close()
 #         conn.close()
 
-def insert_mot_results(prueba_contador_id, tipo_movimiento, uploaded_files, db_choice="SQLite"):
-    from database.db import get_connection
-    from config.constants import DEFAULT_FRECUENCIA_MUESTREO
-    import os
+# def insert_mot_results(prueba_contador_id, tipo_movimiento, uploaded_files, db_choice="SQLite"):
+#     from database.db import get_connection
+#     from config.constants import DEFAULT_FRECUENCIA_MUESTREO
+#     import os
 
-    conn = get_connection(db_choice)
-    try:
-        cursor = conn.cursor()
+#     conn = get_connection(db_choice)
+#     try:
+#         cursor = conn.cursor()
 
-        for i, file_entry in enumerate(uploaded_files, start=1):
-            if len(file_entry) == 4:
-                _, ejercicio, binary, file_path = file_entry
-            elif len(file_entry) == 3:
-                ejercicio, binary, file_path = file_entry
-            elif len(file_entry) == 2:
-                ejercicio, binary = file_entry
-                file_path = None
-            else:
-                print(
-                    f"⚠️ Unexpected format for uploaded file entry: {file_entry}")
-                continue
+#         for i, file_entry in enumerate(uploaded_files, start=1):
+#             if len(file_entry) == 4:
+#                 _, ejercicio, binary, file_path = file_entry
+#             elif len(file_entry) == 3:
+#                 ejercicio, binary, file_path = file_entry
+#             elif len(file_entry) == 2:
+#                 ejercicio, binary = file_entry
+#                 file_path = None
+#             else:
+#                 print(
+#                     f"⚠️ Unexpected format for uploaded file entry: {file_entry}")
+#                 continue
 
-            # Ensure we store only the full absolute path
-            full_path = os.path.abspath(file_path) if file_path else None
+#             # Ensure we store only the full absolute path
+#             full_path = os.path.abspath(file_path) if file_path else None
 
-            print(
-                f"💾 Inserting MOT: ejercicio={ejercicio}, resultado_id={i}, path={full_path}")
+#             print(
+#                 f"💾 Inserting MOT: ejercicio={ejercicio}, resultado_id={i}, path={full_path}")
 
-            cursor.execute(
-                """
-                INSERT INTO PruebaResultados (
-                    prueba_contador_id,
-                    resultado_id,
-                    ejercicio,
-                    tipo_movimiento,
-                    frecuencia_muestreo,
-                    motion_file,
-                    file_path
-                ) VALUES (?, ?, ?, ?, ?, ?, ?)
-                """ if db_choice == "SQLite" else
-                """
-                INSERT INTO PruebaResultados (
-                    prueba_contador_id,
-                    resultado_id,
-                    ejercicio,
-                    tipo_movimiento,
-                    frecuencia_muestreo,
-                    motion_file,
-                    file_path
-                ) VALUES (%s, %s, %s, %s, %s, %s, %s)
-                """,
-                (
-                    prueba_contador_id,
-                    i,
-                    ejercicio,
-                    tipo_movimiento,
-                    DEFAULT_FRECUENCIA_MUESTREO,
-                    binary,
-                    full_path
-                )
-            )
+#             cursor.execute(
+#                 """
+#                 INSERT INTO PruebaResultados (
+#                     prueba_contador_id,
+#                     resultado_id,
+#                     ejercicio,
+#                     tipo_movimiento,
+#                     frecuencia_muestreo,
+#                     motion_file,
+#                     file_path
+#                 ) VALUES (?, ?, ?, ?, ?, ?, ?)
+#                 """ if db_choice == "SQLite" else
+#                 """
+#                 INSERT INTO PruebaResultados (
+#                     prueba_contador_id,
+#                     resultado_id,
+#                     ejercicio,
+#                     tipo_movimiento,
+#                     frecuencia_muestreo,
+#                     motion_file,
+#                     file_path
+#                 ) VALUES (%s, %s, %s, %s, %s, %s, %s)
+#                 """,
+#                 (
+#                     prueba_contador_id,
+#                     i,
+#                     ejercicio,
+#                     tipo_movimiento,
+#                     DEFAULT_FRECUENCIA_MUESTREO,
+#                     binary,
+#                     full_path
+#                 )
+#             )
 
-        conn.commit()
-    except Exception as e:
-        print(f"❌ insert_mot_results failed: {e}")
-    finally:
-        cursor.close()
-        conn.close()
+#         conn.commit()
+#     except Exception as e:
+#         print(f"❌ insert_mot_results failed: {e}")
+#     finally:
+#         cursor.close()
+#         conn.close()
+
+# def insert_mot_results(prueba_contador_id, tipo_movimiento, uploaded_files, db_choice="SQLite"):
+#     conn = get_connection(db_choice)
+#     try:
+#         cursor = conn.cursor()
+#         for _, ejercicio, binary_blob, file_path in uploaded_files:
+#             cursor.execute(
+#                 """
+#                 INSERT INTO PruebaResultados (prueba_contador_id, ejercicio, motion_file, file_path)
+#                 VALUES (?, ?, ?, ?)
+#                 """ if db_choice == "SQLite" else
+#                 """
+#                 """
+#                 INSERT INTO PruebaResultados(prueba_contador_id, ejercicio, motion_file, file_path)
+#                 VALUES (% s, % s, % s, % s)
+#                 """,
+#                 (prueba_contador_id, ejercicio, binary_blob, file_path)
+#             )
+#         conn.commit()
+#         print(f"✅ Saved {len(uploaded_files)} .mot file(s) to DB.")
+#     except Exception as e:
+#         print(f"❌ Failed to save .mot files: {e}")
+#     finally:
+#         cursor.close()
+#         conn.close()
 
 
-def get_all_entidad_contratante():
-    import sqlite3
-    import os
-    db_path = os.path.join(os.path.dirname(__file__),
-                           "../sqlite/bmcdatabase.db")
-    conn = sqlite3.connect(db_path)
-    cursor = conn.cursor()
+# def get_all_entidad_contratante():
+#     import sqlite3
+#     import os
+#     db_path = os.path.join(os.path.dirname(__file__),
+#                            "../sqlite/bmcdatabase.db")
+#     conn = sqlite3.connect(db_path)
+#     cursor = conn.cursor()
 
-    cursor.execute("""
-        SELECT entidad_id, nombre, nit, direccion, telefono, correo_electronico,
-               numero_de_contrato, fecha_del_contrato
-        FROM EntidadContratante
-    """)
-    rows = cursor.fetchall()
-    conn.close()
-    return rows
+#     cursor.execute("""
+#         SELECT entidad_id, nombre, nit, direccion, telefono, correo_electronico,
+#                numero_de_contrato, fecha_del_contrato
+#         FROM EntidadContratante
+#     """)
+#     rows = cursor.fetchall()
+#     conn.close()
+#     return rows
 
 
 # def get_prueba_metadata(prueba_contador_id, db_choice="SQLite"):

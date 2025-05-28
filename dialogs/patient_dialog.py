@@ -104,14 +104,14 @@ class PatientDialog(QDialog):
 
         if paciente_id == "*":
             query = """
-            SELECT paciente_id, nombre, cedula, fecha_de_nacimiento, created_at, updated_at
+            SELECT paciente_id, nombre, cedula, fecha_de_nacimiento, creado AS created_at, actualizado AS updated_at
             FROM Pacientes
             ORDER BY paciente_id DESC
             """
             cursor.execute(query)
         else:
             query = """
-            SELECT paciente_id, nombre, cedula, fecha_de_nacimiento, created_at, updated_at
+            SELECT paciente_id, nombre, cedula, fecha_de_nacimiento, creado AS created_at, actualizado AS updated_at
             FROM Pacientes
             WHERE paciente_id = %s
             """
@@ -766,6 +766,7 @@ class PatientDialog(QDialog):
             return
 
         conn, _ = self.get_selected_connection()
+        conn.execute("PRAGMA foreign_keys = ON")  
         cursor = conn.cursor()
 
         for row in selected_rows:
@@ -776,9 +777,9 @@ class PatientDialog(QDialog):
             fecha_nacimiento = self.tableWidgetPatients.item(
                 row, 4).text()  # update index if needed
 
-            # Delete associated series from DB
-            cursor.execute(
-                "DELETE FROM Pruebas WHERE paciente_id = ?", (paciente_id,))
+            # # Delete associated series from DB
+            # cursor.execute(
+            #     "DELETE FROM Pruebas WHERE paciente_id = ?", (paciente_id,))
             # Delete patient record from DB
             cursor.execute(
                 "DELETE FROM Pacientes WHERE paciente_id = ?", (paciente_id,))
@@ -913,6 +914,11 @@ class PatientDialog(QDialog):
             QMessageBox.warning(self, "Selecciona una prueba",
                                 "Selecciona una prueba para editar.")
             return
+        # Safely extract and parse responsable_id
+        responsable_id_text = self.tableWidgetSeries.item(
+            selected_row, 8).text()
+        responsable_id = int(
+            responsable_id_text) if responsable_id_text and responsable_id_text.isdigit() else None
 
         # Extract data from selected row
         prueba_data = {
@@ -924,13 +930,16 @@ class PatientDialog(QDialog):
             "simetria": self.tableWidgetSeries.item(selected_row, 5).text(),
             "hombro_afectado": self.tableWidgetSeries.item(selected_row, 6).text(),
             "responsable_tipo": self.tableWidgetSeries.item(selected_row, 7).text(),
-            "responsable_id": int(self.tableWidgetSeries.item(selected_row, 8).text())
+            "responsable_id": responsable_id
         }
 
         print("Opening edit dialog with prueba_data:", prueba_data)
 
         dialog = NewMeasurementDialog(
             self, edit_mode=True, prueba_data=prueba_data)
+
+        dialog.validate_file_count_border()
+
         if dialog.exec_():
             paciente_id = prueba_data["paciente_id"]
             self.load_series(paciente_id)
