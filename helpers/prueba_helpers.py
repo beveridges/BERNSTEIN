@@ -511,22 +511,44 @@ def get_next_paciente_prueba_numero(paciente_id, conn=None, db_choice="SQLite"):
 #     conn.close()
 #     return (result[0] or 0) + 1
 
+# def delete_prueba_by_id(prueba_contador_id, db_choice="SQLite"):
+#     print(f"🔥 DELETING Prueba {prueba_contador_id}")
+
+#     from database.db import get_connection
+#     conn = get_connection(db_choice)
+#     placeholder = "?" if db_choice == "SQLite" else "%s"
+
+#     cursor = conn.cursor()
+#     query = f"DELETE FROM Pruebas WHERE prueba_contador_id = {placeholder}"
+
+#     try:
+#         cursor.execute(query, (prueba_contador_id,))
+#         conn.commit()
+#         print(f"✅ Deleted prueba_contador_id {prueba_contador_id}")
+#     except Exception as e:
+#         print(f"❌ Error deleting prueba_contador_id {prueba_contador_id}: {e}")
+#     finally:
+#         cursor.close()
+#         conn.close()
+
 
 def delete_prueba_by_id(prueba_contador_id, db_choice="SQLite"):
     print(f"🔥 DELETING Prueba {prueba_contador_id}")
 
-    if db_choice == "MySQL":
-        from database.db import get_connection
-        conn = get_connection()
-        placeholder = "%s"
-    else:
-        import sqlite3
-        db_path = os.path.join(os.path.dirname(
-            __file__), "../sqlite/bmcdatabase.db")
-        conn = sqlite3.connect(db_path)
-        placeholder = "?"
+    from database.db import get_connection
+    conn = get_connection(db_choice)
+    placeholder = "?" if db_choice == "SQLite" else "%s"
 
     cursor = conn.cursor()
+
+    # ✅ Confirm foreign key enforcement is ON
+    cursor.execute("PRAGMA foreign_keys")
+    is_on = cursor.fetchone()[0]
+    print(f"🔍 Foreign keys enabled? {is_on}")
+    if not is_on:
+        raise RuntimeError(
+            "❌ Foreign keys are NOT enforced — cascade delete will NOT work.")
+
     query = f"DELETE FROM Pruebas WHERE prueba_contador_id = {placeholder}"
 
     try:
@@ -538,6 +560,34 @@ def delete_prueba_by_id(prueba_contador_id, db_choice="SQLite"):
     finally:
         cursor.close()
         conn.close()
+
+
+# def delete_prueba_by_id(prueba_contador_id, db_choice="SQLite"):
+#     print(f"🔥 DELETING Prueba {prueba_contador_id}")
+
+#     if db_choice == "MySQL":
+#         from database.db import get_connection
+#         conn = get_connection()
+#         placeholder = "%s"
+#     else:
+#         import sqlite3
+#         db_path = os.path.join(os.path.dirname(
+#             __file__), "../sqlite/bmcdatabase.db")
+#         conn = sqlite3.connect(db_path)
+#         placeholder = "?"
+
+#     cursor = conn.cursor()
+#     query = f"DELETE FROM Pruebas WHERE prueba_contador_id = {placeholder}"
+
+#     try:
+#         cursor.execute(query, (prueba_contador_id,))
+#         conn.commit()
+#         print(f"✅ Deleted prueba_contador_id {prueba_contador_id}")
+#     except Exception as e:
+#         print(f"❌ Error deleting prueba_contador_id {prueba_contador_id}: {e}")
+#     finally:
+#         cursor.close()
+#         conn.close()
 
 
 def get_current_fecha_realizacion(date_obj):
