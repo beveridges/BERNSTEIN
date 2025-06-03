@@ -10,7 +10,7 @@ from PyQt5.QtWidgets import QAbstractItemView, QTableWidgetItem, QCheckBox, QWid
 from PyQt5.QtWidgets import QSizePolicy
 from PyQt5.QtWidgets import QHeaderView
 from PyQt5.QtGui import QFont
-
+from PyQt5.QtWidgets import QMessageBox
 
 from PyQt5.QtCore import Qt
 # from PyQt5.QtWidgets import QAbstractItemView, QTableWidgetItem, QCheckBox, QWidget, QHBoxLayout
@@ -179,15 +179,13 @@ class NewMeasurementDialog(QDialog):
             delete_all_mot_for_prueba,
             delete_prueba_by_id  # ✅ move this here so it’s loaded
         )
-        import os
-        from PyQt5.QtWidgets import QMessageBox
 
-        # ✅ FIRST: get prueba_contador_id so we can use it below
+        # FIRST: get prueba_contador_id so we can use it below
         if self.edit_mode:
             prueba_contador_id = int(
                 self.prueba_data.get("prueba_contador_id"))
             # 🔥 delete old Prueba
-            delete_prueba_by_id(prueba_contador_id, db_choice=self.selected_db)
+            delete_prueba_by_id(prueba_contador_id)
         else:
             prueba_contador_id = get_next_prueba_contador_id(
                 db_choice=self.selected_db)
@@ -218,22 +216,21 @@ class NewMeasurementDialog(QDialog):
             "responsable_id": responsable_id
         }
 
-        # ✅ Always insert a new Prueba after deleting the old one
-        insert_prueba(new_data, db_choice=self.selected_db)
+        # Always insert a new Prueba after deleting the old one
+        insert_prueba(new_data)
 
-        # 🗃️ Delete any files marked manually for deletion (optional)
+        # Delete any files marked manually for deletion (optional)
         if self.edit_mode and hasattr(self, "deleted_mots"):
             for resultado_id in self.deleted_mots:
                 delete_mot_by_resultado_id(
-                    prueba_contador_id, resultado_id, db_choice=self.selected_db)
+                    prueba_contador_id, resultado_id)
 
-        # 💾 Save new .mot files
+        # Save new .mot files
         if hasattr(self, "uploaded_files") and self.uploaded_files:
             resultado_ids = insert_mot_results(
                 prueba_contador_id=prueba_contador_id,
                 tipo_movimiento=tipo,
                 uploaded_files=self.uploaded_files,
-                db_choice=self.selected_db
             )
 
             # Update uploaded_files in memory to store the new resultado_ids

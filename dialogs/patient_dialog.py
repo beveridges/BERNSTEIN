@@ -43,8 +43,8 @@ class PatientDialog(QDialog):
             self.delete_selected_series)
         self.pushButtonEditSeries.clicked.connect(self.edit_selected_series)
 
-        self.databaseComboBox.addItems(["MySQL", "SQLite"])
-        self.databaseComboBox.setCurrentText("SQLite")
+        # self.databaseComboBox.addItems(["MySQL", "SQLite"])
+        # self.databaseComboBox.setCurrentText("SQLite")
 
         self.lineEditPatientName.setReadOnly(True)
         self.lineEditCedula.setReadOnly(True)
@@ -82,14 +82,65 @@ class PatientDialog(QDialog):
         self.tableWidgetSeries.setColumnWidth(0, 120)  # ID
         self.tableWidgetSeries.setColumnWidth(0, 120)  # ID
 
-    def get_selected_connection(self):
-        db_choice = self.databaseComboBox.currentText()
-        if db_choice == "MySQL":
-            return get_connection(), "mysql"
-        else:
-            conn = sqlite3.connect("./sqlite/bmcdatabase.db")
-            conn.row_factory = sqlite3.Row
-            return conn, "sqlite"
+    # def get_selected_connection(self):
+    #     db_choice = self.databaseComboBox.currentText()
+    #     if db_choice == "MySQL":
+    #         return get_connection(), "mysql"
+    #     else:
+    #         conn = sqlite3.connect("./sqlite/bmcdatabase.db")
+    #         conn.row_factory = sqlite3.Row
+    #         return conn, "sqlite"
+
+    # def search_patients(self):
+    #     paciente_id = self.lineEditPatientID.text().strip()
+
+    #     if not paciente_id:
+    #         QMessageBox.warning(self, "Input Error",
+    #                             "Please enter a Patient ID.")
+    #         return
+
+    #     # conn, db_type = self.get_selected_connection()
+
+    #     conn = get_connection()
+    #     cursor = conn.cursor()
+
+    #     if paciente_id == "*":
+    #         query = """
+    #         SELECT paciente_id, nombre, cedula, fecha_de_nacimiento, creado AS created_at, actualizado AS updated_at
+    #         FROM Pacientes
+    #         ORDER BY paciente_id DESC
+    #         """
+    #         cursor.execute(query)
+    #     else:
+    #         query = """
+    #         SELECT paciente_id, nombre, cedula, fecha_de_nacimiento, creado AS created_at, actualizado AS updated_at
+    #         FROM Pacientes
+    #         WHERE paciente_id = %s
+    #         """
+    #         cursor.execute(query if db_type == "mysql" else query.replace(
+    #             "%s", "?"), (paciente_id,))
+
+    #     results = cursor.fetchall()
+    #     if db_type == "sqlite":
+    #         results = [dict(row) for row in results]
+
+    #     self.tableWidgetPatients.setRowCount(0)
+    #     self.tableWidgetPatients.horizontalHeader().setVisible(False)
+
+    #     if not results:
+    #         QMessageBox.information(
+    #             self, "No Results", f"No patient found with ID: {paciente_id}")
+    #     else:
+    #         self.load_patients(results)
+    #         self.tableWidgetPatients.horizontalHeader().setVisible(True)
+    #         if paciente_id != "*":
+    #             self.load_patient_by_id(paciente_id)
+    #             self.load_series(paciente_id)
+
+    #     cursor.close()
+    #     conn.close()
+
+    from database.db import get_connection
 
     def search_patients(self):
         paciente_id = self.lineEditPatientID.text().strip()
@@ -99,7 +150,8 @@ class PatientDialog(QDialog):
                                 "Please enter a Patient ID.")
             return
 
-        conn, db_type = self.get_selected_connection()
+        conn = get_connection()
+        conn.row_factory = sqlite3.Row  # for dict access
         cursor = conn.cursor()
 
         if paciente_id == "*":
@@ -113,14 +165,12 @@ class PatientDialog(QDialog):
             query = """
             SELECT paciente_id, nombre, cedula, fecha_de_nacimiento, creado AS created_at, actualizado AS updated_at
             FROM Pacientes
-            WHERE paciente_id = %s
+            WHERE paciente_id = ?
             """
-            cursor.execute(query if db_type == "mysql" else query.replace(
-                "%s", "?"), (paciente_id,))
+            cursor.execute(query, (paciente_id,))
 
         results = cursor.fetchall()
-        if db_type == "sqlite":
-            results = [dict(row) for row in results]
+        results = [dict(row) for row in results] if results else []
 
         self.tableWidgetPatients.setRowCount(0)
         self.tableWidgetPatients.horizontalHeader().setVisible(False)
@@ -168,7 +218,9 @@ class PatientDialog(QDialog):
         # self.tableWidgetPatients.resizeColumnsToContents()
 
     # def load_patient_by_id(self, paciente_id):
-    #     conn, db_type = self.get_selected_connection()
+    #     # conn, db_type = self.get_selected_connection()
+
+    #     conn = get_connection()
     #     cursor = conn.cursor()
 
     #     query = """
@@ -186,29 +238,49 @@ class PatientDialog(QDialog):
     #     if result:
     #         self.lineEditPatientName.setText(result["nombre"])
     #         self.lineEditCedula.setText(str(result["cedula"]))
-    #         self.lineEditFechaNacimiento.setText(
-    #             str(result["fecha_de_nacimiento"]))
+
+    #         fecha_valor = result["fecha_de_nacimiento"]
+
+    #         if fecha_valor:
+    #             if isinstance(fecha_valor, (str, bytes)):
+    #                 # SQLite: 'YYYY-MM-DD' as a string
+    #                 parts = fecha_valor.split("-")
+    #                 if len(parts) == 3:
+    #                     year, month, day = map(int, parts)
+    #                     self.lineEditFechaNacimiento.setDate(
+    #                         QDate(year, month, day))
+    #             else:
+    #                 # MySQL: datetime.date object
+    #                 self.lineEditFechaNacimiento.setDate(QDate(
+    #                     fecha_valor.year,
+    #                     fecha_valor.month,
+    #                     fecha_valor.day
+    #                 ))
+    #         else:
+    #             self.lineEditFechaNacimiento.clear()
 
     #     cursor.close()
     #     conn.close()
 
+    from database.db import get_connection
+    import sqlite3
+    from PyQt5.QtCore import QDate
+
     def load_patient_by_id(self, paciente_id):
-        conn, db_type = self.get_selected_connection()
+        conn = get_connection()
+        conn.row_factory = sqlite3.Row  # Allows dictionary-style access
         cursor = conn.cursor()
 
         query = """
         SELECT nombre, cedula, fecha_de_nacimiento
         FROM Pacientes
-        WHERE paciente_id = %s
+        WHERE paciente_id = ?
         """
-        cursor.execute(query if db_type == "mysql" else query.replace(
-            "%s", "?"), (paciente_id,))
+        cursor.execute(query, (paciente_id,))
         result = cursor.fetchone()
 
-        if db_type == "sqlite" and result:
-            result = dict(result)
-
         if result:
+            result = dict(result)
             self.lineEditPatientName.setText(result["nombre"])
             self.lineEditCedula.setText(str(result["cedula"]))
 
@@ -216,14 +288,14 @@ class PatientDialog(QDialog):
 
             if fecha_valor:
                 if isinstance(fecha_valor, (str, bytes)):
-                    # SQLite: 'YYYY-MM-DD' as a string
+                    # SQLite returns string: 'YYYY-MM-DD'
                     parts = fecha_valor.split("-")
                     if len(parts) == 3:
                         year, month, day = map(int, parts)
                         self.lineEditFechaNacimiento.setDate(
                             QDate(year, month, day))
                 else:
-                    # MySQL: datetime.date object
+                    # In case SQLite gives a date object (rare)
                     self.lineEditFechaNacimiento.setDate(QDate(
                         fecha_valor.year,
                         fecha_valor.month,
@@ -235,30 +307,140 @@ class PatientDialog(QDialog):
         cursor.close()
         conn.close()
 
-    def load_series(self, paciente_id):
-        conn, db_type = self.get_selected_connection()
-        cursor = conn.cursor()
+    # def load_series(self, paciente_id):
+    #     # conn, db_type = self.get_selected_connection()
 
-        # query = """
-        # SELECT prueba_contador_id, paciente_id, paciente_prueba_numero, fecha_realizacion, tipo, simetria, hombro_afectado, entidad_id, medico_id
-        # FROM Pruebas
-        # WHERE paciente_id = %s
-        # ORDER BY fecha_realizacion DESC
-        # """
+    #     conn = get_connection()
+    #     cursor = conn.cursor()
+
+    #     # query = """
+    #     # SELECT prueba_contador_id, paciente_id, paciente_prueba_numero, fecha_realizacion, tipo, simetria, hombro_afectado, entidad_id, medico_id
+    #     # FROM Pruebas
+    #     # WHERE paciente_id = %s
+    #     # ORDER BY fecha_realizacion DESC
+    #     # """
+
+    #     query = """
+    #     SELECT prueba_contador_id, paciente_id, paciente_prueba_numero, fecha_realizacion,
+    #            tipo, simetria, hombro_afectado, responsable_tipo, responsable_id
+    #     FROM Pruebas
+    #     WHERE paciente_id = %s
+    #     ORDER BY fecha_realizacion DESC
+    #     """
+
+    #     cursor.execute(query if db_type == "mysql" else query.replace(
+    #         "%s", "?"), (paciente_id,))
+    #     data = cursor.fetchall()
+    #     if db_type == "sqlite":
+    #         data = [dict(row) for row in data]
+    #     cursor.close()
+    #     conn.close()
+
+    #     self.tableWidgetSeries.setRowCount(0)
+    #     self.tableWidgetSeries.setHorizontalHeaderLabels([
+    #         "prueba_contador_id", "paciente_id", "paciente_prueba_numero", "fecha_realizacion", "tipo",
+    #         "simetria", "hombro_afectado", "responsable_tipo", "responsable_id"
+    #     ])
+
+    #     if not data:
+    #         self.tableWidgetSeries.horizontalHeader().setVisible(False)
+    #         return
+
+    #     self.tableWidgetSeries.setRowCount(len(data))
+    #     self.tableWidgetSeries.setColumnCount(9)
+    #     self.tableWidgetSeries.horizontalHeader().setVisible(True)
+
+    #     # for row_idx, row in enumerate(data):
+    #     #     self.tableWidgetSeries.setItem(
+    #     #         row_idx, 0, QTableWidgetItem(str(row["prueba_contador_id"])))
+    #     #     self.tableWidgetSeries.setItem(
+    #     #         row_idx, 1, QTableWidgetItem(str(row["paciente_id"])))
+    #     #     self.tableWidgetSeries.setItem(
+    #     #         row_idx, 2, QTableWidgetItem(str(row["paciente_prueba_numero"])))
+
+    #     #     fecha = row["fecha_realizacion"]
+    #     #     if hasattr(fecha, "strftime"):
+    #     #         fecha = fecha.strftime("%Y-%m-%d")
+    #     #     self.tableWidgetSeries.setItem(row_idx, 1, QTableWidgetItem(fecha))
+
+    #     #     self.tableWidgetSeries.setItem(
+    #     #         row_idx, 4, QTableWidgetItem(row["tipo"]))
+    #     #     self.tableWidgetSeries.setItem(
+    #     #         row_idx, 5, QTableWidgetItem(row["simetria"]))
+    #     #     self.tableWidgetSeries.setItem(
+    #     #         row_idx, 6, QTableWidgetItem(row["hombro_afectado"]))
+    #     #     self.tableWidgetSeries.setItem(
+    #     #         row_idx, 7, QTableWidgetItem(str(row["entidad_id"])))
+    #     #     self.tableWidgetSeries.setItem(
+    #     #         row_idx, 8, QTableWidgetItem(str(row["medico_id"])))
+
+    #     #     checkbox = QCheckBox()
+    #     #     container = QWidget()
+    #     #     layout = QHBoxLayout(container)
+    #     #     layout.addWidget(checkbox)
+    #     #     layout.setAlignment(checkbox, Qt.AlignCenter)
+    #     #     layout.setContentsMargins(0, 0, 0, 0)
+    #     #     self.tableWidgetSeries.setCellWidget(row_idx, 9, container)
+
+    #     for row_idx, row in enumerate(data):
+    #         self.tableWidgetSeries.setItem(
+    #             row_idx, 0, QTableWidgetItem(str(row["prueba_contador_id"])))
+    #         self.tableWidgetSeries.setItem(
+    #             row_idx, 1, QTableWidgetItem(str(row["paciente_id"])))
+    #         self.tableWidgetSeries.setItem(
+    #             row_idx, 2, QTableWidgetItem(str(row["paciente_prueba_numero"])))
+
+    #         # fecha = row["fecha_realizacion"]
+    #         # if hasattr(fecha, "strftime"):
+    #         #     fecha = fecha.strftime("%Y-%m-%d")
+    #         # elif isinstance(fecha, str):
+    #         #     fecha = fecha.split(" ")[0]
+    #         # self.tableWidgetSeries.setItem(
+    #         #     row_idx, 3, QTableWidgetItem(fecha))  # ✅ correct column
+
+    #         fecha = row["fecha_realizacion"]
+    #         if isinstance(fecha, str):
+    #             dt = QDateTime.fromString(fecha, "yyyy-MM-dd HH:mm:ss")
+    #             fecha = dt.toString("yyyy-MM-dd HH:mm:ss")
+    #         elif hasattr(fecha, "strftime"):
+    #             fecha = fecha.strftime("%Y-%m-%d %H:%M:%S")
+
+    #         self.tableWidgetSeries.setItem(row_idx, 3, QTableWidgetItem(fecha))
+
+    #         self.tableWidgetSeries.setItem(
+    #             row_idx, 4, QTableWidgetItem(row["tipo"]))
+    #         self.tableWidgetSeries.setItem(
+    #             row_idx, 5, QTableWidgetItem(row["simetria"]))
+    #         self.tableWidgetSeries.setItem(
+    #             row_idx, 6, QTableWidgetItem(row["hombro_afectado"]))
+    #         self.tableWidgetSeries.setItem(
+    #             row_idx, 7, QTableWidgetItem(str(row["responsable_tipo"])))
+    #         self.tableWidgetSeries.setItem(
+    #             row_idx, 8, QTableWidgetItem(str(row["responsable_id"])))
+
+    #         # checkbox = QCheckBox()
+    #         # container = QWidget()
+    #         # layout = QHBoxLayout(container)
+    #         # layout.addWidget(checkbox)
+    #         # layout.setAlignment(checkbox, Qt.AlignCenter)
+    #         # layout.setContentsMargins(0, 0, 0, 0)
+    #         # self.tableWidgetSeries.setCellWidget(row_idx, 9, container)
+    #     self.tableWidgetSeries.resizeColumnsToContents()
+
+    def load_series(self, paciente_id):
+        conn = get_connection()
+        conn.row_factory = sqlite3.Row
+        cursor = conn.cursor()
 
         query = """
         SELECT prueba_contador_id, paciente_id, paciente_prueba_numero, fecha_realizacion,
                tipo, simetria, hombro_afectado, responsable_tipo, responsable_id
         FROM Pruebas
-        WHERE paciente_id = %s
+        WHERE paciente_id = ?
         ORDER BY fecha_realizacion DESC
         """
-
-        cursor.execute(query if db_type == "mysql" else query.replace(
-            "%s", "?"), (paciente_id,))
-        data = cursor.fetchall()
-        if db_type == "sqlite":
-            data = [dict(row) for row in data]
+        cursor.execute(query, (paciente_id,))
+        data = [dict(row) for row in cursor.fetchall()]
         cursor.close()
         conn.close()
 
@@ -276,38 +458,6 @@ class PatientDialog(QDialog):
         self.tableWidgetSeries.setColumnCount(9)
         self.tableWidgetSeries.horizontalHeader().setVisible(True)
 
-        # for row_idx, row in enumerate(data):
-        #     self.tableWidgetSeries.setItem(
-        #         row_idx, 0, QTableWidgetItem(str(row["prueba_contador_id"])))
-        #     self.tableWidgetSeries.setItem(
-        #         row_idx, 1, QTableWidgetItem(str(row["paciente_id"])))
-        #     self.tableWidgetSeries.setItem(
-        #         row_idx, 2, QTableWidgetItem(str(row["paciente_prueba_numero"])))
-
-        #     fecha = row["fecha_realizacion"]
-        #     if hasattr(fecha, "strftime"):
-        #         fecha = fecha.strftime("%Y-%m-%d")
-        #     self.tableWidgetSeries.setItem(row_idx, 1, QTableWidgetItem(fecha))
-
-        #     self.tableWidgetSeries.setItem(
-        #         row_idx, 4, QTableWidgetItem(row["tipo"]))
-        #     self.tableWidgetSeries.setItem(
-        #         row_idx, 5, QTableWidgetItem(row["simetria"]))
-        #     self.tableWidgetSeries.setItem(
-        #         row_idx, 6, QTableWidgetItem(row["hombro_afectado"]))
-        #     self.tableWidgetSeries.setItem(
-        #         row_idx, 7, QTableWidgetItem(str(row["entidad_id"])))
-        #     self.tableWidgetSeries.setItem(
-        #         row_idx, 8, QTableWidgetItem(str(row["medico_id"])))
-
-        #     checkbox = QCheckBox()
-        #     container = QWidget()
-        #     layout = QHBoxLayout(container)
-        #     layout.addWidget(checkbox)
-        #     layout.setAlignment(checkbox, Qt.AlignCenter)
-        #     layout.setContentsMargins(0, 0, 0, 0)
-        #     self.tableWidgetSeries.setCellWidget(row_idx, 9, container)
-
         for row_idx, row in enumerate(data):
             self.tableWidgetSeries.setItem(
                 row_idx, 0, QTableWidgetItem(str(row["prueba_contador_id"])))
@@ -316,14 +466,7 @@ class PatientDialog(QDialog):
             self.tableWidgetSeries.setItem(
                 row_idx, 2, QTableWidgetItem(str(row["paciente_prueba_numero"])))
 
-            # fecha = row["fecha_realizacion"]
-            # if hasattr(fecha, "strftime"):
-            #     fecha = fecha.strftime("%Y-%m-%d")
-            # elif isinstance(fecha, str):
-            #     fecha = fecha.split(" ")[0]
-            # self.tableWidgetSeries.setItem(
-            #     row_idx, 3, QTableWidgetItem(fecha))  # ✅ correct column
-
+            # Format datetime if needed
             fecha = row["fecha_realizacion"]
             if isinstance(fecha, str):
                 dt = QDateTime.fromString(fecha, "yyyy-MM-dd HH:mm:ss")
@@ -332,7 +475,6 @@ class PatientDialog(QDialog):
                 fecha = fecha.strftime("%Y-%m-%d %H:%M:%S")
 
             self.tableWidgetSeries.setItem(row_idx, 3, QTableWidgetItem(fecha))
-
             self.tableWidgetSeries.setItem(
                 row_idx, 4, QTableWidgetItem(row["tipo"]))
             self.tableWidgetSeries.setItem(
@@ -344,13 +486,6 @@ class PatientDialog(QDialog):
             self.tableWidgetSeries.setItem(
                 row_idx, 8, QTableWidgetItem(str(row["responsable_id"])))
 
-            # checkbox = QCheckBox()
-            # container = QWidget()
-            # layout = QHBoxLayout(container)
-            # layout.addWidget(checkbox)
-            # layout.setAlignment(checkbox, Qt.AlignCenter)
-            # layout.setContentsMargins(0, 0, 0, 0)
-            # self.tableWidgetSeries.setCellWidget(row_idx, 9, container)
         self.tableWidgetSeries.resizeColumnsToContents()
 
     def on_patient_selected(self, row, column):
@@ -531,220 +666,101 @@ class PatientDialog(QDialog):
         self.load_series(paciente_id)
 
     def generate_patient_report(self):
-        # Disable the button to prevent multiple clicks
-        self.pushButtonGenerateReport.setEnabled(False)
+        selected_patient_row = self.tableWidgetPatients.currentRow()
+        selected_series_row = self.tableWidgetSeries.currentRow()
 
-        # Hardcoded for testing
-        paciente_id = "61"
-
-        db_choice = self.databaseComboBox.currentText()
-
-        # Default save path for testing (saves automatically in /output/)
-        save_dir = os.path.abspath(os.path.join(
-            os.path.dirname(__file__),
-            "..",
-            "output"
-        ))
-
-        # ✅ Create output folder if it doesn't exist
-        os.makedirs(save_dir, exist_ok=True)
-
-        save_path = os.path.join(
-            save_dir,
-            f"reporte_paciente_{paciente_id}.docx"
-        )
-
-        # --- OPTIONAL: Allow user to pick save location manually (uncomment to use) ---
-        # from PyQt5.QtWidgets import QFileDialog
-        # options = QFileDialog.Options()
-        # file_path, _ = QFileDialog.getSaveFileName(
-        #     self,
-        #     "Save Report As",
-        #     save_path,  # default filename
-        #     "Word Documents (*.docx);;All Files (*)",
-        #     options=options
-        # )
-        # if file_path:
-        #     save_path = file_path
-        # else:
-        #     self.pushButtonGenerateReport.setEnabled(True)
-        #     return  # User cancelled save dialog
-
-        try:
-            ReportGenerator.generate(
-                paciente_id, save_path, db_choice=db_choice
+        if selected_patient_row < 0 or selected_series_row < 0:
+            QMessageBox.warning(
+                self,
+                "Selección incompleta",
+                "Por favor selecciona un paciente y una serie para generar el reporte."
             )
-            QMessageBox.information(
-                self, "Report Generated", f"Report saved to:\n{save_path}"
-            )
+            return
 
-            # --- OPTIONAL: Open the file automatically after creation ---
-            try:
-                import subprocess
-                subprocess.Popen(['start', '', save_path], shell=True)
-            except Exception as open_err:
-                print(f"Could not open the file automatically: {open_err}")
+        paciente_id_item = self.tableWidgetPatients.item(
+            selected_patient_row, 2)
+        prueba_contador_id_item = self.tableWidgetSeries.item(
+            selected_series_row, 0)
 
-        except Exception as e:
+        # print(f"DEBUG: Selected patient row: {selected_patient_row}")
+        # print(f"DEBUG: Selected series row: {selected_series_row}")
+        # print(f"DEBUG: paciente_id_item: {paciente_id_item}")
+        # print(f"DEBUG: prueba_contador_id_item: {prueba_contador_id_item}")
+
+        if not paciente_id_item.text().strip() or not prueba_contador_id_item.text().strip():
             QMessageBox.critical(
-                self, "Error Generating Report", str(e)
-            )
+                self, "Error", "No se pudo obtener los IDs seleccionados.")
+            return
 
-        finally:
-            # Always re-enable the button even if error happens
-            self.pushButtonGenerateReport.setEnabled(True)
+        paciente_id = paciente_id_item.text()
+        prueba_contador_id = prueba_contador_id_item.text()
 
-    # def delete_selected_patient(self):
-    #     selected_row = self.tableWidgetPatients.currentRow()
-    #     if selected_row < 0:
-    #         QMessageBox.warning(self, "Selecciona un paciente",
-    #                             "Por favor selecciona un paciente primero.")
-    #         return
+        # Now you can pass these to your report generation logic:
+        # db_choice = self.databaseComboBox.currentText()
+        # ReportGenerator.generate(paciente_id, prueba_contador_id, db_choice=db_choice)
 
-    #     paciente_id_item = self.tableWidgetPatients.item(selected_row, 2)
-    #     if not paciente_id_item:
-    #         QMessageBox.warning(
-    #             self, "Error", "No se pudo obtener el ID del paciente.")
-    #         return
+        # # Disable the button to prevent multiple clicks
+        # self.pushButtonGenerateReport.setEnabled(False)
 
-    #     paciente_id = paciente_id_item.text().strip()
+        # # Hardcoded for testing
+        # paciente_id = "61"
 
-    #     confirm = QMessageBox.question(
-    #         self,
-    #         "Confirmar eliminación",
-    #         f"¿Estás seguro de que quieres eliminar el paciente con ID {paciente_id}?\nEsto eliminará todas las pruebas asociadas y marcará su carpeta.",
-    #         QMessageBox.Yes | QMessageBox.No
-    #     )
-    #     if confirm != QMessageBox.Yes:
-    #         return
+        # db_choice = self.databaseComboBox.currentText()
 
-    #     conn, db_type = self.get_selected_connection()
-    #     cursor = conn.cursor()
+        # # Default save path for testing (saves automatically in /output/)
+        # save_dir = os.path.abspath(os.path.join(
+        #     os.path.dirname(__file__),
+        #     "..",
+        #     "output"
+        # ))
 
-    #     try:
-    #         # Delete all associated Pruebas
-    #         cursor.execute("DELETE FROM Pruebas WHERE paciente_id = ?" if db_type ==
-    #                        "sqlite" else "DELETE FROM Pruebas WHERE paciente_id = %s", (paciente_id,))
-    #         # Delete the Paciente record
-    #         cursor.execute("DELETE FROM Pacientes WHERE paciente_id = ?" if db_type ==
-    #                        "sqlite" else "DELETE FROM Pacientes WHERE paciente_id = %s", (paciente_id,))
-    #         conn.commit()
+        # # ✅ Create output folder if it doesn't exist
+        # os.makedirs(save_dir, exist_ok=True)
 
-    #         # Rename the folder on disk
-    #         pacientes_dir = os.path.join(".", "pacientes")
-    #         if os.path.exists(pacientes_dir):
-    #             for folder_name in os.listdir(pacientes_dir):
-    #                 if folder_name.startswith(f"{paciente_id}_"):
-    #                     original_path = os.path.join(
-    #                         pacientes_dir, folder_name)
-    #                     new_path = os.path.join(
-    #                         pacientes_dir, "_" + folder_name)
-    #                     if not os.path.exists(new_path):
-    #                         os.rename(original_path, new_path)
-    #                     break
+        # save_path = os.path.join(
+        #     save_dir,
+        #     f"reporte_paciente_{paciente_id}.docx"
+        # )
 
-    #         QMessageBox.information(
-    #             self, "Paciente eliminado", f"Paciente {paciente_id} eliminado exitosamente.\nLa carpeta ha sido renombrada.")
+        # # --- OPTIONAL: Allow user to pick save location manually (uncomment to use) ---
+        # # from PyQt5.QtWidgets import QFileDialog
+        # # options = QFileDialog.Options()
+        # # file_path, _ = QFileDialog.getSaveFileName(
+        # #     self,
+        # #     "Save Report As",
+        # #     save_path,  # default filename
+        # #     "Word Documents (*.docx);;All Files (*)",
+        # #     options=options
+        # # )
+        # # if file_path:
+        # #     save_path = file_path
+        # # else:
+        # #     self.pushButtonGenerateReport.setEnabled(True)
+        # #     return  # User cancelled save dialog
 
-    #         # Refresh tables
-    #         self.clear_patient_tables()
+        # try:
+        #     ReportGenerator.generate(
+        #         paciente_id, save_path, db_choice=db_choice
+        #     )
+        #     QMessageBox.information(
+        #         self, "Report Generated", f"Report saved to:\n{save_path}"
+        #     )
 
-    #     except Exception as e:
-    #         QMessageBox.critical(
-    #             self, "Error", f"No se pudo eliminar el paciente:\n{str(e)}")
-    #     finally:
-    #         cursor.close()
-    #         conn.close()
+        #     # --- OPTIONAL: Open the file automatically after creation ---
+        #     try:
+        #         import subprocess
+        #         subprocess.Popen(['start', '', save_path], shell=True)
+        #     except Exception as open_err:
+        #         print(f"Could not open the file automatically: {open_err}")
 
-    # def delete_selected_patient(self):
-    #     selected_row = self.tableWidgetPatients.currentRow()
-    #     if selected_row < 0:
-    #         QMessageBox.warning(self, "Selecciona un paciente",
-    #                             "Por favor selecciona un paciente primero.")
-    #         return
+        # except Exception as e:
+        #     QMessageBox.critical(
+        #         self, "Error Generating Report", str(e)
+        #     )
 
-    #     paciente_id_item = self.tableWidgetPatients.item(selected_row, 2)
-    #     if not paciente_id_item:
-    #         QMessageBox.warning(
-    #             self, "Error", "No se pudo obtener el ID del paciente.")
-    #         return
-
-    #     paciente_id = paciente_id_item.text().strip()
-
-    #     confirm = QMessageBox.question(
-    #         self,
-    #         "Confirmar eliminación",
-    #         f"¿Estás seguro de que quieres eliminar el paciente con ID {paciente_id}?\nEsto eliminará todas las pruebas asociadas y marcará su carpeta.",
-    #         QMessageBox.Yes | QMessageBox.No
-    #     )
-    #     if confirm != QMessageBox.Yes:
-    #         return
-
-    #     conn, db_type = self.get_selected_connection()
-    #     cursor = conn.cursor()
-
-    #     try:
-    #         # Delete Pruebas first
-    #         cursor.execute(
-    #             "DELETE FROM Pruebas WHERE paciente_id = ?" if db_type == "sqlite" else "DELETE FROM Pruebas WHERE paciente_id = %s",
-    #             (paciente_id,)
-    #         )
-    #         deleted_pruebas = cursor.rowcount  # ✅ capture how many pruebas were deleted
-
-    #         # 2. Delete Paciente
-    #         cursor.execute(
-    #             "DELETE FROM Pacientes WHERE paciente_id = ?" if db_type == "sqlite" else "DELETE FROM Pacientes WHERE paciente_id = %s",
-    #             (paciente_id,)
-    #         )
-    #         deleted_paciente = cursor.rowcount  # ✅ capture if patient was deleted
-
-    #         conn.commit()
-
-    #         # Rename the folder
-    #         folder_renamed = False
-    #         pacientes_dir = os.path.join(".", "pacientes")
-    #         if os.path.exists(pacientes_dir):
-    #             for folder_name in os.listdir(pacientes_dir):
-    #                 if folder_name.startswith(f"{paciente_id}_"):
-    #                     original_path = os.path.join(
-    #                         pacientes_dir, folder_name)
-    #                     new_path = os.path.join(
-    #                         pacientes_dir, "_" + folder_name)
-    #                     if not os.path.exists(new_path):
-    #                         os.rename(original_path, new_path)
-    #                         folder_renamed = True
-    #                     break
-
-    #         # Feedback
-    #         if deleted_paciente > 0:
-    #             message = f"✅ Paciente {paciente_id} eliminado exitosamente.\n"
-    #             message += f"🗑️ {deleted_pruebas} pruebas asociadas eliminadas.\n"
-    #             if folder_renamed:
-    #                 message += f"📂 Carpeta renombrada correctamente."
-    #             else:
-    #                 message += f"⚠️ Carpeta no encontrada."
-    #             QMessageBox.information(self, "Paciente eliminado", message)
-    #         else:
-    #             QMessageBox.warning(self, "Paciente no encontrado",
-    #                                 f"No se encontró el paciente con ID {paciente_id} para eliminar.")
-
-    #         # Refresh
-    #         self.clear_patient_tables()
-
-    #         # Clear patient info fields
-    #         self.lineEditPatientID.clear()
-    #         self.lineEditPatientName.clear()
-    #         self.lineEditCedula.clear()
-    #         self.lineEditFechaNacimiento.setSpecialValueText("00/00/0000")
-    #         self.lineEditFechaNacimiento.setDate(
-    #             self.lineEditFechaNacimiento.minimumDate())
-
-    #     except Exception as e:
-    #         QMessageBox.critical(
-    #             self, "Error", f"No se pudo eliminar el paciente:\n{str(e)}")
-    #     finally:
-    #         cursor.close()
-    #         conn.close()
+        # finally:
+        #     # Always re-enable the button even if error happens
+        #     self.pushButtonGenerateReport.setEnabled(True)
 
     def delete_selected_patient(self):
         selected_rows = sorted(set(
@@ -765,8 +781,10 @@ class PatientDialog(QDialog):
         if confirm != QMessageBox.Yes:
             return
 
-        conn, _ = self.get_selected_connection()
-        conn.execute("PRAGMA foreign_keys = ON")  
+        # conn, _ = self.get_selected_connection()
+        # conn.execute("PRAGMA foreign_keys = ON")
+        from database.db import get_connection
+        conn = get_connection()
         cursor = conn.cursor()
 
         for row in selected_rows:
@@ -810,8 +828,12 @@ class PatientDialog(QDialog):
             self.lineEditFechaNacimiento.minimumDate())
 
     def get_next_prueba_numero(self, paciente_id):
-        conn = sqlite3.connect("./sqlite/bmcdatabase.db")
+        # conn = sqlite3.connect("./sqlite/bmcdatabase.db")
+        # cursor = conn.cursor()
+        from database.db import get_connection
+        conn = get_connection()
         cursor = conn.cursor()
+
         cursor.execute(
             "SELECT MAX(paciente_prueba_numero) FROM Pruebas WHERE paciente_id = ?", (paciente_id,))
         result = cursor.fetchone()
@@ -834,34 +856,30 @@ class PatientDialog(QDialog):
         if confirm != QMessageBox.Yes:
             return
 
-        # Get unique row numbers
         selected_rows = list(set(item.row() for item in selected_items))
-
         prueba_ids = []
         folders_to_rename = []
 
         for row in selected_rows:
-            prueba_id_item = self.tableWidgetSeries.item(
-                row, 0)  # assumes column 0 has prueba_contador_id
+            prueba_id_item = self.tableWidgetSeries.item(row, 0)  # ID
             folder_item = self.tableWidgetSeries.item(
-                row, 1)     # assumes column 1 has folder name
+                row, 1)      # Folder name
 
             if prueba_id_item:
                 prueba_ids.append(prueba_id_item.text())
             if folder_item:
                 folders_to_rename.append(folder_item.text())
 
-        # 🔥 Delete from DB
-        conn, _ = self.get_selected_connection()
+        from database.db import get_connection
+        conn = get_connection()
         cursor = conn.cursor()
         cursor.executemany(
-            "DELETE FROM Pruebas WHERE prueba_contador_id = ?", [
-                (pid,) for pid in prueba_ids]
+            "DELETE FROM Pruebas WHERE prueba_contador_id = ?",
+            [(pid,) for pid in prueba_ids]
         )
         conn.commit()
         conn.close()
 
-        # Rename folders with underscore prefix
         for folder in folders_to_rename:
             full_path = os.path.join(".", "pacientes", folder)
             try:
@@ -873,12 +891,73 @@ class PatientDialog(QDialog):
             except Exception as e:
                 print(f"❌ Error renaming folder {full_path}: {e}")
 
-        # Refresh series table
         paciente_id = self.lineEditPatientID.text()
         self.load_series(paciente_id)
 
         QMessageBox.information(
             self, "Eliminación completa", f"✅ {len(prueba_ids)} series eliminadas.")
+
+    # def delete_selected_series(self):
+    #     selected_items = self.tableWidgetSeries.selectedItems()
+    #     if not selected_items:
+    #         QMessageBox.warning(self, "Selecciona una o más series",
+    #                             "Por favor selecciona una o más series para eliminar.")
+    #         return
+
+    #     confirm = QMessageBox.question(
+    #         self,
+    #         "Confirmar eliminación",
+    #         "¿Estás seguro de que deseas eliminar las series seleccionadas? Esta acción no se puede deshacer.",
+    #         QMessageBox.Yes | QMessageBox.No
+    #     )
+    #     if confirm != QMessageBox.Yes:
+    #         return
+
+    #     # Get unique row numbers
+    #     selected_rows = list(set(item.row() for item in selected_items))
+
+    #     prueba_ids = []
+    #     folders_to_rename = []
+
+    #     for row in selected_rows:
+    #         prueba_id_item = self.tableWidgetSeries.item(
+    #             row, 0)  # assumes column 0 has prueba_contador_id
+    #         folder_item = self.tableWidgetSeries.item(
+    #             row, 1)     # assumes column 1 has folder name
+
+    #         if prueba_id_item:
+    #             prueba_ids.append(prueba_id_item.text())
+    #         if folder_item:
+    #             folders_to_rename.append(folder_item.text())
+
+    #     # Delete from DB
+    #     conn = self.get_connection()
+    #     cursor = conn.cursor()
+    #     cursor.executemany(
+    #         "DELETE FROM Pruebas WHERE prueba_contador_id = ?", [
+    #             (pid,) for pid in prueba_ids]
+    #     )
+    #     conn.commit()
+    #     conn.close()
+
+    #     # Rename folders with underscore prefix
+    #     for folder in folders_to_rename:
+    #         full_path = os.path.join(".", "pacientes", folder)
+    #         try:
+    #             if os.path.exists(full_path):
+    #                 folder_name = os.path.basename(full_path)
+    #                 prefixed_path = os.path.join(
+    #                     os.path.dirname(full_path), f"_{folder_name}")
+    #                 os.rename(full_path, prefixed_path)
+    #         except Exception as e:
+    #             print(f"❌ Error renaming folder {full_path}: {e}")
+
+    #     # Refresh series table
+    #     paciente_id = self.lineEditPatientID.text()
+    #     self.load_series(paciente_id)
+
+    #     QMessageBox.information(
+    #         self, "Eliminación completa", f"✅ {len(prueba_ids)} series eliminadas.")
 
     # def edit_selected_series(self):
     #     selected_row = self.tableWidgetSeries.currentRow()

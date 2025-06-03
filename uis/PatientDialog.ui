@@ -156,21 +156,6 @@
        </property>
       </spacer>
      </item>
-     <item>
-      <widget class="QComboBox" name="databaseComboBox">
-       <property name="minimumSize">
-        <size>
-         <width>180</width>
-         <height>0</height>
-        </size>
-       </property>
-       <property name="font">
-        <font>
-         <pointsize>12</pointsize>
-        </font>
-       </property>
-      </widget>
-     </item>
     </layout>
    </item>
    <item>
@@ -404,7 +389,6 @@
   <tabstop>pushButtonExit</tabstop>
   <tabstop>tableWidgetPatients</tabstop>
   <tabstop>tableWidgetSeries</tabstop>
-  <tabstop>databaseComboBox</tabstop>
  </tabstops>
  <resources/>
  <connections/>

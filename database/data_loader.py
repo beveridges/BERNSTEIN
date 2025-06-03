@@ -2,7 +2,7 @@
 import sqlite3
 import os
 import mysql.connector
-from database.db import DB_PATH
+# from database.db import DB_PATH
 
 
 import sqlite3
