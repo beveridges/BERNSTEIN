@@ -176,7 +176,7 @@ CREATE TABLE IF NOT EXISTS Pruebas (
   paciente_id int(11) NOT NULL,
   paciente_prueba_numero int(11) NOT NULL,
   fecha_realizacion date NOT NULL,
-  tipo enum('MOVIMIENTOS NETOS','MOVER - LEVANTAR') NOT NULL,
+  tipo enum('Movimientos Netos','Mover - Levantar') NOT NULL,
   simetria enum('Bilateral','Temporal') NOT NULL DEFAULT 'Bilateral',
   hombro_afectado enum('Derecho','Izquierdo','Ambos') NOT NULL DEFAULT 'Derecho',
   entidad_id int(11) DEFAULT NULL,

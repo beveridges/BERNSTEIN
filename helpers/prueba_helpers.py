@@ -84,9 +84,6 @@ def get_next_resultado_id(cursor, prueba_contador_id):
     return (result[0] or 0) + 1
 
 
-DEFAULT_FRECUENCIA_MUESTREO = 100  # Make sure this is defined somewhere
-
-
 def extract_fecha_grabacion(filename: str) -> str:
     """Extracts 'fecha_grabacion' in ISO format from filename like 'MN_SB_HA_270625_171820_1_1.mot'"""
     try:
@@ -318,8 +315,8 @@ def insert_prueba(data):
 def get_enum_options(table_name, column_name):
     # Hardcoded fallback values for SQLite
     fallback_enums = {
-        ("Pruebas", "tipo"): ["Mover-Levantar", "MOVIMIENTOS NETOS"],
-        ("Pruebas", "simetria"): ["Simetría Lateral", "Simetría Bilateral"],
+        ("Pruebas", "tipo"): ["Movimientos Netos", "Mover-Levantar"],
+        ("Pruebas", "simetria"): ["Simetría Temporal", "Simetría Bilateral"],
         ("Pruebas", "hombro_afectado"): ["Hombro Derecho", "Hombro Izquierdo", "Hombro Ambos"]
     }
     return fallback_enums.get((table_name, column_name), [])

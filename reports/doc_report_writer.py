@@ -65,24 +65,55 @@ def replace_placeholders(template_file, output_file, replacements, image_map=Non
 
             text = paragraph.text
 
-            # Insert images if placeholder is found
+            # === IMAGE PLACEHOLDERS ===
             for img_tag, image in image_map.items():
                 placeholder = f"{{{{{img_tag}}}}}"
                 if placeholder in text:
-                    paragraph.clear()
-                    paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
-                    run = paragraph.add_run()
-                    # run.add_picture(image, width=Inches(5))
-                    run.add_picture(image, width=Inches(6.79))
-                    print(f"✅ Inserted image for: {img_tag}")
-                    return  # only one image per paragraph
+                    # Check if image is valid (non-empty buffer)
+                    if hasattr(image, 'getvalue') and image.getvalue():
+                        paragraph.clear()
+                        paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                        run = paragraph.add_run()
+                        run.add_picture(image, width=Inches(6.79))
+                        print(f"✅ Inserted image for: {img_tag}")
+                    else:
+                        # Remove the placeholder completely if no image
+                        paragraph.clear()
+                        print(f"⛔ Skipped image for: {img_tag}")
+                    return  # Only one image per paragraph
 
-            # Replace text fields
+            # === TEXT PLACEHOLDERS ===
             for key, val in replacements.items():
                 tag = f"{{{{{key}}}}}"
                 if tag in text:
                     text = text.replace(tag, val)
             paragraph.text = text
+
+    # def replace_in_paragraphs(paragraphs):
+    #     for paragraph in paragraphs:
+    #         if not paragraph.text:
+    #             continue
+
+    #         text = paragraph.text
+
+    #         # Insert images if placeholder is found
+    #         for img_tag, image in image_map.items():
+    #             placeholder = f"{{{{{img_tag}}}}}"
+    #             if placeholder in text:
+    #                 paragraph.clear()
+    #                 paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    #                 run = paragraph.add_run()
+    #                 # run.add_picture(image, width=Inches(5))
+    #                 run.add_picture(image, width=Inches(6.79))
+    #                 print(f"✅ Inserted image for: {img_tag}")
+    #                 return  # only one image per paragraph
+
+    #         # Replace text fields
+    #         for key, val in replacements.items():
+    #             tag = f"{{{{{key}}}}}"
+    #             if tag in text:
+    #                 text = text.replace(tag, val)
+    #         paragraph.text = text
 
     # === BODY (text and images) ===
     for paragraph in doc.paragraphs:

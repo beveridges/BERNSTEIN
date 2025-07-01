@@ -41,6 +41,7 @@ from config.constants import DEFAULT_FRECUENCIA_MUESTREO
 
 from utilities.path_utils import base_path
 
+
 import datetime
 import sqlite3
 
@@ -53,11 +54,11 @@ class NewMeasurementDialog(QDialog):
     def __init__(self, parent=None, paciente_id=None, prueba_contador_id=None, paciente_prueba_numero=None, fecha_realizacion=None, edit_mode=False, prueba_data=None):
         super().__init__(parent)
 
-        # ui_path = os.path.join(os.path.dirname(
-        #     __file__), "../uis/NewMeasurementDialog.ui")
+        ui_path = os.path.join(os.path.dirname(
+            __file__), "../uis/NewMeasurementDialog.ui")
 
-        ui_path = os.path.join(base_path, "uis", "NewMeasurementDialog.ui")
-        uic.loadUi(ui_path, self)
+        # ui_path = os.path.join(base_path, "uis", "NewMeasurementDialog.ui")
+        # uic.loadUi(ui_path, self)
 
         uic.loadUi(ui_path, self)
 
@@ -1081,10 +1082,10 @@ class NewMeasurementDialog(QDialog):
             # Mapping full Spanish names to short codes
             tipo_map = {
                 "Mover-Levantar": "ML",
-                "Flexión-Extensión": "FE",
+                "Movimientos Netos": "MN",
             }
             simetria_map = {
-                "Simetría Lateral": "ST",
+                "Simetría Temporal": "ST",
                 "Simetría Bilateral": "SB",
             }
             hombro_map = {
@@ -1225,7 +1226,7 @@ class NewMeasurementDialog(QDialog):
                     added_files += 1
 
                 except Exception as e:
-                    print(f"❌ Error reading {path}: {e}")
+                    print(f"❌ Error de lectura {path}: {e}")
                     continue
 
             self.populate_uploaded_files_table()
@@ -1847,7 +1848,7 @@ class NewMeasurementDialog(QDialog):
             return
 
         from database.db import get_connection
-        conn = get_connection("SQLite")
+        conn = get_connection()
         cursor = conn.cursor()
         cursor.execute("""
             UPDATE Responsables

@@ -661,78 +661,10 @@ class PatientDialog(QDialog):
         prueba_contador_id = self.tableWidgetSeries.item(
             selected_series_row, 0).text()
 
-        print(paciente_id)
-        print(prueba_contador_id)
-
-        # # Create output path
-        # output_dir = os.path.abspath(os.path.join(
-        #     os.path.dirname(__file__), "..", "output"))
-        # os.makedirs(output_dir, exist_ok=True)
-        # output_path = os.path.join(
-        #     output_dir, f"reporte_paciente_{paciente_id}.docx")
-
-        # self.pushButtonGenerateReport.setEnabled(False)
-
-        # try:
-        #     # Step 1: Load MOT data and metadata
-        #     mot_data = extract_mot_files_from_db(int(prueba_contador_id))
-        #     meta = get_prueba_metadata(int(prueba_contador_id))
-        #     replacements = build_report_replacements(meta)
-
-        #     # Step 2: Generate plots to memory buffers
-        #     image_map = {
-        #         "joint_range_hi": BytesIO(),
-        #         "joint_range_hd": BytesIO(),
-        #         "tiempo_permanencia": plot_tiempo_de_permanencia_grid(mot_data),
-        #         "radar_plot_hi": plot_radar_sets_from_mot_data(mot_data, "HI", show_debug=False),
-        #         "radar_plot_hd": plot_radar_sets_from_mot_data(mot_data, "HD", show_debug=False),
-        #         "angle_velocity": plot_angle_velocity_grid(mot_data, show_debug=False),
-        #         "angle_acceleration": plot_angle_acceleration_grid(mot_data, show_debug=False)
-        #     }
-
-        #     plot_all_motions_per_shoulder(
-        #         mot_data, image_map["joint_range_hi"], "HI")
-        #     plot_all_motions_per_shoulder(
-        #         mot_data, image_map["joint_range_hd"], "HD")
-
-        #     # Step 3: Apply to Word template
-        #     template_path = os.path.abspath(os.path.join(
-        #         os.path.dirname(
-        #             __file__), "..", "reports", "templates", "informe_plantilla.docx"
-        #     ))
-
-        #     replace_placeholders(template_path, output_path,
-        #                          replacements, image_map)
-
-        #     QMessageBox.information(self, "Reporte generado",
-        #                             f"Reporte guardado en:\n{output_path}")
-
-        # except Exception as e:
-        #     QMessageBox.critical(self, "Error al generar el reporte", str(e))
-        # finally:
-        #     self.pushButtonGenerateReport.setEnabled(True)
-
-    # def generate_patient_report(self):
-    #     selected_patient_row = self.tableWidgetPatients.currentRow()
-    #     selected_series_row = self.tableWidgetSeries.currentRow()
-
-    #     if selected_patient_row < 0 or selected_series_row < 0:
-    #         QMessageBox.warning(
-    #             self,
-    #             "Selección incompleta",
-    #             "Por favor selecciona un paciente y una serie para generar el reporte."
-    #         )
-    #         return
-
         paciente_id_item = self.tableWidgetPatients.item(
             selected_patient_row, 2)
         prueba_contador_id_item = self.tableWidgetSeries.item(
             selected_series_row, 0)
-
-        # print(f"DEBUG: Selected patient row: {selected_patient_row}")
-        # print(f"DEBUG: Selected series row: {selected_series_row}")
-        # print(f"DEBUG: paciente_id_item: {paciente_id_item}")
-        # print(f"DEBUG: prueba_contador_id_item: {prueba_contador_id_item}")
 
         if not paciente_id_item.text().strip() or not prueba_contador_id_item.text().strip():
             QMessageBox.critical(
@@ -742,19 +674,25 @@ class PatientDialog(QDialog):
         paciente_id = paciente_id_item.text()
         prueba_contador_id = prueba_contador_id_item.text()
 
-        # Now you can pass these to your report generation logic:
-        # db_choice = self.databaseComboBox.currentText()
-
-        # -----------------------------------------------
-        # HARDCODE output path for now
-
-        EXPORT_DIR = base_path('reports/templates')
+        EXPORT_DIR = base_path('test_exports')
         print(EXPORT_DIR)
         output_path = os.path.join(
             EXPORT_DIR, f"reporte_paciente_{paciente_id}.docx")
 
+        # Get simetria and hombro_afectado from the selected row
+        simetria = self.tableWidgetSeries.item(
+            selected_series_row, 5).text().strip().lower()
+        hombro = self.tableWidgetSeries.item(
+            selected_series_row, 6).text().strip().lower()
+
+        # Check if both HI and HD should be plotted
+        include_both_shoulders = (
+            simetria == "simetría bilateral" and hombro == "hombro ambos"
+        )
+
         ReportGenerator.generate(
-            paciente_id, output_path, prueba_contador_id)
+            paciente_id, output_path, prueba_contador_id,
+            include_both_shoulders, hombro_afectado=hombro)
 
         # # Disable the button to prevent multiple clicks
         # self.pushButtonGenerateReport.setEnabled(False)
@@ -848,7 +786,7 @@ class PatientDialog(QDialog):
         confirm = QMessageBox.question(
             self,
             "¿Eliminar pacientes?",
-            f"¿Estás seguro de que deseas eliminar {len(selected_rows)} pacientes y todas sus series?",
+            f"¿Estás seguro de que deseas eliminar {len(selected_rows)} pacientes y todas sus protocolos?",
             QMessageBox.Yes | QMessageBox.No
         )
 
@@ -917,14 +855,14 @@ class PatientDialog(QDialog):
     def delete_selected_series(self):
         selected_items = self.tableWidgetSeries.selectedItems()
         if not selected_items:
-            QMessageBox.warning(self, "Selecciona una o más series",
-                                "Por favor selecciona una o más series para eliminar.")
+            QMessageBox.warning(self, "Selecciona una o más protocolos",
+                                "Por favor selecciona una o más protocolos para eliminar.")
             return
 
         confirm = QMessageBox.question(
             self,
             "Confirmar eliminación",
-            "¿Estás seguro de que deseas eliminar las series seleccionadas? Esta acción no se puede deshacer.",
+            "¿Estás seguro de que deseas eliminar las protocolos seleccionadas? Esta acción no se puede deshacer.",
             QMessageBox.Yes | QMessageBox.No
         )
         if confirm != QMessageBox.Yes:
@@ -969,7 +907,7 @@ class PatientDialog(QDialog):
         self.load_series(paciente_id)
 
         QMessageBox.information(
-            self, "Eliminación completa", f"✅ {len(prueba_ids)} series eliminadas.")
+            self, "Eliminación completa", f"✅ {len(prueba_ids)} protocolos eliminadas.")
 
     # def delete_selected_series(self):
     #     selected_items = self.tableWidgetSeries.selectedItems()
