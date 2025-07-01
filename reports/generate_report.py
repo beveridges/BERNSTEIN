@@ -1,61 +1,54 @@
-# reports/generate_report.py
-
-from reports.doc_report_writer import replace_placeholders
 import os
-import sys
-from database.data_loader import get_column_names_and_data
-from helpers.prueba_helpers import get_prueba_metadata
-from helpers.prueba_helpers import build_report_replacements
-# from .doc_report_writer import replace_placeholders
+from io import BytesIO
+from helpers.prueba_helpers import (
+    get_prueba_metadata,
+    extract_mot_files_from_db,
+    build_report_replacements
+)
+from reports.doc_report_writer import replace_placeholders
+# from reports.plotters.plot_joint_range import plot_all_motions_per_shoulder
+from reports.plotters.plot_tiempo_de_perm import plot_tiempo_de_permanencia_grid
+from reports.plotters.plot_radar_sets import plot_radar_sets_from_mot_data
+from reports.plotters.plot_angle_velocity_sets import plot_angle_velocity_grid
+from reports.plotters.plot_angle_acceleration_grid import plot_angle_acceleration_grid
 
-# try:
-#     from report.doc_report_writer import replace_placeholders
-# except ModuleNotFoundError:
-#     BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-#     if BASE_DIR not in sys.path:
-#         sys.path.insert(0, BASE_DIR)
-
-# BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-# if BASE_DIR not in sys.path:
-#     sys.path.insert(0, BASE_DIR)
-# BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-# if BASE_DIR not in sys.path:
-#     sys.path.insert(0, BASE_DIR)
-#     print("📦 sys.path:", sys.path)
-#     print("📄 importing reports.doc_report_writer")
-
-
-# # Set base path relative to the project root
-BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 TEMPLATE_PATH = os.path.join(
-    BASE_DIR, "reports", "templates", "informe_plantilla.docx")
+    os.path.dirname(__file__), "plantilla_reporte.docx"
+)
 
 
 class ReportGenerator:
     @staticmethod
-    def generate(paciente_id, output_path, prueba_contador_id, db_choice="SQLite"):
-        """
-        Generate a Word report for a patient.
+    def generate(paciente_id, output_path, prueba_contador_id):
+        print(
+            f"📄 Generating report for paciente_id={paciente_id}, prueba_contador_id={prueba_contador_id}")
 
-        Args:
-            paciente_id (int): ID of the patient to report on.
-            output_path (str): Path where the report will be saved.
-            db_choice (str): Either "MySQL" or "SQLite", as selected from UI.
-        """
-
-        # Fetch patient data using the specified DB backend
-        columns, data = get_column_names_and_data(paciente_id, db_choice)
-
-        if not data:
-            raise ValueError(
-                f"❌ No data found for patient ID {paciente_id} using {db_choice}.")
-
-        meta = get_prueba_metadata(prueba_contador_id, db_choice=db_choice)
+        # Step 1: Metadata and replacements
+        meta = get_prueba_metadata(prueba_contador_id)
         replacements = build_report_replacements(meta)
-        # Generate Word report
-        replace_placeholders(TEMPLATE_PATH, output_path, replacements)
-        print(f"✅ Report for patient {paciente_id} saved to: {output_path}")
 
+        # Step 2: Extract .mot data
+        mot_data = extract_mot_files_from_db(prueba_contador_id)
 
-# # # if __name__ == "__main__":
-# #     # main()
+        # Step 3: Create image buffers for each plot
+        buf_hi = BytesIO()
+        buf_hd = BytesIO()
+
+        plot_all_motions_per_shoulder(mot_data, buf_hi, "HI")
+        plot_all_motions_per_shoulder(mot_data, buf_hd, "HD")
+
+        image_map = {
+            "joint_range_hi": buf_hi,
+            "joint_range_hd": buf_hd,
+            "tiempo_permanencia": plot_tiempo_de_permanencia_grid(mot_data),
+            "radar_plot_hi": plot_radar_sets_from_mot_data(mot_data, "HI"),
+            "radar_plot_hd": plot_radar_sets_from_mot_data(mot_data, "HD"),
+            "angle_velocity": plot_angle_velocity_grid(mot_data),
+            "angle_acceleration": plot_angle_acceleration_grid(mot_data),
+        }
+
+        # Step 4: Call replace_placeholders with image map
+        replace_placeholders(TEMPLATE_PATH, output_path,
+                             replacements, image_map)
+
+        print(f"✅ Report generated at: {output_path}")

@@ -43,8 +43,9 @@ class PatientDialog(QDialog):
             self.delete_selected_series)
         self.pushButtonEditSeries.clicked.connect(self.edit_selected_series)
 
-        # self.databaseComboBox.addItems(["MySQL", "SQLite"])
-        # self.databaseComboBox.setCurrentText("SQLite")
+        self.pushButtonEditPatient.clicked.connect(self.edit_selected_patient)
+        self.tableWidgetPatients.cellDoubleClicked.connect(
+            self.edit_selected_patient_from_row)
 
         self.lineEditPatientName.setReadOnly(True)
         self.lineEditCedula.setReadOnly(True)
@@ -54,19 +55,8 @@ class PatientDialog(QDialog):
         self.tableWidgetSeries.setSelectionMode(
             QAbstractItemView.ExtendedSelection)
 
-        # self.tableWidgetSeries.cellDoubleClicked.connect(
-        # self.open_series_from_table)
-
         self.tableWidgetSeries.cellDoubleClicked.connect(
             lambda row, col: self.edit_selected_series())
-
-        # self.tableWidgetSeries.cellDoubleClicked.connect(
-        #     self.on_tableWidgetSeries_cellClicked)
-
-        # self.tableWidgetPatients.setSelectionBehavior(
-        #     QAbstractItemView.SelectRows)
-        # self.tableWidgetPatients.setSelectionMode(
-        #     QAbstractItemView.SingleSelection)
 
         self.tableWidgetPatients.setSelectionMode(
             QAbstractItemView.ExtendedSelection)
@@ -82,65 +72,50 @@ class PatientDialog(QDialog):
         self.tableWidgetSeries.setColumnWidth(0, 120)  # ID
         self.tableWidgetSeries.setColumnWidth(0, 120)  # ID
 
-    # def get_selected_connection(self):
-    #     db_choice = self.databaseComboBox.currentText()
-    #     if db_choice == "MySQL":
-    #         return get_connection(), "mysql"
-    #     else:
-    #         conn = sqlite3.connect("./sqlite/bmcdatabase.db")
-    #         conn.row_factory = sqlite3.Row
-    #         return conn, "sqlite"
+    def edit_selected_patient(self):
+        selected_items = self.tableWidgetPatients.selectedItems()
+        if not selected_items:
+            QMessageBox.warning(self, "Seleccionar paciente",
+                                "Por favor selecciona un paciente para editar.")
+            return
 
-    # def search_patients(self):
-    #     paciente_id = self.lineEditPatientID.text().strip()
+        paciente_id = selected_items[2].text()
+        self.edit_selected_patient_by_id(paciente_id)
 
-    #     if not paciente_id:
-    #         QMessageBox.warning(self, "Input Error",
-    #                             "Please enter a Patient ID.")
-    #         return
+    def edit_selected_patient_by_id(self, paciente_id):
+        # Get full patient data from DB
+        conn = get_connection()
+        conn.row_factory = sqlite3.Row
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT * FROM Pacientes WHERE paciente_id = ?", (paciente_id,))
+        patient_data = cursor.fetchone()
+        conn.close()
 
-    #     # conn, db_type = self.get_selected_connection()
+        if not patient_data:
+            QMessageBox.critical(
+                self, "Error", f"No se encontró el paciente con ID {paciente_id}")
+            return
 
-    #     conn = get_connection()
-    #     cursor = conn.cursor()
+        patient_data = dict(patient_data)
 
-    #     if paciente_id == "*":
-    #         query = """
-    #         SELECT paciente_id, nombre, cedula, fecha_de_nacimiento, creado AS created_at, actualizado AS updated_at
-    #         FROM Pacientes
-    #         ORDER BY paciente_id DESC
-    #         """
-    #         cursor.execute(query)
-    #     else:
-    #         query = """
-    #         SELECT paciente_id, nombre, cedula, fecha_de_nacimiento, creado AS created_at, actualizado AS updated_at
-    #         FROM Pacientes
-    #         WHERE paciente_id = %s
-    #         """
-    #         cursor.execute(query if db_type == "mysql" else query.replace(
-    #             "%s", "?"), (paciente_id,))
+        dialog = NewPatientDialog(
+            self, edit_mode=True, patient_data=patient_data)
+        dialog.paciente_id = paciente_id
 
-    #     results = cursor.fetchall()
-    #     if db_type == "sqlite":
-    #         results = [dict(row) for row in results]
+        if dialog.exec_():
+            self.search_patients()
 
-    #     self.tableWidgetPatients.setRowCount(0)
-    #     self.tableWidgetPatients.horizontalHeader().setVisible(False)
+    def edit_selected_patient_from_row(self, row, column):
+        paciente_id_item = self.tableWidgetPatients.item(
+            row, 2)  # Column 2 = paciente_id
+        if not paciente_id_item:
+            QMessageBox.warning(
+                self, "Error", "No se pudo obtener el ID del paciente.")
+            return
 
-    #     if not results:
-    #         QMessageBox.information(
-    #             self, "No Results", f"No patient found with ID: {paciente_id}")
-    #     else:
-    #         self.load_patients(results)
-    #         self.tableWidgetPatients.horizontalHeader().setVisible(True)
-    #         if paciente_id != "*":
-    #             self.load_patient_by_id(paciente_id)
-    #             self.load_series(paciente_id)
-
-    #     cursor.close()
-    #     conn.close()
-
-    from database.db import get_connection
+        paciente_id = paciente_id_item.text()
+        self.edit_selected_patient_by_id(paciente_id)
 
     def search_patients(self):
         paciente_id = self.lineEditPatientID.text().strip()
@@ -177,7 +152,8 @@ class PatientDialog(QDialog):
 
         if not results:
             QMessageBox.information(
-                self, "No Results", f"No patient found with ID: {paciente_id}")
+                self, "  No hay resultados", f"No se encontró ningún paciente con identificación: {paciente_id}")
+
         else:
             self.load_patients(results)
             self.tableWidgetPatients.horizontalHeader().setVisible(True)
@@ -666,6 +642,7 @@ class PatientDialog(QDialog):
         self.load_series(paciente_id)
 
     def generate_patient_report(self):
+
         selected_patient_row = self.tableWidgetPatients.currentRow()
         selected_series_row = self.tableWidgetSeries.currentRow()
 
@@ -676,6 +653,71 @@ class PatientDialog(QDialog):
                 "Por favor selecciona un paciente y una serie para generar el reporte."
             )
             return
+
+        # paciente_id = self.tableWidgetPatients.item(
+        #     selected_patient_row, 2).text()
+        # prueba_contador_id = self.tableWidgetSeries.item(
+        #     selected_series_row, 0).text()
+
+        # # Create output path
+        # output_dir = os.path.abspath(os.path.join(
+        #     os.path.dirname(__file__), "..", "output"))
+        # os.makedirs(output_dir, exist_ok=True)
+        # output_path = os.path.join(
+        #     output_dir, f"reporte_paciente_{paciente_id}.docx")
+
+        # self.pushButtonGenerateReport.setEnabled(False)
+
+        # try:
+        #     # Step 1: Load MOT data and metadata
+        #     mot_data = extract_mot_files_from_db(int(prueba_contador_id))
+        #     meta = get_prueba_metadata(int(prueba_contador_id))
+        #     replacements = build_report_replacements(meta)
+
+        #     # Step 2: Generate plots to memory buffers
+        #     image_map = {
+        #         "joint_range_hi": BytesIO(),
+        #         "joint_range_hd": BytesIO(),
+        #         "tiempo_permanencia": plot_tiempo_de_permanencia_grid(mot_data),
+        #         "radar_plot_hi": plot_radar_sets_from_mot_data(mot_data, "HI", show_debug=False),
+        #         "radar_plot_hd": plot_radar_sets_from_mot_data(mot_data, "HD", show_debug=False),
+        #         "angle_velocity": plot_angle_velocity_grid(mot_data, show_debug=False),
+        #         "angle_acceleration": plot_angle_acceleration_grid(mot_data, show_debug=False)
+        #     }
+
+        #     plot_all_motions_per_shoulder(
+        #         mot_data, image_map["joint_range_hi"], "HI")
+        #     plot_all_motions_per_shoulder(
+        #         mot_data, image_map["joint_range_hd"], "HD")
+
+        #     # Step 3: Apply to Word template
+        #     template_path = os.path.abspath(os.path.join(
+        #         os.path.dirname(
+        #             __file__), "..", "reports", "templates", "informe_plantilla.docx"
+        #     ))
+
+        #     replace_placeholders(template_path, output_path,
+        #                          replacements, image_map)
+
+        #     QMessageBox.information(self, "Reporte generado",
+        #                             f"Reporte guardado en:\n{output_path}")
+
+        # except Exception as e:
+        #     QMessageBox.critical(self, "Error al generar el reporte", str(e))
+        # finally:
+        #     self.pushButtonGenerateReport.setEnabled(True)
+
+    # def generate_patient_report(self):
+    #     selected_patient_row = self.tableWidgetPatients.currentRow()
+    #     selected_series_row = self.tableWidgetSeries.currentRow()
+
+    #     if selected_patient_row < 0 or selected_series_row < 0:
+    #         QMessageBox.warning(
+    #             self,
+    #             "Selección incompleta",
+    #             "Por favor selecciona un paciente y una serie para generar el reporte."
+    #         )
+    #         return
 
         paciente_id_item = self.tableWidgetPatients.item(
             selected_patient_row, 2)
@@ -697,15 +739,17 @@ class PatientDialog(QDialog):
 
         # Now you can pass these to your report generation logic:
         # db_choice = self.databaseComboBox.currentText()
-        # ReportGenerator.generate(paciente_id, prueba_contador_id, db_choice=db_choice)
+
+        # ReportGenerator.generate(
+        #     paciente_id, prueba_contador_id, db_choice=None)
 
         # # Disable the button to prevent multiple clicks
         # self.pushButtonGenerateReport.setEnabled(False)
 
-        # # Hardcoded for testing
-        # paciente_id = "61"
+        # # # Hardcoded for testing
+        # # paciente_id = "61"
 
-        # db_choice = self.databaseComboBox.currentText()
+        # # db_choice = self.databaseComboBox.currentText()
 
         # # Default save path for testing (saves automatically in /output/)
         # save_dir = os.path.abspath(os.path.join(
@@ -714,13 +758,30 @@ class PatientDialog(QDialog):
         #     "output"
         # ))
 
-        # # ✅ Create output folder if it doesn't exist
+        # # # ✅ Create output folder if it doesn't exist
         # os.makedirs(save_dir, exist_ok=True)
 
         # save_path = os.path.join(
         #     save_dir,
         #     f"reporte_paciente_{paciente_id}.docx"
         # )
+
+        # try:
+        #     ReportGenerator.generate(
+        #         paciente_id, save_path, prueba_contador_id
+        #     )
+        #     QMessageBox.information(
+        #         self, "Reporte generado", f"Reporte guardado en:\n{save_path}"
+        #     )
+        # except Exception as e:
+        #     QMessageBox.critical(
+        #         self, "Error al generar el reporte", str(e)
+        #     )
+        # finally:
+        #     self.pushButtonGenerateReport.setEnabled(True)
+
+        # ReportGenerator.generate(
+        #     paciente_id, save_path, prueba_contador_id)
 
         # # --- OPTIONAL: Allow user to pick save location manually (uncomment to use) ---
         # # from PyQt5.QtWidgets import QFileDialog

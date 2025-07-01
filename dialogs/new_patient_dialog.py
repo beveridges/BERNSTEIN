@@ -15,42 +15,6 @@ DEBUG_MODE = True  # Set to False in production
 SHOW_OVERWRITE_WARNING = True
 
 
-# class NewPatientDialog(QDialog):
-#     def __init__(self, parent=None, edit_mode=False, patient_data=None):
-#         super().__init__(parent)
-
-#         ui_path = os.path.join(os.path.dirname(
-#             __file__), "../uis/NewPatientDialog.ui")
-#         uic.loadUi(ui_path, self)
-
-#         # Load dropdown defaults
-#         self.inputGenero.clear()
-#         self.inputGenero.addItems(GENERO_OPCIONES)
-#         self.inputBarrio.clear()
-#         self.inputBarrio.addItems(BARRIO_OPCIONES)
-#         self.inputComuna.clear()
-#         self.inputComuna.addItems(COMUNA_OPCIONES)
-
-#         # Handle CREATE NEW & EDIT modes
-#         self.edit_mode = edit_mode
-#         self.patient_data = patient_data or {}
-#         if self.edit_mode:
-#             self.populate_fields()
-
-#         # Get database selection from parent dialog
-#         self.selected_db = parent.databaseComboBox.currentText(
-#         ) if parent and hasattr(parent, "databaseComboBox") else "SQLite"
-
-#         if hasattr(self, "btnSimulate"):
-#             if DEBUG_MODE:
-#                 self.btnSimulate.clicked.connect(self.simulate_data)
-#                 self.btnSimulate.setShortcut("Ctrl+R")
-#             else:
-#                 self.btnSimulate.hide()
-
-#         self.btnGuardar.clicked.connect(self.insert_patient)
-#         self.btnCancelar.clicked.connect(self.close)
-
 class NewPatientDialog(QDialog):
     def __init__(self, parent=None, edit_mode=False, patient_data=None):
         super().__init__(parent)
@@ -731,22 +695,56 @@ class NewPatientDialog(QDialog):
                 self, "Error", f"Could not create patient folder:\n{e}")
 
     def populate_fields(self):
-        self.lineEditCedula.setText(self.patient_data.get("cedula", ""))
-        self.lineEditNombre.setText(self.patient_data.get("nombre", ""))
-        self.lineEditApellido1.setText(self.patient_data.get("apellido_1", ""))
-        self.lineEditApellido2.setText(self.patient_data.get("apellido_2", ""))
-        self.inputGenero.setCurrentText(self.patient_data.get("genero", ""))
-        self.lineEditCorreo.setText(self.patient_data.get("correo", ""))
-        self.lineEditDireccion.setText(self.patient_data.get("direccion", ""))
-        self.lineEditMunicipio.setText(self.patient_data.get("municipio", ""))
-        self.lineEditCiudad.setText(self.patient_data.get("ciudad", ""))
-        self.inputBarrio.setCurrentText(self.patient_data.get("barrio", ""))
-        self.inputComuna.setCurrentText(self.patient_data.get("comuna", ""))
-        self.lineEditTelefono.setText(self.patient_data.get("telefono", ""))
+        self.lineEditCedula.setText(str(self.patient_data.get("cedula", "")))
+        self.lineEditNombre.setText(str(self.patient_data.get("nombre", "")))
+        self.lineEditApellido1.setText(
+            str(self.patient_data.get("apellido_1", "")))
+        self.lineEditApellido2.setText(
+            str(self.patient_data.get("apellido_2", "")))
+        self.inputGenero.setCurrentText(
+            str(self.patient_data.get("genero", "")))
+        self.lineEditCorreo.setText(
+            str(self.patient_data.get("correo_electronico", "")))
+        self.lineEditDireccion.setText(
+            str(self.patient_data.get("direccion", "")))
+        self.lineEditMunicipio.setText(
+            str(self.patient_data.get("municipio", "")))
+        self.lineEditCiudad.setText(str(self.patient_data.get("cuidad", "")))
+        self.inputBarrio.setCurrentText(
+            str(self.patient_data.get("barrio", "")))
+        self.inputComuna.setCurrentText(
+            str(self.patient_data.get("comuna", "")))
+        self.lineEditTelefono.setText(
+            str(self.patient_data.get("telefono", "")))
 
-        fecha_str = self.patient_data.get("fecha_nacimiento", "")
+        fecha_str = self.patient_data.get("fecha_de_nacimiento", "")
         if fecha_str:
             self.inputFechaNacimiento.setDate(
                 QDate.fromString(fecha_str, "yyyy-MM-dd"))
 
+        self.checkConsent.setChecked(
+            bool(self.patient_data.get("consentimiento_informado", 0)))
+
         self.paciente_id = self.patient_data.get("paciente_id")
+
+    # def populate_fields(self):
+    #     self.lineEditCedula.setText(self.patient_data.get("cedula", ""))
+    #     self.lineEditNombre.setText(self.patient_data.get("nombre", ""))
+    #     self.lineEditApellido1.setText(self.patient_data.get("apellido_1", ""))
+    #     self.lineEditApellido2.setText(self.patient_data.get("apellido_2", ""))
+    #     self.inputGenero.setCurrentText(self.patient_data.get("genero", ""))
+    #     self.lineEditCorreo.setText(
+    #         self.patient_data.get("correo_electronico", ""))
+    #     self.lineEditDireccion.setText(self.patient_data.get("direccion", ""))
+    #     self.lineEditMunicipio.setText(self.patient_data.get("municipio", ""))
+    #     self.lineEditCiudad.setText(self.patient_data.get("cuidad", ""))
+    #     self.inputBarrio.setCurrentText(self.patient_data.get("barrio", ""))
+    #     self.inputComuna.setCurrentText(self.patient_data.get("comuna", ""))
+    #     self.lineEditTelefono.setText(self.patient_data.get("telefono", ""))
+
+    #     fecha_str = self.patient_data.get("fecha_nacimiento", "")
+    #     if fecha_str:
+    #         self.inputFechaNacimiento.setDate(
+    #             QDate.fromString(fecha_str, "yyyy-MM-dd"))
+
+    #     self.paciente_id = self.patient_data.get("paciente_id")

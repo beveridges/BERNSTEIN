@@ -21,7 +21,7 @@ from io import BytesIO
 
 
 # SETTINGS
-PRUEBA_CONTADOR_ID = 24
+PRUEBA_CONTADOR_ID = 1
 DB_PATH = os.path.join(os.path.dirname(__file__), "sqlite", "bmcdatabase.db")
 EXPORT_DIR = os.path.join(os.path.dirname(__file__), "test_exports")
 os.makedirs(EXPORT_DIR, exist_ok=True)
@@ -232,22 +232,26 @@ def plot_all_motions_per_shoulder(mot_data_list, output_target, shoulder_label):
     plt.close()
 
 
-def generate_report_for_prueba(prueba_contador_id):
-    paciente_id = get_paciente_id_from_prueba(prueba_contador_id)
-    if not paciente_id:
-        print(
-            f"❌ No paciente found for prueba_contador_id={prueba_contador_id}")
-        return
+# def generate_report_for_prueba(prueba_contador_id):
+#     # print("FOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO")
+#     paciente_id = get_paciente_id_from_prueba(prueba_contador_id)
+#     if not paciente_id:
+#         print(
+#             f"❌ No paciente found for prueba_contador_id={prueba_contador_id}")
+#         return
 
-    output_path = os.path.join(
-        EXPORT_DIR, f"reporte_paciente_{paciente_id}.docx")
-    ReportGenerator.generate(paciente_id, output_path,
-                             prueba_contador_id, db_choice="SQLite")
-    print(f"📄 Report generated: {output_path}")
+#     output_path = os.path.join(
+#         EXPORT_DIR, f"reporte_paciente_{paciente_id}.docx")
+#     ReportGenerator.generate(paciente_id, output_path,
+#                              prueba_contador_id, db_choice="SQLite")
+#     print(f"📄 Report generated: {output_path}")
 
 
 # ---- MAIN EXECUTION ----
 if __name__ == "__main__":
+    # this is running the show
+    # - - - - - - - - - - - - - - - - - - - - -
+
     # 1. Extract .mot data
     mot_data = extract_mot_files_from_db(PRUEBA_CONTADOR_ID)
 

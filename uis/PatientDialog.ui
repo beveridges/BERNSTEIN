@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>1223</width>
-    <height>554</height>
+    <height>682</height>
    </rect>
   </property>
   <property name="font">
@@ -261,7 +261,7 @@
         </font>
        </property>
        <property name="text">
-        <string>Create New Patient</string>
+        <string>Crear nuevo paciente</string>
        </property>
       </widget>
      </item>
@@ -273,7 +273,7 @@
         </font>
        </property>
        <property name="text">
-        <string>Edit Patient</string>
+        <string>Editar paciente</string>
        </property>
       </widget>
      </item>
@@ -285,7 +285,7 @@
         </font>
        </property>
        <property name="text">
-        <string>Delete Patient</string>
+        <string>Borrar paciente</string>
        </property>
       </widget>
      </item>
@@ -308,6 +308,49 @@
       </widget>
      </item>
      <item>
+      <widget class="QPushButton" name="pushButtonNewSeries">
+       <property name="font">
+        <font>
+         <pointsize>12</pointsize>
+        </font>
+       </property>
+       <property name="text">
+        <string>Nuevo protocolo</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="pushButtonEditSeries">
+       <property name="font">
+        <font>
+         <pointsize>12</pointsize>
+        </font>
+       </property>
+       <property name="text">
+        <string>Editar protocolo</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="pushButtonDeleteSeries">
+       <property name="font">
+        <font>
+         <pointsize>12</pointsize>
+        </font>
+       </property>
+       <property name="text">
+        <string>Borrar protocolo</string>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="horizontalLayout">
+     <property name="sizeConstraint">
+      <enum>QLayout::SetDefaultConstraint</enum>
+     </property>
+     <item>
       <widget class="QPushButton" name="pushButtonGenerateReport">
        <property name="minimumSize">
         <size>
@@ -321,42 +364,6 @@
       </widget>
      </item>
      <item>
-      <widget class="QPushButton" name="pushButtonNewSeries">
-       <property name="font">
-        <font>
-         <pointsize>12</pointsize>
-        </font>
-       </property>
-       <property name="text">
-        <string>New protocol</string>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QPushButton" name="pushButtonEditSeries">
-       <property name="font">
-        <font>
-         <pointsize>12</pointsize>
-        </font>
-       </property>
-       <property name="text">
-        <string>Edit protocol</string>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QPushButton" name="pushButtonDeleteSeries">
-       <property name="font">
-        <font>
-         <pointsize>12</pointsize>
-        </font>
-       </property>
-       <property name="text">
-        <string>Delete protocol</string>
-       </property>
-      </widget>
-     </item>
-     <item>
       <widget class="QPushButton" name="pushButtonExit">
        <property name="font">
         <font>
@@ -364,7 +371,7 @@
         </font>
        </property>
        <property name="text">
-        <string>Exit</string>
+        <string>Salir</string>
        </property>
       </widget>
      </item>
@@ -382,11 +389,9 @@
   <tabstop>pushButtonEditPatient</tabstop>
   <tabstop>pushButtonDeletePatient</tabstop>
   <tabstop>pushButtonClearPatient</tabstop>
-  <tabstop>pushButtonGenerateReport</tabstop>
   <tabstop>pushButtonNewSeries</tabstop>
   <tabstop>pushButtonEditSeries</tabstop>
   <tabstop>pushButtonDeleteSeries</tabstop>
-  <tabstop>pushButtonExit</tabstop>
   <tabstop>tableWidgetPatients</tabstop>
   <tabstop>tableWidgetSeries</tabstop>
  </tabstops>
