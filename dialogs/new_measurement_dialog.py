@@ -1,3 +1,5 @@
+# casi dialogs/new_measurement_dialog.py
+
 from PyQt5.QtGui import QStandardItemModel, QStandardItem
 from helpers.prueba_helpers import get_all_entidad_contratante, get_all_profesionales_medicos
 import os
@@ -37,6 +39,7 @@ from database.db import get_connection
 from helpers.prueba_helpers import delete_mot_by_resultado_id
 from config.constants import DEFAULT_FRECUENCIA_MUESTREO
 
+from utilities.path_utils import base_path
 
 import datetime
 import sqlite3
@@ -50,12 +53,14 @@ class NewMeasurementDialog(QDialog):
     def __init__(self, parent=None, paciente_id=None, prueba_contador_id=None, paciente_prueba_numero=None, fecha_realizacion=None, edit_mode=False, prueba_data=None):
         super().__init__(parent)
 
-        ui_path = os.path.join(os.path.dirname(
-            __file__), "../uis/NewMeasurementDialog.ui")
+        # ui_path = os.path.join(os.path.dirname(
+        #     __file__), "../uis/NewMeasurementDialog.ui")
+
+        ui_path = os.path.join(base_path, "uis", "NewMeasurementDialog.ui")
         uic.loadUi(ui_path, self)
 
-        self.selected_db = parent.databaseComboBox.currentText(
-        ) if parent and hasattr(parent, "databaseComboBox") else "SQLite"
+        uic.loadUi(ui_path, self)
+
         self.edit_mode = edit_mode
         self.prueba_data = prueba_data
         self.prueba_contador_id = self.prueba_data.get(
@@ -67,25 +72,23 @@ class NewMeasurementDialog(QDialog):
             "Editar medicion" if self.edit_mode else "Nueva medicion")
 
         # Populate dropdowns
-        self.inputTipo.addItems(get_enum_options(
-            "Pruebas", "tipo", db_choice=self.selected_db))
-        self.inputSimetria.addItems(get_enum_options(
-            "Pruebas", "simetria", db_choice=self.selected_db))
-        self.inputHombro.addItems(get_enum_options(
-            "Pruebas", "hombro_afectado", db_choice=self.selected_db))
-        self.load_entidad_contratante_options(keep_selection=self.edit_mode)
+        self.inputTipo.addItems(get_enum_options("Pruebas", "tipo"))
+        self.inputSimetria.addItems(
+            get_enum_options("Pruebas", "simetria"))
+        self.inputHombro.addItems(
+            get_enum_options("Pruebas", "hombro_afectado"))
+        self.load_entidad_contratante_options(
+            keep_selection=self.edit_mode)
 
         if self.edit_mode and self.prueba_data:
             from helpers.prueba_helpers import get_mot_files_for_prueba
-            mot_results = get_mot_files_for_prueba(
-                self.prueba_contador_id, db_choice=self.selected_db)
-
-            self.uploaded_files = []
-            self.uploaded_files = mot_results
+            self.uploaded_files = get_mot_files_for_prueba(
+                self.prueba_contador_id)
             self.populate_uploaded_files_table()
 
             # Fill basic prueba data
-            self.inputPacienteID.setText(str(self.prueba_data["paciente_id"]))
+            self.inputPacienteID.setText(
+                str(self.prueba_data["paciente_id"]))
             self.inputContadorID.setText(
                 str(self.prueba_data["prueba_contador_id"]))
             self.inputNumero.setText(
@@ -113,8 +116,7 @@ class NewMeasurementDialog(QDialog):
                 self.inputContadorID.setText(str(prueba_contador_id))
             else:
                 try:
-                    contador_id = get_next_prueba_contador_id(
-                        db_choice=self.selected_db)
+                    contador_id = get_next_prueba_contador_id()
                     self.inputContadorID.setText(str(contador_id))
                 except:
                     self.inputContadorID.setText("1001")
@@ -122,7 +124,7 @@ class NewMeasurementDialog(QDialog):
             try:
                 if not paciente_prueba_numero:
                     paciente_prueba_numero = get_next_paciente_prueba_numero(
-                        self.inputPacienteID.text(), db_choice=self.selected_db)
+                        self.inputPacienteID.text())
                 self.inputNumero.setText(str(paciente_prueba_numero))
             except:
                 self.inputNumero.setText("1")
@@ -161,13 +163,133 @@ class NewMeasurementDialog(QDialog):
             self.sync_responsable_details)
 
         header = self.tableUploadedFiles.horizontalHeader()
-        # Allow manual or code resizing
         header.setSectionResizeMode(0, QHeaderView.Interactive)
-        # Set fixed width in pixels (adjust as needed)
         self.tableUploadedFiles.setColumnWidth(0, 658)
 
         self.selected_source_type = None
         self.selected_source_id = None
+
+    # def __init__(self, parent=None, paciente_id=None, prueba_contador_id=None, paciente_prueba_numero=None, fecha_realizacion=None, edit_mode=False, prueba_data=None):
+    #     super().__init__(parent)
+
+    #     ui_path = os.path.join(os.path.dirname(
+    #         __file__), "../uis/NewMeasurementDialog.ui")
+    #     uic.loadUi(ui_path, self)
+
+    #     # self.selected_db = parent.databaseComboBox.currentText(
+    #     # ) if parent and hasattr(parent, "databaseComboBox") else "SQLite"
+    #     self.edit_mode = edit_mode
+    #     self.prueba_data = prueba_data
+    #     self.prueba_contador_id = self.prueba_data.get(
+    #         "prueba_contador_id") if self.prueba_data else None
+    #     self.uploaded_files = []
+    #     self.deleted_mots = []
+
+    #     self.setWindowTitle(
+    #         "Editar medicion" if self.edit_mode else "Nueva medicion")
+
+    #     # Populate dropdowns
+    #     self.inputTipo.addItems(get_enum_options(
+    #         "Pruebas", "tipo"))
+    #     self.inputSimetria.addItems(get_enum_options(
+    #         "Pruebas", "simetria"))
+    #     self.inputHombro.addItems(get_enum_options(
+    #         "Pruebas", "hombro_afectado"))
+    #     self.load_entidad_contratante_options(keep_selection=self.edit_mode)
+
+    #     if self.edit_mode and self.prueba_data:
+    #         from helpers.prueba_helpers import get_mot_files_for_prueba
+    #         mot_results = get_mot_files_for_prueba(
+    #             self.prueba_contador_id)
+
+    #         self.uploaded_files = []
+    #         self.uploaded_files = mot_results
+    #         self.populate_uploaded_files_table()
+
+    #         # Fill basic prueba data
+    #         self.inputPacienteID.setText(str(self.prueba_data["paciente_id"]))
+    #         self.inputContadorID.setText(
+    #             str(self.prueba_data["prueba_contador_id"]))
+    #         self.inputNumero.setText(
+    #             str(self.prueba_data["paciente_prueba_numero"]))
+
+    #         dt = QDateTime.fromString(
+    #             self.prueba_data["fecha_realizacion"], "yyyy-MM-dd HH:mm:ss")
+    #         self.inputFecha.setDateTime(dt)
+    #         self.inputTipo.setCurrentText(self.prueba_data["tipo"])
+    #         self.inputSimetria.setCurrentText(self.prueba_data["simetria"])
+    #         self.inputHombro.setCurrentText(
+    #             self.prueba_data["hombro_afectado"])
+
+    #         responsable_id = self.prueba_data.get("responsable_id")
+    #         if responsable_id:
+    #             index = self.comboEntidadID.findText(str(responsable_id))
+    #             if index != -1:
+    #                 self.comboEntidadID.setCurrentIndex(index)
+    #             self._update_fields_for_responsable_id(responsable_id)
+
+    #     else:
+    #         if paciente_id:
+    #             self.inputPacienteID.setText(str(paciente_id))
+    #         if prueba_contador_id:
+    #             self.inputContadorID.setText(str(prueba_contador_id))
+    #         else:
+    #             try:
+    #                 contador_id = get_next_prueba_contador_id(
+    #                     db_choice=self.selected_db)
+    #                 self.inputContadorID.setText(str(contador_id))
+    #             except:
+    #                 self.inputContadorID.setText("1001")
+
+    #         try:
+    #             if not paciente_prueba_numero:
+    #                 paciente_prueba_numero = get_next_paciente_prueba_numero(
+    #                     self.inputPacienteID.text(), db_choice=self.selected_db)
+    #             self.inputNumero.setText(str(paciente_prueba_numero))
+    #         except:
+    #             self.inputNumero.setText("1")
+
+    #         if fecha_realizacion:
+    #             if isinstance(fecha_realizacion, QDateTime):
+    #                 dt = fecha_realizacion
+    #             elif isinstance(fecha_realizacion, QDate):
+    #                 dt = QDateTime(fecha_realizacion, QTime.currentTime())
+    #             else:
+    #                 dt = QDateTime.fromString(
+    #                     fecha_realizacion, "yyyy-MM-dd HH:mm:ss")
+    #             self.inputFecha.setDateTime(dt)
+    #         else:
+    #             self.inputFecha.setDateTime(QDateTime.currentDateTime())
+
+    #     # Connect signals
+    #     self.btnUpload.clicked.connect(self.upload_file)
+    #     self.buttonBox.accepted.connect(self.submit)
+    #     self.buttonBox.rejected.connect(self.reject)
+    #     self.btnGuardarPrueba.clicked.connect(self.submit)
+    #     self.btnCancelar.clicked.connect(self.reject)
+    #     self.btnCerrarPrueba.clicked.connect(self.reject)
+    #     self.pushBorradatos.clicked.connect(self.clear_uploaded_files)
+    #     self.pushButtonBorrar.clicked.connect(self.delete_responsable)
+    #     self.pushButtonGuardarCambios.clicked.connect(
+    #         self.save_responsable_changes)
+    #     self.pushButtonEditar.clicked.connect(self.enable_edit_mode)
+    #     self.tableUploadedFiles.setEditTriggers(
+    #         QAbstractItemView.NoEditTriggers)
+    #     self.comboResponsable.currentIndexChanged.connect(
+    #         self.sync_responsable_details_from_responsable)
+    #     self.comboEntidadID.currentIndexChanged.connect(
+    #         self.sync_responsable_details_from_id)
+    #     self.comboResponsable.currentIndexChanged.connect(
+    #         self.sync_responsable_details)
+
+    #     header = self.tableUploadedFiles.horizontalHeader()
+    #     # Allow manual or code resizing
+    #     header.setSectionResizeMode(0, QHeaderView.Interactive)
+    #     # Set fixed width in pixels (adjust as needed)
+    #     self.tableUploadedFiles.setColumnWidth(0, 658)
+
+    #     self.selected_source_type = None
+    #     self.selected_source_id = None
 
     def submit(self):
         from helpers.prueba_helpers import (
@@ -187,8 +309,7 @@ class NewMeasurementDialog(QDialog):
             # 🔥 delete old Prueba
             delete_prueba_by_id(prueba_contador_id)
         else:
-            prueba_contador_id = get_next_prueba_contador_id(
-                db_choice=self.selected_db)
+            prueba_contador_id = get_next_prueba_contador_id()
 
         # 💾 Prepare data to insert
         paciente_id = self.inputPacienteID.text().strip()
@@ -1001,7 +1122,7 @@ class NewMeasurementDialog(QDialog):
                     "responsable_tipo": self.responsable_tipo,
                 }
 
-                insert_prueba(data, db_choice=self.selected_db)
+                insert_prueba(data)
 
                 # ✅ After inserting, create prueba folder
                 timestamp = datetime.datetime.now().strftime("%Y-%m-%d_%H-%M-%S")

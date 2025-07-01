@@ -4,6 +4,14 @@ import sqlite3
 import os
 import re
 from datetime import datetime
+import pandas as pd
+import io
+import unicodedata
+
+
+import matplotlib.pyplot as plt
+
+from reports.plotters.plot_joint_range import JointRangePlotter
 
 from config.constants import DEFAULT_FRECUENCIA_MUESTREO
 
@@ -649,3 +657,135 @@ def extract_mot_files_from_db(prueba_contador_id):
             print(f"⚠️ Empty BLOB for resultado_id={resultado_id}")
 
     return mot_data
+
+
+def plot_all_motions_per_shoulder(mot_data_list, output_target, shoulder_label):
+    """
+    Create one image for HI or HD with 3 subplots (flex, abd, rot).
+    The image can be saved to disk or to a BytesIO buffer.
+    """
+    motion_map = {
+        "HI": {"flex": "arm_flex_l", "abd": "arm_add_l", "rot": "arm_rot_l"},
+        "HD": {"flex": "arm_flex_r", "abd": "arm_add_r", "rot": "arm_rot_r"},
+    }
+
+    config_keys = {
+        "flex": "flexion_extension",
+        "abd": "abduccion_aduccion",
+        "rot": "rotacion_interna_externa"
+    }
+
+    plot_labels = {
+        "flex": "Flexión/Extensión",
+        "abd": "Abducción/Aducción",
+        "rot": "Rotación Interna/Externa"
+    }
+
+    color_palettes = {
+        "HI": {1: "#ff9999", 2: "#cc0000", 3: "#990000"},  # 3 reds
+        "HD": {1: "#99ccff", 2: "#3366cc", 3: "#003366"}   # 3 blues
+    }
+    set_colors = color_palettes.get(shoulder_label.upper(), {
+                                    1: "gray", 2: "gray", 3: "gray"})
+
+    arrow_labels = {
+        "flex": [("(+) Flexión", "up"), ("(–) Extensión", "down")],
+        "abd":  [("(+) Abducción", "up"), ("(–) Aducción", "down")],
+        "rot":  [("(+) Rotación Externa", "up"), ("(–) Rotación Interna", "down")]
+    }
+
+    # Set figure size to match Word image space (≈ 17.25cm x 21.63cm)
+    fig, axes = plt.subplots(3, 1, figsize=(6.57, 8.26))
+
+    for idx, motion_type in enumerate(["flex", "abd", "rot"]):
+        ax = axes[idx]
+        plot_label = plot_labels[motion_type]
+        column = motion_map[shoulder_label][motion_type]
+
+        plotter = JointRangePlotter(config_keys[motion_type])
+        zones = plotter.config.get("zones", [])
+        ax.set_title(f"{shoulder_label} - {plot_label}")
+
+        # Draw background zones and determine Y-axis limits
+        y_min = float('inf')
+        y_max = float('-inf')
+        for start, end, color, _ in zones:
+            ax.axhspan(start, end, facecolor=color, alpha=0.2)
+            y_min = min(y_min, start)
+            y_max = max(y_max, end)
+        ax.set_ylim(y_min, y_max)
+
+        # Collect all matching entries for this motion type
+        motion_entries = [
+            entry for entry in mot_data_list if entry["ejercicio"] == motion_type]
+
+        for set_index, entry in enumerate(motion_entries):
+            df = entry["data"]
+            if column in df.columns:
+                df["time"] = df["time"] - df["time"].iloc[0]
+                ax.plot(df["time"], df[column],
+                        label=f"Set {set_index + 1}",
+                        color=set_colors.get(set_index + 1, "black"))
+            else:
+                print(
+                    f"⚠️ Missing column '{column}' in resultado_id={entry.get('resultado_id')}")
+
+        ax.set_ylabel("Ángulo (°)")
+
+        # Ensure axis limits are ready
+        ax.set_ylim(y_min, y_max)
+        ax.set_xlim(auto=True)
+
+        # Calculate centered arrow positions
+        y_mid = (y_min + y_max) / 2
+        y_range = y_max - y_min
+        xlim = ax.get_xlim()
+        x_center = (xlim[0] + xlim[1]) / 2
+        x_arrow = x_center
+        x_text = x_center + (xlim[1] - xlim[0]) * \
+            0.015  # small right offset for label
+
+        # Add centered vertical arrows and labels
+        for label_text, direction in arrow_labels[motion_type]:
+            if direction == "up":
+                y_pos = y_mid + y_range * 0.05
+                dy = y_range * 0.25  # ⬆️ longer arrow
+            else:
+                y_pos = y_mid - y_range * 0.05
+                dy = -y_range * 0.25
+
+            # Draw arrow
+            ax.annotate(
+                "", xy=(x_arrow, y_pos + dy), xytext=(x_arrow, y_pos),
+                arrowprops=dict(arrowstyle="->", color="gray", lw=1.8)
+            )
+
+            # Add label to the side
+            ax.text(x_text, y_pos + dy / 2, label_text,
+                    va="center", ha="left", fontsize=9, color="gray")
+
+        ax.grid(True)
+
+        handles, labels = ax.get_legend_handles_labels()
+        if handles:
+            ax.legend(handles, labels, loc="upper right")
+
+    axes[-1].set_xlabel("Tiempo (s)")
+    handles, labels = axes[0].get_legend_handles_labels()
+    if handles:
+        axes[0].legend(handles, labels, loc="upper right")
+
+    plt.tight_layout()
+
+    if hasattr(output_target, "write"):
+        fig.savefig(output_target, format="png", dpi=300, bbox_inches='tight')
+        output_target.seek(0)
+    else:
+        fig.savefig(output_target, dpi=300, bbox_inches='tight')
+        print(f"✅ Saved plot to {output_target}")
+
+    plt.close()
+
+
+def normalize_string(s):
+    return unicodedata.normalize('NFKD', s).encode('ASCII', 'ignore').decode('utf-8').lower().replace(" ", "").replace("/", "")

@@ -3,11 +3,16 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import os
 import sqlite3
-from reports.generate_report import ReportGenerator
+# from reports.generate_report import ReportGenerator
+
 from reports.plotters.plot_joint_range import JointRangePlotter
 
 from helpers.prueba_helpers import get_prueba_metadata, build_report_replacements
+
+
 from reports.doc_report_writer import replace_placeholders
+
+
 from reports.plotters.plot_tiempo_de_perm import plot_tiempo_de_permanencia_grid
 from reports.plotters.plot_radar_sets import plot_radar_sets_from_mot_data
 from reports.plotters.plot_angle_velocity_sets import plot_angle_velocity_grid

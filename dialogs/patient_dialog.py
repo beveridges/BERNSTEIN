@@ -19,6 +19,8 @@ from dialogs.new_patient_dialog import NewPatientDialog
 from dialogs.new_measurement_dialog import NewMeasurementDialog
 from reports.generate_report import ReportGenerator
 
+from utilities.path_utils import base_path
+
 
 class PatientDialog(QDialog):
     def __init__(self, parent=None):
@@ -654,10 +656,13 @@ class PatientDialog(QDialog):
             )
             return
 
-        # paciente_id = self.tableWidgetPatients.item(
-        #     selected_patient_row, 2).text()
-        # prueba_contador_id = self.tableWidgetSeries.item(
-        #     selected_series_row, 0).text()
+        paciente_id = self.tableWidgetPatients.item(
+            selected_patient_row, 2).text()
+        prueba_contador_id = self.tableWidgetSeries.item(
+            selected_series_row, 0).text()
+
+        print(paciente_id)
+        print(prueba_contador_id)
 
         # # Create output path
         # output_dir = os.path.abspath(os.path.join(
@@ -740,8 +745,16 @@ class PatientDialog(QDialog):
         # Now you can pass these to your report generation logic:
         # db_choice = self.databaseComboBox.currentText()
 
-        # ReportGenerator.generate(
-        #     paciente_id, prueba_contador_id, db_choice=None)
+        # -----------------------------------------------
+        # HARDCODE output path for now
+
+        EXPORT_DIR = base_path('reports/templates')
+        print(EXPORT_DIR)
+        output_path = os.path.join(
+            EXPORT_DIR, f"reporte_paciente_{paciente_id}.docx")
+
+        ReportGenerator.generate(
+            paciente_id, output_path, prueba_contador_id)
 
         # # Disable the button to prevent multiple clicks
         # self.pushButtonGenerateReport.setEnabled(False)
