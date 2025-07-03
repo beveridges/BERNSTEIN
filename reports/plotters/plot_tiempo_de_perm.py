@@ -1,7 +1,7 @@
+# Casi #/reports/plotters/plot_tiempo_de_perm.py
 
+from io import BytesIO
 import matplotlib.pyplot as plt
-import io
-import re
 from reports.plotters.plot_joint_range import JointRangePlotter
 
 
@@ -40,8 +40,7 @@ def extract_sets_per_motion(mot_data, shoulder):
     return sets_by_motion
 
 
-def plot_tiempo_de_permanencia_grid(mot_data, show_debug=False):
-    buf = io.BytesIO()
+def plot_tiempo_de_permanencia_grid(mot_data, hombro="ambos", show_debug=False):
     fig, axes = plt.subplots(3, 2, figsize=(6.79, 8.53), squeeze=False)
 
     motion_types = ["flex", "abd", "rot"]
@@ -104,10 +103,5 @@ def plot_tiempo_de_permanencia_grid(mot_data, show_debug=False):
             ax.legend(fontsize=6, loc="upper right")
 
     plt.tight_layout()
-    if show_debug:
-        plt.show()
-    # else:
-    plt.savefig(buf, format="png", dpi=300)
-    plt.close()
-    buf.seek(0)
-    return buf
+
+    return fig

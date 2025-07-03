@@ -4,13 +4,15 @@ import numpy as np
 import pandas as pd
 from io import BytesIO
 
+
 def compute_velocity(df, column, time_col="time"):
     displacement = df[column].to_numpy()
     time = df[time_col].to_numpy()
     velocity = np.gradient(displacement, time)
     return displacement, velocity
 
-def plot_angle_velocity_grid(mot_data, show_debug=False):
+
+def plot_angle_velocity_grid(mot_data, hombro="ambos", show_debug=False):
     angle_columns = {
         "HI": {
             "flex": "arm_flex_l",
@@ -52,7 +54,8 @@ def plot_angle_velocity_grid(mot_data, show_debug=False):
                 df = entry["data"]
                 colname = angle_columns[side][ejercicio]
                 angle, velocity = compute_velocity(df, colname)
-                ax.plot(angle, velocity, color=color_set[i], linewidth=2, label=f"Set {i+1}")
+                ax.plot(angle, velocity,
+                        color=color_set[i], linewidth=2, label=f"Set {i+1}")
 
             ax.set_title(f"{side} - {title_labels[ejercicio]}", fontsize=12)
             ax.set_xlabel("Ángulo (°)")
@@ -64,10 +67,13 @@ def plot_angle_velocity_grid(mot_data, show_debug=False):
 
     if show_debug:
         plt.show()
-        return None
 
-    buf = BytesIO()
-    fig.savefig(buf, format='png', dpi=300, bbox_inches='tight')
-    buf.seek(0)
-    plt.close(fig)
-    return buf
+    return fig
+
+    # return None
+    # else:
+    #     buf = BytesIO()
+    #     fig.savefig(buf, format='png', dpi=300, bbox_inches='tight')
+    #     buf.seek(0)
+    #     plt.close(fig)
+    #     return buf

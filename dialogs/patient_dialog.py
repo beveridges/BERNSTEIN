@@ -694,86 +694,6 @@ class PatientDialog(QDialog):
             paciente_id, output_path, prueba_contador_id,
             include_both_shoulders, hombro_afectado=hombro)
 
-        # # Disable the button to prevent multiple clicks
-        # self.pushButtonGenerateReport.setEnabled(False)
-
-        # # # Hardcoded for testing
-        # # paciente_id = "61"
-
-        # # db_choice = self.databaseComboBox.currentText()
-
-        # # Default save path for testing (saves automatically in /output/)
-        # save_dir = os.path.abspath(os.path.join(
-        #     os.path.dirname(__file__),
-        #     "..",
-        #     "output"
-        # ))
-
-        # # # ✅ Create output folder if it doesn't exist
-        # os.makedirs(save_dir, exist_ok=True)
-
-        # save_path = os.path.join(
-        #     save_dir,
-        #     f"reporte_paciente_{paciente_id}.docx"
-        # )
-
-        # try:
-        #     ReportGenerator.generate(
-        #         paciente_id, save_path, prueba_contador_id
-        #     )
-        #     QMessageBox.information(
-        #         self, "Reporte generado", f"Reporte guardado en:\n{save_path}"
-        #     )
-        # except Exception as e:
-        #     QMessageBox.critical(
-        #         self, "Error al generar el reporte", str(e)
-        #     )
-        # finally:
-        #     self.pushButtonGenerateReport.setEnabled(True)
-
-        # ReportGenerator.generate(
-        #     paciente_id, save_path, prueba_contador_id)
-
-        # # --- OPTIONAL: Allow user to pick save location manually (uncomment to use) ---
-        # # from PyQt5.QtWidgets import QFileDialog
-        # # options = QFileDialog.Options()
-        # # file_path, _ = QFileDialog.getSaveFileName(
-        # #     self,
-        # #     "Save Report As",
-        # #     save_path,  # default filename
-        # #     "Word Documents (*.docx);;All Files (*)",
-        # #     options=options
-        # # )
-        # # if file_path:
-        # #     save_path = file_path
-        # # else:
-        # #     self.pushButtonGenerateReport.setEnabled(True)
-        # #     return  # User cancelled save dialog
-
-        # try:
-        #     ReportGenerator.generate(
-        #         paciente_id, save_path, db_choice=db_choice
-        #     )
-        #     QMessageBox.information(
-        #         self, "Report Generated", f"Report saved to:\n{save_path}"
-        #     )
-
-        #     # --- OPTIONAL: Open the file automatically after creation ---
-        #     try:
-        #         import subprocess
-        #         subprocess.Popen(['start', '', save_path], shell=True)
-        #     except Exception as open_err:
-        #         print(f"Could not open the file automatically: {open_err}")
-
-        # except Exception as e:
-        #     QMessageBox.critical(
-        #         self, "Error Generating Report", str(e)
-        #     )
-
-        # finally:
-        #     # Always re-enable the button even if error happens
-        #     self.pushButtonGenerateReport.setEnabled(True)
-
     def delete_selected_patient(self):
         selected_rows = sorted(set(
             index.row() for index in self.tableWidgetPatients.selectedIndexes()), reverse=True)
@@ -1024,7 +944,7 @@ class PatientDialog(QDialog):
             "responsable_id": responsable_id
         }
 
-        print("Opening edit dialog with prueba_data:", prueba_data)
+        # print("Opening edit dialog with prueba_data:", prueba_data)
 
         dialog = NewMeasurementDialog(
             self, edit_mode=True, prueba_data=prueba_data)

@@ -2429,7 +2429,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
 
             self.setWindowFlag(Qt.WindowMaximizeButtonHint)
             self.setWindowFlag(Qt.WindowMinimizeButtonHint)
-            # self.showMaximized()  # DEBUG
+            #   # DEBUG
             # self.ui.limits.setVisible(False)
 
             self.workingTitleText = FRIENDLYVERSIONNAME

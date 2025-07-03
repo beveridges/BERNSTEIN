@@ -138,10 +138,13 @@ def plot_radar_sets_from_mot_data(mot_data, shoulder_label="HI", show_debug=Fals
 
     if show_debug:
         plt.show()
-        return None
 
-    buf = BytesIO()
-    fig.savefig(buf, format='png', dpi=300, bbox_inches='tight')
-    buf.seek(0)
-    plt.close(fig)
-    return buf
+    return fig
+
+    #     return None
+
+    # buf = BytesIO()
+    # fig.savefig(buf, format='png', dpi=300, bbox_inches='tight')
+    # buf.seek(0)
+    # plt.close(fig)
+    # return buf

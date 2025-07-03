@@ -1,6 +1,7 @@
 # plotting/joint_range_plotter.py
+
+from io import BytesIO
 import matplotlib.pyplot as plt
-import io
 
 
 class JointRangePlotter:
