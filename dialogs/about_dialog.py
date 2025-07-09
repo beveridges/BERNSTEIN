@@ -1,23 +1,26 @@
+# /dialogs/about_dialog.py
+import os
 from PyQt5.QtWidgets import QDialog
 from PyQt5 import uic
-from PyQt5.QtGui import QPixmap
+from PyQt5.QtGui import QPixmap, QIcon
 from PyQt5.QtCore import Qt
-import os
 
-# Optional: import your version variables
-from utilities.version_info import GITREVHEAD, BUILDNUMBER, VERSIONNUMBER, VERSIONNAME
+# -- CUSTOM ---------------------
+from utilities.path_utils import resource_path
 from utilities.path_utils import base_path
+from utilities.version_info import GITREVHEAD, BUILDNUMBER, VERSIONNUMBER, VERSIONNAME
 
 
 class AboutDialog(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
 
-        ui_path = os.path.join(os.path.dirname(
-            __file__), "../uis/AboutDialog.ui")
+        ui_path = os.path.join(base_path("uis", "AboutDialog.ui"))
         uic.loadUi(ui_path, self)
 
-        logo_path = base_path('resources/icons', 'img_about.png')
+        self.setWindowIcon(QIcon(resource_path('icons', 'icn_b.png')))
+        logo_path = resource_path('icons', 'img_about.png')
+
         if os.path.exists(logo_path):
             pixmap = QPixmap(logo_path)
             scaled = pixmap.scaled(

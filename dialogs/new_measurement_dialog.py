@@ -11,14 +11,10 @@ from PyQt5.QtCore import QTimer
 from PyQt5.QtWidgets import QAbstractItemView, QTableWidgetItem, QCheckBox, QWidget, QHBoxLayout
 from PyQt5.QtWidgets import QSizePolicy
 from PyQt5.QtWidgets import QHeaderView
-from PyQt5.QtGui import QFont
+from PyQt5.QtGui import QFont, QIcon
 from PyQt5.QtWidgets import QMessageBox
 
 from PyQt5.QtCore import Qt
-# from PyQt5.QtWidgets import QAbstractItemView, QTableWidgetItem, QCheckBox, QWidget, QHBoxLayout
-# from PyQt5.QtGui import QStandardItemModel, QStandardItem
-# from PyQt5.QtCore import Qt
-
 
 from helpers.prueba_helpers import (
     get_next_prueba_contador_id,
@@ -33,20 +29,15 @@ from helpers.prueba_helpers import get_next_prueba_contador_id
 from helpers.prueba_helpers import insert_mot_results
 from helpers.prueba_helpers import get_all_entidad_contratante
 from helpers.prueba_helpers import get_medico_entidad_combo_options
-
 from database.db import get_connection
-# from helpers.prueba_helpers import delete_mot_by_path
 from helpers.prueba_helpers import delete_mot_by_resultado_id
 from config.constants import DEFAULT_FRECUENCIA_MUESTREO
-
 from utilities.path_utils import base_path
-
-
 import datetime
 import sqlite3
 
-
-# from helpers.prueba_helpers import delete_prueba_by_id
+from utilities.path_utils import base_path
+from utilities.path_utils import resource_path
 
 
 class NewMeasurementDialog(QDialog):
@@ -56,11 +47,9 @@ class NewMeasurementDialog(QDialog):
 
         ui_path = os.path.join(os.path.dirname(
             __file__), "../uis/NewMeasurementDialog.ui")
-
-        # ui_path = os.path.join(base_path, "uis", "NewMeasurementDialog.ui")
-        # uic.loadUi(ui_path, self)
-
         uic.loadUi(ui_path, self)
+        self.setWindowIcon(
+            QIcon(resource_path('icons', 'icn_patient_file.png')))
 
         self.edit_mode = edit_mode
         self.prueba_data = prueba_data

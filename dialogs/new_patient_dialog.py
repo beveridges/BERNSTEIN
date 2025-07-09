@@ -1,15 +1,19 @@
-from PyQt5.QtGui import QFont
-import random
+# from datetime import date, timedelta
+import os
+# from PyQt5.QtGui import QFont
 from PyQt5.QtCore import QDate
 from PyQt5 import uic
+from PyQt5.QtGui import QIcon
 from PyQt5.QtWidgets import QDialog, QMessageBox
-import os
-from random import choice, randint
-from datetime import date, timedelta
+# import random
+# from random import choice, randint
 import sqlite3
 
 
 from utilities.new_patient_dropdown_info import GENERO_OPCIONES, BARRIO_OPCIONES, COMUNA_OPCIONES
+from utilities.path_utils import resource_path
+from utilities.path_utils import base_path
+
 
 DEBUG_MODE = True  # Set to False in production
 SHOW_OVERWRITE_WARNING = True
@@ -19,9 +23,10 @@ class NewPatientDialog(QDialog):
     def __init__(self, parent=None, edit_mode=False, patient_data=None):
         super().__init__(parent)
 
-        ui_path = os.path.join(os.path.dirname(
-            __file__), "../uis/NewPatientDialog.ui")
+        ui_path = os.path.join(base_path("uis", "NewPatientDialog.ui"))
         uic.loadUi(ui_path, self)
+        self.setWindowIcon(
+            QIcon(resource_path('icons', 'icn_add_patient.png')))
 
         # Get database selection from parent dialog
         self.selected_db = parent.databaseComboBox.currentText(

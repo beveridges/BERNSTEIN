@@ -11,13 +11,17 @@ from utilities.workers import Worker
 from opensense.opensense_calibrate_model import opensense_calibrate_model
 # from opensense.opensense_orientation_tracking import opensense_orientation_tracking
 
+from utilities.path_utils import base_path
+from utilities.path_utils import resource_path
+
 
 class InputDialogONECLICK(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
-        uic.loadUi(os.path.join(os.path.dirname(__file__),
-                   "../uis/OneClickDialog.ui"), self)
-        self.setWindowIcon(QIcon('./resources/images/dot.png'))
+
+        ui_path = os.path.join(base_path("uis", "OneClickDialog.ui"))
+        uic.loadUi(ui_path, self)
+        self.setWindowIcon(QIcon(resource_path('icons', 'icn_dot.png')))
 
         self.prnt_thrdpl = getattr(parent, "threadpool", None)
         self.model_name_path = None

@@ -2,19 +2,23 @@ import os
 import logging
 from PyQt5.QtWidgets import QDialog, QFileDialog, QMessageBox
 from PyQt5 import uic
+from PyQt5.QtGui import QIcon
 import pandas as pd
 
 from opensense.opensense_calibrate_model import opensense_calibrate_model
 from utilities.workers import Worker
+
+from utilities.path_utils import resource_path
+from utilities.path_utils import base_path
 
 
 class ImuPositioningDialog(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
 
-        # Load the UI
-        uic.loadUi(os.path.join(os.path.dirname(__file__),
-                   "../uis/IMUPositioningDialog.ui"), self)
+        ui_path = os.path.join(base_path("uis", "IMUPositioningDialog.ui"))
+        uic.loadUi(ui_path, self)
+        self.setWindowIcon(QIcon(resource_path('icons', 'icn_dot.png')))
 
         # Populate dropdowns and set default values
         self.comboBoxAxis.addItems(["x", "y", "z", "-x", "-y", "-z"])

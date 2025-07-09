@@ -42,7 +42,7 @@ class JointRangePlotter:
 
     def generate_plot(self, values):
         """Generate the joint angle plot and return a PNG buffer."""
-        buf = io.BytesIO()
+        buf = BytesIO()
         plt.figure(figsize=(7, 3))
 
         # Angular background zones

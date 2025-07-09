@@ -8,17 +8,18 @@ import os
 from PyQt5.QtWidgets import (
     QDialog, QTableWidgetItem, QCheckBox, QWidget, QHBoxLayout, QMessageBox, QAbstractItemView
 )
-from PyQt5.QtWidgets import QComboBox
-from PyQt5.QtCore import Qt, QDate
-from PyQt5.QtCore import QDateTime
+# from PyQt5.QtWidgets import QComboBox
+from PyQt5.QtCore import QDate, QDateTime
+from PyQt5.QtGui import QIcon
 from PyQt5 import uic
 
+# -- CUSTOM ---------------------
 from database.data_loader import get_column_names_and_data
 from database.db import get_connection
 from dialogs.new_patient_dialog import NewPatientDialog
 from dialogs.new_measurement_dialog import NewMeasurementDialog
 from reports.generate_report import ReportGenerator
-
+from utilities.path_utils import resource_path
 from utilities.path_utils import base_path
 
 
@@ -26,9 +27,9 @@ class PatientDialog(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
 
-        ui_path = os.path.join(os.path.dirname(
-            __file__), "../uis/PatientDialog.ui")
+        ui_path = os.path.join(base_path("uis", "PatientDialog.ui"))
         uic.loadUi(ui_path, self)
+        self.setWindowIcon(QIcon(resource_path('icons', 'icn_patient.png')))
 
         self.pushButtonExit.clicked.connect(self.close)
         self.pushButtonSearch.clicked.connect(self.search_patients)
@@ -192,57 +193,6 @@ class PatientDialog(QDialog):
                 row, 4, QTableWidgetItem(str(patient["created_at"])))
             self.tableWidgetPatients.setItem(
                 row, 5, QTableWidgetItem(str(patient["updated_at"])))
-
-        # self.tableWidgetPatients.resizeColumnsToContents()
-
-    # def load_patient_by_id(self, paciente_id):
-    #     # conn, db_type = self.get_selected_connection()
-
-    #     conn = get_connection()
-    #     cursor = conn.cursor()
-
-    #     query = """
-    #     SELECT nombre, cedula, fecha_de_nacimiento
-    #     FROM Pacientes
-    #     WHERE paciente_id = %s
-    #     """
-    #     cursor.execute(query if db_type == "mysql" else query.replace(
-    #         "%s", "?"), (paciente_id,))
-    #     result = cursor.fetchone()
-
-    #     if db_type == "sqlite" and result:
-    #         result = dict(result)
-
-    #     if result:
-    #         self.lineEditPatientName.setText(result["nombre"])
-    #         self.lineEditCedula.setText(str(result["cedula"]))
-
-    #         fecha_valor = result["fecha_de_nacimiento"]
-
-    #         if fecha_valor:
-    #             if isinstance(fecha_valor, (str, bytes)):
-    #                 # SQLite: 'YYYY-MM-DD' as a string
-    #                 parts = fecha_valor.split("-")
-    #                 if len(parts) == 3:
-    #                     year, month, day = map(int, parts)
-    #                     self.lineEditFechaNacimiento.setDate(
-    #                         QDate(year, month, day))
-    #             else:
-    #                 # MySQL: datetime.date object
-    #                 self.lineEditFechaNacimiento.setDate(QDate(
-    #                     fecha_valor.year,
-    #                     fecha_valor.month,
-    #                     fecha_valor.day
-    #                 ))
-    #         else:
-    #             self.lineEditFechaNacimiento.clear()
-
-    #     cursor.close()
-    #     conn.close()
-
-    from database.db import get_connection
-    import sqlite3
-    from PyQt5.QtCore import QDate
 
     def load_patient_by_id(self, paciente_id):
         conn = get_connection()
@@ -706,7 +656,7 @@ class PatientDialog(QDialog):
         confirm = QMessageBox.question(
             self,
             "¿Eliminar pacientes?",
-            f"¿Estás seguro de que deseas eliminar {len(selected_rows)} pacientes y todas sus protocolos?",
+            f"¿Estás seguro de que deseas eliminar {len(selected_rows)} pacientes y todas sus sesiones?",
             QMessageBox.Yes | QMessageBox.No
         )
 
@@ -775,8 +725,8 @@ class PatientDialog(QDialog):
     def delete_selected_series(self):
         selected_items = self.tableWidgetSeries.selectedItems()
         if not selected_items:
-            QMessageBox.warning(self, "Selecciona una o más protocolos",
-                                "Por favor selecciona una o más protocolos para eliminar.")
+            QMessageBox.warning(self, "Selecciona una o más sesiones",
+                                "Por favor selecciona una o más sesiones para eliminar.")
             return
 
         confirm = QMessageBox.question(
@@ -827,7 +777,7 @@ class PatientDialog(QDialog):
         self.load_series(paciente_id)
 
         QMessageBox.information(
-            self, "Eliminación completa", f"✅ {len(prueba_ids)} protocolos eliminadas.")
+            self, "Eliminación completa", f"✅ {len(prueba_ids)} sesiones eliminadas.")
 
     # def delete_selected_series(self):
     #     selected_items = self.tableWidgetSeries.selectedItems()

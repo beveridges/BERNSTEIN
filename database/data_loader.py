@@ -1,7 +1,7 @@
 
 import sqlite3
 import os
-import mysql.connector
+# import mysql.connector
 # from database.db import DB_PATH
 
 DB_PATH = os.path.join(os.path.dirname(__file__), "../sqlite/bmcdatabase.db")

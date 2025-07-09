@@ -1,8 +1,10 @@
 # /reports/generate_report.py
+
+from io import BytesIO
 import os
 import subprocess
 import sys
-from io import BytesIO
+
 
 # -- CUSTOM ---------------------
 from helpers.prueba_helpers import (
@@ -11,17 +13,20 @@ from helpers.prueba_helpers import (
     build_report_replacements,
     plot_all_motions_per_shoulder
 )
+# from reports.plotters.plot_angle_acceleration_grid import plot_angle_acceleration_grid
+# from reports.plotters.plot_angle_velocity_sets import plot_angle_velocity_grid
+# from reports.plotters.plot_radar_sets import plot_radar_sets_from_mot_data
+# from reports.plotters.plot_tiempo_de_perm import plot_tiempo_de_permanencia_grid
 from reports.doc_report_writer import replace_placeholders
-from reports.plotters.plot_tiempo_de_perm import plot_tiempo_de_permanencia_grid
-from reports.plotters.plot_radar_sets import plot_radar_sets_from_mot_data
-from reports.plotters.plot_angle_velocity_sets import plot_angle_velocity_grid
-from reports.plotters.plot_angle_acceleration_grid import plot_angle_acceleration_grid
 from utilities.path_utils import base_path
+
 
 TEMPLATE_PATH = base_path('reports/templates', "informe_plantilla.docx")
 
 
 class ReportGenerator:
+    pass
+
     @staticmethod
     def generate(paciente_id, output_path, prueba_contador_id, include_both_shoulders=False, hombro_afectado=None):
         print(

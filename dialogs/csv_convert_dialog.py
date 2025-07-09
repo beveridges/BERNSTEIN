@@ -1,39 +1,42 @@
-from PyQt5.QtWidgets import QDialog, QFileDialog
-from PyQt5 import uic, QtGui
-import pandas as pd
-import numpy as np
+# /dialogs/csv_convert_dialog.py
 import math
+import numpy as np
 import os
+from PyQt5.QtWidgets import QDialog, QFileDialog, QListWidgetItem
+from PyQt5 import uic
+from PyQt5.QtGui import QIcon
+import pandas as pd
 
-GLOBAL_BUTTON_STYLE = "font-size: 10pt; padding: 5px;"
+# -- CUSTOM ---------------------
+from utilities.path_utils import resource_path
+from utilities.path_utils import base_path
 
 
 class CsvConvertDialog(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
 
-        ui_path = os.path.join(os.path.dirname(
-            __file__), "../uis/CsvConvertDialog.ui")
+        ui_path = os.path.join(base_path("uis", "CsvConvertDialog.ui"))
         uic.loadUi(ui_path, self)
+        self.setWindowIcon(QIcon(resource_path('icons', 'dot.png')))
 
         self.paths = []
         self.minRows = None
         self.minRecordingLengthSecs = None
 
-        self.setWindowIcon(QtGui.QIcon('./resources/images/dot.png'))
-
         # Connect buttons
         self.btnSelectFiles.clicked.connect(lambda: self.select_files("*.csv"))
         self.btnClose.clicked.connect(self.close)
-        self.btnRunSave.clicked.connect(self.execute_and_save)  # Combined button
-
+        self.btnRunSave.clicked.connect(
+            self.execute_and_save)  # Combined button
 
     def select_files(self, file_extension):
         # Try once: attempt with preferred start directory
-        preferred_dirs = [
-            "C:/Users/Scott/Dropbox/__PROJECTS__/BERNSTEIN/data/Still/",
-            "./datos/"
-        ]
+        # preferred_dirs = [
+        #     "C:/Users/Scott/Dropbox/__PROJECTS__/BERNSTEIN/data/Still/",
+        #     "./datos/"
+        # ]
+        preferred_dirs = [os.path.join(base_path("data"))]
 
         for path in preferred_dirs:
             files, _ = QFileDialog.getOpenFileNames(
@@ -41,12 +44,18 @@ class CsvConvertDialog(QDialog):
             if files:
                 self.paths = files
                 self.listFiles.clear()
-                self.listFiles.addItems(self.paths)
-                return  # ✅ done — don't fall through to next folder
-            elif files == []:
-                return  # ❌ user canceled — don't open another dialog
+                for path in self.paths:
+                    # filename = os.path.basename(path)
+                    item = QListWidgetItem(path)
+                    item.setToolTip(path)  # Show full path on hover
+                    self.listFiles.addItem(item)
 
-        print("⚠️ No files selected.")
+                # self.listFiles.addItems(self.paths)
+                return  # done — don't fall through to next folder
+            elif files == []:
+                return  # user canceled — don't open another dialog
+
+        print("No files selected.")
 
     def get_imu_label(self, filepath):
         try:
@@ -70,7 +79,8 @@ class CsvConvertDialog(QDialog):
 
     def write_sto_file(self, path, df, columns):
         with open(path, "w") as file:
-            file.write("DataRate=60.00\nDataType=Quaternion\nversion=3\nOpenSimVersion=4.5\nendheader\n")
+            file.write(
+                "DataRate=60.00\nDataType=Quaternion\nversion=3\nOpenSimVersion=4.5\nendheader\n")
             file.write("\t".join(columns) + "\n")
 
             imu_count = len(columns) - 1  # minus time column
@@ -81,10 +91,10 @@ class CsvConvertDialog(QDialog):
                     imu_data = ",".join(str(row[base + j]) for j in range(4))
                     line.append(imu_data)
                 file.write("\t".join(line) + "\n")
-                
+
     def execute_and_save(self):
         if not self.paths:
-            print("⚠️ No files selected.")
+            print("No files selected.")
             return
 
         # Step 1: Convert
@@ -106,15 +116,15 @@ class CsvConvertDialog(QDialog):
 
         for file in self.paths:
             df = pd.read_csv(file, header=10)
-            total_data.append(df.loc[0:self.minRows][['Quat_W', 'Quat_X', 'Quat_Y', 'Quat_Z']])
+            total_data.append(df.loc[0:self.minRows]
+                              [['Quat_W', 'Quat_X', 'Quat_Y', 'Quat_Z']])
             column_names.append(self.get_imu_label(file))
 
         combined_df = pd.concat(total_data, axis=1)
         time_vector = np.arange(0, self.minRows, 0.0167)[:self.minRows]
-        final_df = pd.concat([pd.DataFrame(time_vector, columns=["time"]), combined_df], axis=1)
+        final_df = pd.concat(
+            [pd.DataFrame(time_vector, columns=["time"]), combined_df], axis=1)
 
         # Step 4: Save
         self.write_sto_file(save_path, final_df, column_names)
         self.btnRunSave.setEnabled(True)
-
-

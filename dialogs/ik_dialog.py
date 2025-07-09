@@ -1,31 +1,30 @@
-
+# /dialogs/ik_dialog.py
+import os
+import pandas as pd
 from PyQt5.QtWidgets import (
     QDialog, QFileDialog, QMessageBox
 )
 from PyQt5.QtWidgets import QApplication
 from PyQt5.QtGui import QIcon
 from PyQt5 import uic
-from PyQt5.QtCore import QMetaObject, Qt, Q_ARG
-import os
-import logging
-import pandas as pd
-import subprocess
-import os
+from PyQt5.QtCore import QMetaObject
 import re
+import subprocess
 
-
-from opensense.opensense_orientation_tracking import opensense_orientation_tracking
+# -- CUSTOM ---------------------
 from utilities.workers import Worker
+from utilities.path_utils import resource_path
+from utilities.path_utils import base_path
 
 
 class IkDialog(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
 
-        uic.loadUi(os.path.join(os.path.dirname(
-            __file__), "../uis/IkDialog.ui"), self)
+        ui_path = os.path.join(base_path("uis", "IkDialog.ui"))
+        uic.loadUi(ui_path, self)
+        self.setWindowIcon(QIcon(resource_path('icons', 'dot.png')))
         self.setWindowTitle("Rastreo de orientación IK")
-        self.setWindowIcon(QIcon('./resources/images/dot.png'))
 
         self.prnt_thrdpl = getattr(parent, "threadpool", None)
 
