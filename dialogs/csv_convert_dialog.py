@@ -18,7 +18,7 @@ class CsvConvertDialog(QDialog):
 
         ui_path = os.path.join(base_path("uis", "CsvConvertDialog.ui"))
         uic.loadUi(ui_path, self)
-        self.setWindowIcon(QIcon(resource_path('icons', 'dot.png')))
+        self.setWindowIcon(QIcon(resource_path('icons', 'movella_M_bold.png')))
 
         self.paths = []
         self.minRows = None

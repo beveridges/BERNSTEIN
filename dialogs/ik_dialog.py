@@ -23,7 +23,7 @@ class IkDialog(QDialog):
 
         ui_path = os.path.join(base_path("uis", "IkDialog.ui"))
         uic.loadUi(ui_path, self)
-        self.setWindowIcon(QIcon(resource_path('icons', 'dot.png')))
+        self.setWindowIcon(QIcon(resource_path('icons', 'movella_M_bold.png')))
         self.setWindowTitle("Rastreo de orientación IK")
 
         self.prnt_thrdpl = getattr(parent, "threadpool", None)

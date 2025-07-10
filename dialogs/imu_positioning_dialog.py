@@ -18,7 +18,7 @@ class ImuPositioningDialog(QDialog):
 
         ui_path = os.path.join(base_path("uis", "IMUPositioningDialog.ui"))
         uic.loadUi(ui_path, self)
-        self.setWindowIcon(QIcon(resource_path('icons', 'icn_dot.png')))
+        self.setWindowIcon(QIcon(resource_path('icons', 'movella_M_bold.png')))
 
         # Populate dropdowns and set default values
         self.comboBoxAxis.addItems(["x", "y", "z", "-x", "-y", "-z"])

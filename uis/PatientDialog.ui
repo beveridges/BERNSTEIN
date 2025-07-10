@@ -116,16 +116,54 @@
       </layout>
      </item>
      <item>
-      <widget class="QPushButton" name="pushButtonSearch">
-       <property name="font">
-        <font>
-         <pointsize>12</pointsize>
-        </font>
-       </property>
-       <property name="text">
-        <string>Search</string>
-       </property>
-      </widget>
+      <layout class="QVBoxLayout" name="verticalLayout_2">
+       <item>
+        <widget class="QPushButton" name="pushButtonSearch">
+         <property name="font">
+          <font>
+           <pointsize>12</pointsize>
+          </font>
+         </property>
+         <property name="text">
+          <string>Buscar</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="pushButtonClearPatient">
+         <property name="minimumSize">
+          <size>
+           <width>160</width>
+           <height>0</height>
+          </size>
+         </property>
+         <property name="font">
+          <font>
+           <pointsize>12</pointsize>
+          </font>
+         </property>
+         <property name="text">
+          <string>Limpiar</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <spacer name="verticalSpacer">
+         <property name="orientation">
+          <enum>Qt::Vertical</enum>
+         </property>
+         <property name="sizeType">
+          <enum>QSizePolicy::Fixed</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>20</width>
+           <height>40</height>
+          </size>
+         </property>
+        </spacer>
+       </item>
+      </layout>
      </item>
     </layout>
    </item>
@@ -161,93 +199,127 @@
    <item>
     <layout class="QHBoxLayout" name="resultsLayout">
      <item>
-      <widget class="QTableWidget" name="tableWidgetPatients">
-       <property name="font">
-        <font>
-         <pointsize>12</pointsize>
-        </font>
+      <layout class="QHBoxLayout" name="tablePatientsHorizLayout">
+       <property name="spacing">
+        <number>0</number>
        </property>
-       <property name="editTriggers">
-        <set>QAbstractItemView::NoEditTriggers</set>
-       </property>
-       <column>
-        <property name="text">
-         <string>Paciente ID</string>
-        </property>
-       </column>
-       <column>
-        <property name="text">
-         <string>Patient nombre</string>
-        </property>
-       </column>
-       <column>
-        <property name="text">
-         <string>Cedula</string>
-        </property>
-       </column>
-       <column>
-        <property name="text">
-         <string>Fecha de naciemiento</string>
-        </property>
-       </column>
-      </widget>
+       <item>
+        <widget class="QTableWidget" name="tableWidgetPatients">
+         <property name="font">
+          <font>
+           <pointsize>12</pointsize>
+          </font>
+         </property>
+         <property name="editTriggers">
+          <set>QAbstractItemView::NoEditTriggers</set>
+         </property>
+         <column>
+          <property name="text">
+           <string>Paciente ID</string>
+          </property>
+         </column>
+         <column>
+          <property name="text">
+           <string>Patient nombre</string>
+          </property>
+         </column>
+         <column>
+          <property name="text">
+           <string>Cedula</string>
+          </property>
+         </column>
+         <column>
+          <property name="text">
+           <string>Fecha de naciemiento</string>
+          </property>
+         </column>
+        </widget>
+       </item>
+       <item>
+        <widget class="QTableWidget" name="tableWidgetPatientsCheck">
+         <property name="maximumSize">
+          <size>
+           <width>90</width>
+           <height>16777215</height>
+          </size>
+         </property>
+        </widget>
+       </item>
+      </layout>
      </item>
      <item>
-      <widget class="QTableWidget" name="tableWidgetSeries">
-       <property name="font">
-        <font>
-         <pointsize>12</pointsize>
-        </font>
+      <layout class="QHBoxLayout" name="tableSeriesHorizLayout">
+       <property name="spacing">
+        <number>0</number>
        </property>
-       <property name="editTriggers">
-        <set>QAbstractItemView::NoEditTriggers</set>
-       </property>
-       <column>
-        <property name="text">
-         <string>Paciente ID</string>
-        </property>
-       </column>
-       <column>
-        <property name="text">
-         <string>Prueba contador id</string>
-        </property>
-       </column>
-       <column>
-        <property name="text">
-         <string>Paciente prueba numbero</string>
-        </property>
-       </column>
-       <column>
-        <property name="text">
-         <string>Feach de realizacion</string>
-        </property>
-       </column>
-       <column>
-        <property name="text">
-         <string>Tipo</string>
-        </property>
-       </column>
-       <column>
-        <property name="text">
-         <string>Simetria</string>
-        </property>
-       </column>
-       <column>
-        <property name="text">
-         <string>Hombre afectado</string>
-        </property>
-       </column>
-       <column>
-        <property name="text">
-         <string>responsable_tipo</string>
-        </property>
-       </column>
-       <column>
-        <property name="text">
-         <string>responsable_id</string>
-        </property>
-       </column>
-      </widget>
+       <item>
+        <widget class="QTableWidget" name="tableWidgetSeries">
+         <property name="font">
+          <font>
+           <pointsize>12</pointsize>
+          </font>
+         </property>
+         <property name="editTriggers">
+          <set>QAbstractItemView::NoEditTriggers</set>
+         </property>
+         <column>
+          <property name="text">
+           <string>Paciente ID</string>
+          </property>
+         </column>
+         <column>
+          <property name="text">
+           <string>Prueba contador id</string>
+          </property>
+         </column>
+         <column>
+          <property name="text">
+           <string>Paciente prueba numbero</string>
+          </property>
+         </column>
+         <column>
+          <property name="text">
+           <string>Feach de realizacion</string>
+          </property>
+         </column>
+         <column>
+          <property name="text">
+           <string>Tipo</string>
+          </property>
+         </column>
+         <column>
+          <property name="text">
+           <string>Simetria</string>
+          </property>
+         </column>
+         <column>
+          <property name="text">
+           <string>Hombre afectado</string>
+          </property>
+         </column>
+         <column>
+          <property name="text">
+           <string>responsable_tipo</string>
+          </property>
+         </column>
+         <column>
+          <property name="text">
+           <string>responsable_id</string>
+          </property>
+         </column>
+        </widget>
+       </item>
+       <item>
+        <widget class="QTableWidget" name="tableWidgetSeriesCheck">
+         <property name="maximumSize">
+          <size>
+           <width>90</width>
+           <height>16777215</height>
+          </size>
+         </property>
+        </widget>
+       </item>
+      </layout>
      </item>
     </layout>
    </item>
@@ -281,24 +353,6 @@
        </property>
        <property name="text">
         <string>Borrar paciente</string>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QPushButton" name="pushButtonClearPatient">
-       <property name="minimumSize">
-        <size>
-         <width>160</width>
-         <height>0</height>
-        </size>
-       </property>
-       <property name="font">
-        <font>
-         <pointsize>12</pointsize>
-        </font>
-       </property>
-       <property name="text">
-        <string>Restablecer tablas</string>
        </property>
       </widget>
      </item>
@@ -372,6 +426,13 @@
      </item>
     </layout>
    </item>
+   <item>
+    <widget class="QProgressBar" name="progressBar">
+     <property name="value">
+      <number>0</number>
+     </property>
+    </widget>
+   </item>
   </layout>
  </widget>
  <tabstops>
@@ -379,15 +440,11 @@
   <tabstop>lineEditPatientName</tabstop>
   <tabstop>lineEditCedula</tabstop>
   <tabstop>lineEditFechaNacimiento</tabstop>
-  <tabstop>pushButtonSearch</tabstop>
   <tabstop>pushButtonEditPatient</tabstop>
   <tabstop>pushButtonDeletePatient</tabstop>
-  <tabstop>pushButtonClearPatient</tabstop>
   <tabstop>pushButtonNewSeries</tabstop>
   <tabstop>pushButtonEditSeries</tabstop>
   <tabstop>pushButtonDeleteSeries</tabstop>
-  <tabstop>tableWidgetPatients</tabstop>
-  <tabstop>tableWidgetSeries</tabstop>
  </tabstops>
  <resources/>
  <connections/>

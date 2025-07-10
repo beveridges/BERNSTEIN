@@ -21,7 +21,7 @@ class InputDialogONECLICK(QDialog):
 
         ui_path = os.path.join(base_path("uis", "OneClickDialog.ui"))
         uic.loadUi(ui_path, self)
-        self.setWindowIcon(QIcon(resource_path('icons', 'icn_dot.png')))
+        self.setWindowIcon(QIcon(resource_path('icons', 'movella_M_bold.png')))
 
         self.prnt_thrdpl = getattr(parent, "threadpool", None)
         self.model_name_path = None

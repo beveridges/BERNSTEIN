@@ -9,7 +9,7 @@ from PyQt5.QtWidgets import (
     QDialog, QTableWidgetItem, QCheckBox, QWidget, QHBoxLayout, QMessageBox, QAbstractItemView
 )
 # from PyQt5.QtWidgets import QComboBox
-from PyQt5.QtCore import QDate, QDateTime
+from PyQt5.QtCore import QDate, QDateTime, Qt
 from PyQt5.QtGui import QIcon
 from PyQt5 import uic
 
@@ -30,6 +30,17 @@ class PatientDialog(QDialog):
         ui_path = os.path.join(base_path("uis", "PatientDialog.ui"))
         uic.loadUi(ui_path, self)
         self.setWindowIcon(QIcon(resource_path('icons', 'icn_patient.png')))
+
+        self.tableWidgetPatients.setColumnCount(6)
+        self.tableWidgetPatients.setHorizontalHeaderLabels([
+            "Nombre", "Cédula", "Paciente ID", "Fecha de nacimiento", "Creado", "Actualizado"
+        ])
+
+        self.tableWidgetSeries.setColumnCount(9)
+        self.tableWidgetSeries.setHorizontalHeaderLabels([
+            "Paciente ID", "Prueba contador ID", "Paciente prueba numero", "Fecha realizacion", "Tipo",
+            "Simetria", "Hombro afectado", "Responsable tipo", "Responsable ID"
+        ])
 
         self.pushButtonExit.clicked.connect(self.close)
         self.pushButtonSearch.clicked.connect(self.search_patients)
@@ -67,13 +78,25 @@ class PatientDialog(QDialog):
             QAbstractItemView.SelectRows)
 
         # Set columns widths in table
-        self.tableWidgetPatients.setColumnWidth(0, 120)  # ID
-        self.tableWidgetPatients.setColumnWidth(1, 120)  # Patient ID
-        self.tableWidgetPatients.setColumnWidth(2, 120)   # Test #
-        self.tableWidgetPatients.setColumnWidth(3, 220)  # Date/time
+        self.tableWidgetPatients.setColumnWidth(0, 120)  # Nombre
+        self.tableWidgetPatients.setColumnWidth(1, 120)  # Cedula
+        self.tableWidgetPatients.setColumnWidth(2, 120)  # Patient ID
+        self.tableWidgetPatients.setColumnWidth(3, 170)  # Fecha naci
 
-        self.tableWidgetSeries.setColumnWidth(0, 120)  # ID
-        self.tableWidgetSeries.setColumnWidth(0, 120)  # ID
+        self.tableWidgetSeries.setColumnWidth(0, 120)  # Patient ID
+        self.tableWidgetSeries.setColumnWidth(1, 170)  # Prueba contador ID
+        self.tableWidgetSeries.setColumnWidth(2, 200)  # Paciente prueba numero
+        self.tableWidgetSeries.setColumnWidth(3, 170)  # Fecha realizacion
+
+        self.tableWidgetPatientsCheck.setRowCount(0)
+        self.tableWidgetPatientsCheck.setColumnCount(1)
+        self.tableWidgetPatientsCheck.setColumnWidth(0, 90)
+        self.tableWidgetPatientsCheck.setHorizontalHeaderLabels(["✔"])
+
+        self.tableWidgetSeriesCheck.setRowCount(0)
+        self.tableWidgetSeriesCheck.setColumnCount(1)
+        self.tableWidgetSeriesCheck.setColumnWidth(0, 90)
+        self.tableWidgetSeriesCheck.setHorizontalHeaderLabels(["✔"])
 
     def edit_selected_patient(self):
         selected_items = self.tableWidgetPatients.selectedItems()
@@ -168,21 +191,33 @@ class PatientDialog(QDialog):
         conn.close()
 
     def load_patients(self, patients):
+        print("🔍 load_patients() called")
+
         self.tableWidgetPatients.setRowCount(0)
+        self.tableWidgetPatientsCheck.setRowCount(0)
+
         if not patients:
             self.tableWidgetPatients.horizontalHeader().setVisible(False)
             return
 
+        # === Setup headers ===
         self.tableWidgetPatients.setColumnCount(6)
         self.tableWidgetPatients.setHorizontalHeaderLabels([
             "Nombre", "Cédula", "Paciente ID", "Fecha de nacimiento", "Creado", "Actualizado"
         ])
+
+        self.tableWidgetPatientsCheck.setColumnCount(1)
+        self.tableWidgetPatientsCheck.setHorizontalHeaderLabels(["✔"])
+        # self.tableWidgetPatientsCheck.setColumnWidth(0, 40)
+
+        # === Load rows ===
         self.tableWidgetPatients.setRowCount(len(patients))
-        self.tableWidgetPatients.horizontalHeader().setVisible(True)
+        self.tableWidgetPatientsCheck.setRowCount(len(patients))
 
         for row, patient in enumerate(patients):
+            # 🟦 Patient info table
             self.tableWidgetPatients.setItem(
-                row, 0, QTableWidgetItem(patient["nombre"]))
+                row, 0, QTableWidgetItem(str(patient["nombre"])))
             self.tableWidgetPatients.setItem(
                 row, 1, QTableWidgetItem(str(patient["cedula"])))
             self.tableWidgetPatients.setItem(
@@ -193,6 +228,123 @@ class PatientDialog(QDialog):
                 row, 4, QTableWidgetItem(str(patient["created_at"])))
             self.tableWidgetPatients.setItem(
                 row, 5, QTableWidgetItem(str(patient["updated_at"])))
+
+            # self.tableWidgetPatients.setRowHeight(row, 30)
+
+            # ✅ Checkbox table
+            checkbox = QCheckBox()
+            checkbox.setFixedSize(20, 20)
+            checkbox.setStyleSheet("margin-left:0px;")
+
+            self.tableWidgetPatientsCheck.setRowHeight(row, 30)
+            container = QWidget()
+            layout = QHBoxLayout(container)
+            layout.addWidget(checkbox)
+            layout.setAlignment(Qt.AlignCenter)
+            layout.setContentsMargins(0, 0, 0, 0)
+
+            self.tableWidgetPatientsCheck.setCellWidget(row, 0, container)
+
+            # checkbox.setFixedSize(18, 18)
+
+            print(f"✅ Loaded patient row {row} with checkbox")
+
+    # def load_patients(self, patients):
+    #     print("🔍 load_patients() called")
+
+    #     self.tableWidgetPatients.setRowCount(0)
+    #     if not patients:
+    #         self.tableWidgetPatients.horizontalHeader().setVisible(False)
+    #         return
+
+    #     self.tableWidgetPatients.setColumnCount(6)
+    #     self.tableWidgetPatients.setHorizontalHeaderLabels([
+    #         "Nombre", "Cédula", "Paciente ID", "Fecha de nacimiento", "Creado", "Actualizado"
+    #     ])
+
+    #     self.tableWidgetPatientsCheck.setRowCount(len(patients))  # ✅ fixed
+    #     self.tableWidgetPatientsCheck.setColumnCount(1)
+    #     self.tableWidgetPatientsCheck.setHorizontalHeaderLabels(["✔"])
+    #     self.tableWidgetPatientsCheck.setColumnWidth(0, 60)
+
+    #     for row, patient in enumerate(patients):  # ✅ fixed
+    #         checkbox = QCheckBox()
+    #         checkbox.setStyleSheet(
+    #             "margin-left:10px; background-color: yellow;")
+    #         checkbox.setFixedSize(20, 20)
+
+    #         self.tableWidgetPatientsCheck.setRowHeight(row, 30)
+    #         self.tableWidgetPatients.setRowHeight(row, 30)
+    #         self.tableWidgetPatientsCheck.setCellWidget(row, 0, checkbox)
+
+    #         print(f"✅ Live checkbox added to row {row}")
+
+   # def load_patients(self, patients):
+    #     print("🔍 load_patients() called")
+
+    #     self.tableWidgetPatients.setRowCount(0)
+    #     if not patients:
+    #         self.tableWidgetPatients.horizontalHeader().setVisible(False)
+    #         return
+
+    #     self.tableWidgetPatients.setColumnCount(6)
+    #     self.tableWidgetPatients.setHorizontalHeaderLabels([
+    #         "Nombre", "Cédula", "Paciente ID", "Fecha de nacimiento", "Creado", "Actualizado"
+    #     ])
+
+    #     self.tableWidgetPatientsCheck.setRowCount(len(results))
+    #     self.tableWidgetPatientsCheck.setColumnCount(1)
+    #     self.tableWidgetPatientsCheck.setHorizontalHeaderLabels(["✔"])
+    #     self.tableWidgetPatientsCheck.setColumnWidth(0, 50)
+
+    #     for row, patient in enumerate(results):
+    #         checkbox = QCheckBox()
+    #         checkbox.setStyleSheet("margin-left:10px; background-color: yellow;")
+    #         checkbox.setFixedSize(20, 20)
+
+    #         self.tableWidgetPatientsCheck.setRowHeight(row, 30)
+    #         self.tableWidgetPatientsCheck.setCellWidget(row, 0, checkbox)
+
+    #         print(f"✅ Live checkbox added to row {row}")
+
+        # self.tableWidgetPatientsCheck.setColumnCount(1)
+        # self.tableWidgetPatientsCheck.setHorizontalHeaderLabels(["✔"])
+        # self.tableWidgetPatientsCheck.setColumnWidth(0, 30)
+        # self.tableWidgetPatients.setRowCount(len(patients))
+        # self.tableWidgetPatients.horizontalHeader().setVisible(True)
+
+        # for row, patient in enumerate(patients):
+        #     self.tableWidgetPatients.setItem(
+        #         row, 0, QTableWidgetItem(patient["nombre"]))
+        #     self.tableWidgetPatients.setItem(
+        #         row, 1, QTableWidgetItem(str(patient["cedula"])))
+        #     self.tableWidgetPatients.setItem(
+        #         row, 2, QTableWidgetItem(str(patient["paciente_id"])))
+        #     self.tableWidgetPatients.setItem(
+        #         row, 3, QTableWidgetItem(str(patient["fecha_de_nacimiento"])))
+        #     self.tableWidgetPatients.setItem(
+        #         row, 4, QTableWidgetItem(str(patient["created_at"])))
+        #     self.tableWidgetPatients.setItem(
+        #         row, 5, QTableWidgetItem(str(patient["updated_at"])))
+
+        #     checkbox = QCheckBox()
+        #     checkbox.setStyleSheet(
+        #         "margin-left:10px; background-color: yellow;")
+        #     checkbox.setFixedSize(20, 20)
+
+        #     self.tableWidgetPatientsCheck.setRowHeight(row, 30)
+        #     self.tableWidgetPatientsCheck.setColumnWidth(0, 40)
+        #     self.tableWidgetPatientsCheck.setCellWidget(row, 0, checkbox)
+
+        #     print(f"✅ Direct checkbox added to row {row}")
+
+            # checkbox = QCheckBox()
+            # container = QWidget()
+            # layout = QHBoxLayout(container)
+            # layout.addWidget(checkbox)
+            # layout.setAlignment(checkbox, Qt.AlignCenter)
+            # layout.setContentsMargins(0, 0, 0, 0)
+            # self.tableWidgetPatientsCheck.setCellWidget(row, 0, container)
 
     def load_patient_by_id(self, paciente_id):
         conn = get_connection()
@@ -355,6 +507,67 @@ class PatientDialog(QDialog):
     #         # self.tableWidgetSeries.setCellWidget(row_idx, 9, container)
     #     self.tableWidgetSeries.resizeColumnsToContents()
 
+    # def load_series(self, paciente_id):
+    #     conn = get_connection()
+    #     conn.row_factory = sqlite3.Row
+    #     cursor = conn.cursor()
+
+    #     query = """
+    #     SELECT prueba_contador_id, paciente_id, paciente_prueba_numero, fecha_realizacion,
+    #            tipo, simetria, hombro_afectado, responsable_tipo, responsable_id
+    #     FROM Pruebas
+    #     WHERE paciente_id = ?
+    #     ORDER BY fecha_realizacion DESC
+    #     """
+    #     cursor.execute(query, (paciente_id,))
+    #     data = [dict(row) for row in cursor.fetchall()]
+    #     cursor.close()
+    #     conn.close()
+
+    #     self.tableWidgetSeries.setRowCount(0)
+    #     self.tableWidgetSeries.setHorizontalHeaderLabels([
+    #         "Paciente ID", "prueba_contador_id", "paciente_prueba_numero", "fecha_realizacion", "tipo",
+    #         "simetria", "hombro_afectado", "responsable_tipo", "responsable_id"
+    #     ])
+
+    #     if not data:
+    #         self.tableWidgetSeries.horizontalHeader().setVisible(False)
+    #         return
+
+    #     self.tableWidgetSeries.setRowCount(len(data))
+    #     self.tableWidgetSeries.setColumnCount(9)
+    #     self.tableWidgetSeries.horizontalHeader().setVisible(True)
+
+    #     for row_idx, row in enumerate(data):
+    #         self.tableWidgetSeries.setItem(
+    #             row_idx, 0, QTableWidgetItem(str(row["paciente_id"])))
+    #         self.tableWidgetSeries.setItem(
+    #             row_idx, 1, QTableWidgetItem(str(row["prueba_contador_id"])))
+    #         self.tableWidgetSeries.setItem(
+    #             row_idx, 2, QTableWidgetItem(str(row["paciente_prueba_numero"])))
+
+    #         # Format datetime if needed
+    #         fecha = row["fecha_realizacion"]
+    #         if isinstance(fecha, str):
+    #             dt = QDateTime.fromString(fecha, "yyyy-MM-dd HH:mm:ss")
+    #             fecha = dt.toString("yyyy-MM-dd HH:mm:ss")
+    #         elif hasattr(fecha, "strftime"):
+    #             fecha = fecha.strftime("%Y-%m-%d %H:%M:%S")
+
+    #         self.tableWidgetSeries.setItem(row_idx, 3, QTableWidgetItem(fecha))
+    #         self.tableWidgetSeries.setItem(
+    #             row_idx, 4, QTableWidgetItem(row["tipo"]))
+    #         self.tableWidgetSeries.setItem(
+    #             row_idx, 5, QTableWidgetItem(row["simetria"]))
+    #         self.tableWidgetSeries.setItem(
+    #             row_idx, 6, QTableWidgetItem(row["hombro_afectado"]))
+    #         self.tableWidgetSeries.setItem(
+    #             row_idx, 7, QTableWidgetItem(str(row["responsable_tipo"])))
+    #         self.tableWidgetSeries.setItem(
+    #             row_idx, 8, QTableWidgetItem(str(row["responsable_id"])))
+
+    #     self.tableWidgetSeries.resizeColumnsToContents()
+
     def load_series(self, paciente_id):
         conn = get_connection()
         conn.row_factory = sqlite3.Row
@@ -373,28 +586,35 @@ class PatientDialog(QDialog):
         conn.close()
 
         self.tableWidgetSeries.setRowCount(0)
+        self.tableWidgetSeries.setColumnCount(9)
         self.tableWidgetSeries.setHorizontalHeaderLabels([
-            "prueba_contador_id", "paciente_id", "paciente_prueba_numero", "fecha_realizacion", "tipo",
+            "Paciente ID", "prueba_contador_id", "paciente_prueba_numero", "fecha_realizacion", "tipo",
             "simetria", "hombro_afectado", "responsable_tipo", "responsable_id"
         ])
+        self.tableWidgetSeries.horizontalHeader().setVisible(True)
+
+        # 🔁 Sync the check table
+        self.tableWidgetSeriesCheck.setRowCount(0)
+        self.tableWidgetSeriesCheck.setColumnCount(1)
+        self.tableWidgetSeriesCheck.setHorizontalHeaderLabels(["✔"])
+        self.tableWidgetSeriesCheck.setColumnWidth(0, 70)
 
         if not data:
             self.tableWidgetSeries.horizontalHeader().setVisible(False)
             return
 
         self.tableWidgetSeries.setRowCount(len(data))
-        self.tableWidgetSeries.setColumnCount(9)
-        self.tableWidgetSeries.horizontalHeader().setVisible(True)
+        self.tableWidgetSeriesCheck.setRowCount(len(data))
 
         for row_idx, row in enumerate(data):
             self.tableWidgetSeries.setItem(
-                row_idx, 0, QTableWidgetItem(str(row["prueba_contador_id"])))
+                row_idx, 0, QTableWidgetItem(str(row["paciente_id"])))
             self.tableWidgetSeries.setItem(
-                row_idx, 1, QTableWidgetItem(str(row["paciente_id"])))
+                row_idx, 1, QTableWidgetItem(str(row["prueba_contador_id"])))
             self.tableWidgetSeries.setItem(
                 row_idx, 2, QTableWidgetItem(str(row["paciente_prueba_numero"])))
 
-            # Format datetime if needed
+            # Format datetime
             fecha = row["fecha_realizacion"]
             if isinstance(fecha, str):
                 dt = QDateTime.fromString(fecha, "yyyy-MM-dd HH:mm:ss")
@@ -413,6 +633,23 @@ class PatientDialog(QDialog):
                 row_idx, 7, QTableWidgetItem(str(row["responsable_tipo"])))
             self.tableWidgetSeries.setItem(
                 row_idx, 8, QTableWidgetItem(str(row["responsable_id"])))
+
+            self.tableWidgetSeries.setRowHeight(row_idx, 30)
+
+            # ✅ Add checkbox to check column
+            checkbox = QCheckBox()
+            checkbox.setFixedSize(18, 18)
+
+            container = QWidget()
+            layout = QHBoxLayout(container)
+            layout.addWidget(checkbox)
+            layout.setAlignment(Qt.AlignCenter)
+            layout.setContentsMargins(0, 0, 0, 0)
+
+            self.tableWidgetSeriesCheck.setRowHeight(row_idx, 30)
+            self.tableWidgetSeriesCheck.setCellWidget(row_idx, 0, container)
+
+            print(f"✅ Added checkbox for series row {row_idx}")
 
         self.tableWidgetSeries.resizeColumnsToContents()
 
@@ -571,6 +808,17 @@ class PatientDialog(QDialog):
         self.tableWidgetPatients.setRowCount(0)
         self.tableWidgetSeries.setRowCount(0)
 
+        self.tableWidgetPatientsCheck.setRowCount(0)
+        self.tableWidgetSeriesCheck.setRowCount(0)
+
+        self.lineEditFechaNacimiento.setDate(QDate.currentDate())
+
+        # Optionally clear other UI fields
+        self.lineEditPatientID.clear()
+        self.lineEditPatientName.clear()
+        self.lineEditCedula.clear()
+        self.lineEditPatientName.clear()
+
     # def on_tableWidgetPatients_cellClicked(self, row, column):
     #     paciente_id_item = self.tableWidgetPatients.item(row, 0)
     #     if paciente_id_item:
@@ -594,6 +842,9 @@ class PatientDialog(QDialog):
         self.load_series(paciente_id)
 
     def generate_patient_report(self):
+
+        self.on_show_checked_patients()
+        pass
 
         selected_patient_row = self.tableWidgetPatients.currentRow()
         selected_series_row = self.tableWidgetSeries.currentRow()
@@ -923,6 +1174,76 @@ class PatientDialog(QDialog):
         if dialog.exec_():
             paciente_id = prueba_data["paciente_id"]
             self.load_series(paciente_id)
+
+    def get_checked_patient_ids(self):
+        checked_ids = []
+        for row in range(self.tableWidgetPatientsCheck.rowCount()):
+            widget = self.tableWidgetPatientsCheck.cellWidget(row, 0)
+            if widget:
+                checkbox = widget.findChild(QCheckBox)
+                if checkbox and checkbox.isChecked():
+                    # Get the patient ID from the main data table (column 2)
+                    id_item = self.tableWidgetPatients.item(row, 2)
+                    if id_item:
+                        checked_ids.append(id_item.text())
+                return checked_ids
+
+    def on_show_checked_patients(self):
+        ids = self.get_checked_patient_ids()
+        QMessageBox.information(
+            self, "Selected Patients", f"IDs: {', '.join(ids)}")
+
+    # def populate_series_table(self, patient_id):
+    #     print(f"📥 Loading series for patient ID {patient_id}")
+
+    #     # === Example: replace this with your actual query function ===
+    #     # Should return a list of dicts
+    #     series = get_all_series_for_patient(patient_id)
+    #     # Example: [{'serie_id': 101, 'fecha': '2024-01-01', 'ejercicio': 'Flexión'}, ...]
+
+    #     if not series:
+    #         print("⚠ No series found.")
+    #         self.tableWidgetSeries.setRowCount(0)
+    #         self.tableWidgetSeriesCheck.setRowCount(0)
+    #         return
+
+    #     # === Configure Series Table (main content) ===
+    #     self.tableWidgetSeries.setColumnCount(3)
+    #     self.tableWidgetSeries.setHorizontalHeaderLabels(
+    #         ["ID", "Fecha", "Ejercicio"])
+    #     self.tableWidgetSeries.setRowCount(len(series))
+
+    #     # === Configure Checkboxes Table ===
+    #     self.tableWidgetSeriesCheck.setColumnCount(1)
+    #     self.tableWidgetSeriesCheck.setHorizontalHeaderLabels(["✔"])
+    #     self.tableWidgetSeriesCheck.setColumnWidth(0, 40)
+    #     self.tableWidgetSeriesCheck.setRowCount(len(series))
+
+    #     # === Populate tables ===
+    #     for row, serie in enumerate(series):
+    #         # Fill main content
+    #         self.tableWidgetSeries.setItem(
+    #             row, 0, QTableWidgetItem(str(serie["serie_id"])))
+    #         self.tableWidgetSeries.setItem(
+    #             row, 1, QTableWidgetItem(str(serie["fecha"])))
+    #         self.tableWidgetSeries.setItem(
+    #             row, 2, QTableWidgetItem(str(serie["ejercicio"])))
+
+    #         self.tableWidgetSeries.setRowHeight(row, 30)
+
+    #         # Add checkbox (centered)
+    #         checkbox = QCheckBox()
+    #         checkbox.setFixedSize(18, 18)
+    #         container = QWidget()
+    #         layout = QHBoxLayout(container)
+    #         layout.addWidget(checkbox)
+    #         layout.setAlignment(Qt.AlignCenter)
+    #         layout.setContentsMargins(0, 0, 0, 0)
+
+    #         self.tableWidgetSeriesCheck.setRowHeight(row, 30)
+    #         self.tableWidgetSeriesCheck.setCellWidget(row, 0, container)
+
+    #         print(f"✅ Added series row {row} with checkbox")
 
     # def unused_tableWidgetSeries_cellClicked(self, row, column):
     #     prueba_contador_id = self.tableWidgetSeries.item(row, 0).text()
