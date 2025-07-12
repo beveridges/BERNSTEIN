@@ -6,11 +6,11 @@ PatientDialog class with dynamic column header visibility.
 import sqlite3
 import os
 from PyQt5.QtWidgets import (
-    QDialog, QTableWidgetItem, QCheckBox, QWidget, QHBoxLayout, QMessageBox, QAbstractItemView
+    QDialog, QTableWidgetItem, QCheckBox, QWidget, QHBoxLayout, QMessageBox, QAbstractItemView, QHeaderView
 )
 # from PyQt5.QtWidgets import QComboBox
 from PyQt5.QtCore import QDate, QDateTime, Qt
-from PyQt5.QtGui import QIcon
+from PyQt5.QtGui import QIcon, QFont
 from PyQt5 import uic
 
 # -- CUSTOM ---------------------
@@ -21,11 +21,13 @@ from dialogs.new_measurement_dialog import NewMeasurementDialog
 from reports.generate_report import ReportGenerator
 from utilities.path_utils import resource_path
 from utilities.path_utils import base_path
+from utilities.preferences import Preferences
 
 
 class PatientDialog(QDialog):
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, prefs=None):
         super().__init__(parent)
+        self.prefs = prefs
 
         ui_path = os.path.join(base_path("uis", "PatientDialog.ui"))
         uic.loadUi(ui_path, self)
@@ -51,6 +53,8 @@ class PatientDialog(QDialog):
             self.delete_selected_patient)
         self.tableWidgetPatients.cellClicked.connect(
             self.on_tableWidgetPatients_cellClicked)
+        self.tableWidgetPatients.cellClicked.connect(
+            self.on_patient_row_clicked)
         self.pushButtonGenerateReport.clicked.connect(
             self.generate_patient_report)
         self.pushButtonDeleteSeries.clicked.connect(
@@ -97,6 +101,111 @@ class PatientDialog(QDialog):
         self.tableWidgetSeriesCheck.setColumnCount(1)
         self.tableWidgetSeriesCheck.setColumnWidth(0, 90)
         self.tableWidgetSeriesCheck.setHorizontalHeaderLabels(["✔"])
+
+        font = QFont()
+        font.setPointSize(12)
+
+        header = self.tableWidgetPatientsCheck.horizontalHeader()
+
+        self.tableWidgetPatientsCheck.verticalHeader().setFont(font)
+        self.tableWidgetPatients.verticalHeader().setFont(font)
+
+        header.setFont(font)
+
+        header = self.tableWidgetSeriesCheck.horizontalHeader()
+        self.tableWidgetSeriesCheck.verticalHeader().setFont(font)
+        self.tableWidgetSeries.verticalHeader().setFont(font)
+        header.setFont(font)
+        self.tableWidgetSeries.horizontalHeader().setFont(font)
+        header.setFont(font)
+
+        self.tableWidgetPatients.horizontalHeader().setVisible(False)
+        self.tableWidgetPatients.verticalHeader().setVisible(True)
+        self.tableWidgetPatientsCheck.horizontalHeader().setVisible(False)
+        self.tableWidgetPatientsCheck.verticalHeader().setVisible(False)
+
+        self.tableWidgetSeries.horizontalHeader().setVisible(False)
+        self.tableWidgetSeries.verticalHeader().setVisible(False)
+        self.tableWidgetSeriesCheck.horizontalHeader().setVisible(False)
+        self.tableWidgetSeriesCheck.verticalHeader().setVisible(False)
+
+        self.lineEditFechaNacimiento.setDate(QDate.currentDate())
+        self.lineEditFechaNacimiento.setEnabled(False)
+
+        self._disable_scrollbars()
+
+    # def apply_table_styles(self):
+    #     # Fonts
+    #     table_font = QFont("Segoe UI", 12)
+    #     header_font = QFont("Segoe UI", 12, QFont.Bold)
+    #     vheader_font = QFont("Segoe UI", 12)
+
+    #     # Apply to each table
+    #     for table in [self.tableWidgetPatients, self.tableWidgetPatientsCheck, self.tableWidgetSeries, self.tableWidgetSeriesCheck]:
+
+    #         table.setFont(table_font)
+    #         table.horizontalHeader().setFont(header_font)
+    #         table.verticalHeader().setFont(vheader_font)
+
+    #         table.setStyleSheet("""
+    #             QTableWidget::indicator {
+    #                 width: 16px;
+    #                 height: 16px;
+    #                 margin: 1px;
+    #             }
+    #         """)
+
+        # self._disable_scrollbars()
+        # Hide scrollbars temporarily on startup
+        # self.tableWidgetPatients.setVerticalScrollBarPolicy(
+        #     Qt.ScrollBarAlwaysOff)
+        # self.tableWidgetPatients.setHorizontalScrollBarPolicy(
+        #     Qt.ScrollBarAlwaysOff)
+
+        # self.tableWidgetSeriesCheck.setVerticalScrollBarPolicy(
+        #     Qt.ScrollBarAlwaysOff)
+        # self.tableWidgetSeriesCheck.setHorizontalScrollBarPolicy(
+        #     Qt.ScrollBarAlwaysOff)
+
+    def apply_table_styles(self, table, row_count):
+        table.setShowGrid(True)
+        table.setAlternatingRowColors(False)
+        table.verticalHeader().setVisible(False)
+        table.setEditTriggers(QAbstractItemView.NoEditTriggers)
+        table.setSelectionBehavior(QAbstractItemView.SelectRows)
+        table.setSelectionMode(QAbstractItemView.SingleSelection)
+        table.horizontalHeader().setStretchLastSection(True)
+        table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
+        font = QFont()
+        font.setPointSize(12)
+        table.horizontalHeader().setFont(font)
+
+        # Apply uniform row height
+        for row in range(row_count):
+            table.setRowHeight(row, 30)
+
+    def _disable_scrollbars(self):
+
+        self.tableWidgetPatients.setVerticalScrollBarPolicy(
+            Qt.ScrollBarAlwaysOff)
+        self.tableWidgetPatients.setHorizontalScrollBarPolicy(
+            Qt.ScrollBarAlwaysOff)
+
+        self.tableWidgetSeries.setVerticalScrollBarPolicy(
+            Qt.ScrollBarAlwaysOff)
+        self.tableWidgetSeries.setHorizontalScrollBarPolicy(
+            Qt.ScrollBarAlwaysOff)
+
+    def _enable_scrollbars(self):
+        self.tableWidgetPatients.setVerticalScrollBarPolicy(
+            Qt.ScrollBarAsNeeded)
+        self.tableWidgetPatients.setHorizontalScrollBarPolicy(
+            Qt.ScrollBarAsNeeded)
+
+        self.tableWidgetSeries.setVerticalScrollBarPolicy(
+            Qt.ScrollBarAsNeeded)
+        self.tableWidgetSeries.setHorizontalScrollBarPolicy(
+            Qt.ScrollBarAsNeeded)
 
     def edit_selected_patient(self):
         selected_items = self.tableWidgetPatients.selectedItems()
@@ -191,13 +300,16 @@ class PatientDialog(QDialog):
         conn.close()
 
     def load_patients(self, patients):
-        print("🔍 load_patients() called")
+
+        # Initialize
+        self.patient_checkboxes = []
 
         self.tableWidgetPatients.setRowCount(0)
         self.tableWidgetPatientsCheck.setRowCount(0)
 
         if not patients:
             self.tableWidgetPatients.horizontalHeader().setVisible(False)
+            self.tableWidgetPatientsCheck.horizontalHeader().setVisible(False)
             return
 
         # === Setup headers ===
@@ -208,7 +320,13 @@ class PatientDialog(QDialog):
 
         self.tableWidgetPatientsCheck.setColumnCount(1)
         self.tableWidgetPatientsCheck.setHorizontalHeaderLabels(["✔"])
-        # self.tableWidgetPatientsCheck.setColumnWidth(0, 40)
+        font = QFont()
+        font.setPointSize(12)
+        header = self.tableWidgetPatientsCheck.horizontalHeader()
+        header.setFont(font)
+
+        # self.tableWidgetPatients.setShowGrid(False)
+        # self.tableWidgetPatientsCheck.setShowGrid(False)
 
         # === Load rows ===
         self.tableWidgetPatients.setRowCount(len(patients))
@@ -229,122 +347,57 @@ class PatientDialog(QDialog):
             self.tableWidgetPatients.setItem(
                 row, 5, QTableWidgetItem(str(patient["updated_at"])))
 
-            # self.tableWidgetPatients.setRowHeight(row, 30)
-
-            # ✅ Checkbox table
-            checkbox = QCheckBox()
-            checkbox.setFixedSize(20, 20)
-            checkbox.setStyleSheet("margin-left:0px;")
-
+            self.tableWidgetPatients.setRowHeight(row, 30)
             self.tableWidgetPatientsCheck.setRowHeight(row, 30)
+
+            checkbox = QCheckBox()
+            checkbox.setFixedSize(18, 18)
+            font = checkbox.font()
+            font.setPointSize(12)
+            checkbox.setFont(font)
+            checkbox.stateChanged.connect(
+                lambda state, r=row: self.on_patient_checkbox_state_changed(r, state))
+            self.patient_checkboxes.append(checkbox)
+
             container = QWidget()
             layout = QHBoxLayout(container)
             layout.addWidget(checkbox)
             layout.setAlignment(Qt.AlignCenter)
             layout.setContentsMargins(0, 0, 0, 0)
-
             self.tableWidgetPatientsCheck.setCellWidget(row, 0, container)
 
-            # checkbox.setFixedSize(18, 18)
-
-            print(f"✅ Loaded patient row {row} with checkbox")
-
-    # def load_patients(self, patients):
-    #     print("🔍 load_patients() called")
-
-    #     self.tableWidgetPatients.setRowCount(0)
-    #     if not patients:
-    #         self.tableWidgetPatients.horizontalHeader().setVisible(False)
-    #         return
-
-    #     self.tableWidgetPatients.setColumnCount(6)
-    #     self.tableWidgetPatients.setHorizontalHeaderLabels([
-    #         "Nombre", "Cédula", "Paciente ID", "Fecha de nacimiento", "Creado", "Actualizado"
-    #     ])
-
-    #     self.tableWidgetPatientsCheck.setRowCount(len(patients))  # ✅ fixed
-    #     self.tableWidgetPatientsCheck.setColumnCount(1)
-    #     self.tableWidgetPatientsCheck.setHorizontalHeaderLabels(["✔"])
-    #     self.tableWidgetPatientsCheck.setColumnWidth(0, 60)
-
-    #     for row, patient in enumerate(patients):  # ✅ fixed
-    #         checkbox = QCheckBox()
-    #         checkbox.setStyleSheet(
-    #             "margin-left:10px; background-color: yellow;")
-    #         checkbox.setFixedSize(20, 20)
-
-    #         self.tableWidgetPatientsCheck.setRowHeight(row, 30)
-    #         self.tableWidgetPatients.setRowHeight(row, 30)
-    #         self.tableWidgetPatientsCheck.setCellWidget(row, 0, checkbox)
-
-    #         print(f"✅ Live checkbox added to row {row}")
-
-   # def load_patients(self, patients):
-    #     print("🔍 load_patients() called")
-
-    #     self.tableWidgetPatients.setRowCount(0)
-    #     if not patients:
-    #         self.tableWidgetPatients.horizontalHeader().setVisible(False)
-    #         return
-
-    #     self.tableWidgetPatients.setColumnCount(6)
-    #     self.tableWidgetPatients.setHorizontalHeaderLabels([
-    #         "Nombre", "Cédula", "Paciente ID", "Fecha de nacimiento", "Creado", "Actualizado"
-    #     ])
-
-    #     self.tableWidgetPatientsCheck.setRowCount(len(results))
-    #     self.tableWidgetPatientsCheck.setColumnCount(1)
-    #     self.tableWidgetPatientsCheck.setHorizontalHeaderLabels(["✔"])
-    #     self.tableWidgetPatientsCheck.setColumnWidth(0, 50)
-
-    #     for row, patient in enumerate(results):
-    #         checkbox = QCheckBox()
-    #         checkbox.setStyleSheet("margin-left:10px; background-color: yellow;")
-    #         checkbox.setFixedSize(20, 20)
-
-    #         self.tableWidgetPatientsCheck.setRowHeight(row, 30)
-    #         self.tableWidgetPatientsCheck.setCellWidget(row, 0, checkbox)
-
-    #         print(f"✅ Live checkbox added to row {row}")
-
-        # self.tableWidgetPatientsCheck.setColumnCount(1)
-        # self.tableWidgetPatientsCheck.setHorizontalHeaderLabels(["✔"])
-        # self.tableWidgetPatientsCheck.setColumnWidth(0, 30)
-        # self.tableWidgetPatients.setRowCount(len(patients))
-        # self.tableWidgetPatients.horizontalHeader().setVisible(True)
-
-        # for row, patient in enumerate(patients):
-        #     self.tableWidgetPatients.setItem(
-        #         row, 0, QTableWidgetItem(patient["nombre"]))
-        #     self.tableWidgetPatients.setItem(
-        #         row, 1, QTableWidgetItem(str(patient["cedula"])))
-        #     self.tableWidgetPatients.setItem(
-        #         row, 2, QTableWidgetItem(str(patient["paciente_id"])))
-        #     self.tableWidgetPatients.setItem(
-        #         row, 3, QTableWidgetItem(str(patient["fecha_de_nacimiento"])))
-        #     self.tableWidgetPatients.setItem(
-        #         row, 4, QTableWidgetItem(str(patient["created_at"])))
-        #     self.tableWidgetPatients.setItem(
-        #         row, 5, QTableWidgetItem(str(patient["updated_at"])))
-
-        #     checkbox = QCheckBox()
-        #     checkbox.setStyleSheet(
-        #         "margin-left:10px; background-color: yellow;")
-        #     checkbox.setFixedSize(20, 20)
-
-        #     self.tableWidgetPatientsCheck.setRowHeight(row, 30)
-        #     self.tableWidgetPatientsCheck.setColumnWidth(0, 40)
-        #     self.tableWidgetPatientsCheck.setCellWidget(row, 0, checkbox)
-
-        #     print(f"✅ Direct checkbox added to row {row}")
-
+            # Checkbox table
             # checkbox = QCheckBox()
+            # checkbox.setFixedSize(18, 18)
+            # checkbox.setStyleSheet("margin-left:0px;")
+
             # container = QWidget()
             # layout = QHBoxLayout(container)
             # layout.addWidget(checkbox)
-            # layout.setAlignment(checkbox, Qt.AlignCenter)
+            # layout.setAlignment(Qt.AlignCenter)
             # layout.setContentsMargins(0, 0, 0, 0)
             # self.tableWidgetPatientsCheck.setCellWidget(row, 0, container)
+
+            # checkbox = QCheckBox()
+            # font = checkbox.font()
+            # font.setPointSize(12)
+            # checkbox.setFont(font)
+            # checkbox.stateChanged.connect(
+            #     lambda state, r=row: self.on_patient_checkbox_state_changed(r, state))
+            # self.patient_checkboxes.append(checkbox)
+
+            # container = QWidget()
+            # layout = QHBoxLayout(container)
+            # layout.addWidget(checkbox)
+            # layout.setAlignment(Qt.AlignCenter)
+            # layout.setContentsMargins(0, 0, 0, 0)
+            # self.tableWidgetPatientsCheck.setCellWidget(row, 0, container)
+
+        self.tableWidgetPatientsCheck.horizontalHeader().setVisible(True)
+        self.tableWidgetPatientsCheck.horizontalHeader().setSectionsClickable(True)
+
+        self._enable_scrollbars()
+        self.lineEditFechaNacimiento.setEnabled(False)
 
     def load_patient_by_id(self, paciente_id):
         conn = get_connection()
@@ -585,6 +638,9 @@ class PatientDialog(QDialog):
         cursor.close()
         conn.close()
 
+        # Initialize
+        self.series_checkboxes = []
+
         self.tableWidgetSeries.setRowCount(0)
         self.tableWidgetSeries.setColumnCount(9)
         self.tableWidgetSeries.setHorizontalHeaderLabels([
@@ -597,7 +653,9 @@ class PatientDialog(QDialog):
         self.tableWidgetSeriesCheck.setRowCount(0)
         self.tableWidgetSeriesCheck.setColumnCount(1)
         self.tableWidgetSeriesCheck.setHorizontalHeaderLabels(["✔"])
-        self.tableWidgetSeriesCheck.setColumnWidth(0, 70)
+        self.tableWidgetSeriesCheck.horizontalHeader().setVisible(True)
+        self.tableWidgetSeriesCheck.horizontalHeader().setSectionsClickable(True)
+        self.tableWidgetSeriesCheck.setColumnWidth(0, 90)
 
         if not data:
             self.tableWidgetSeries.horizontalHeader().setVisible(False)
@@ -635,10 +693,14 @@ class PatientDialog(QDialog):
                 row_idx, 8, QTableWidgetItem(str(row["responsable_id"])))
 
             self.tableWidgetSeries.setRowHeight(row_idx, 30)
+            self.tableWidgetSeriesCheck.setRowHeight(row_idx, 30)
 
-            # ✅ Add checkbox to check column
+            # Add checkbox to check column
             checkbox = QCheckBox()
             checkbox.setFixedSize(18, 18)
+            checkbox.stateChanged.connect(
+                self.on_checkbox_series_state_changed)
+            self.series_checkboxes.append(checkbox)
 
             container = QWidget()
             layout = QHBoxLayout(container)
@@ -646,12 +708,17 @@ class PatientDialog(QDialog):
             layout.setAlignment(Qt.AlignCenter)
             layout.setContentsMargins(0, 0, 0, 0)
 
-            self.tableWidgetSeriesCheck.setRowHeight(row_idx, 30)
+            # self.tableWidgetSeriesCheck.setRowHeight(row_idx, 30)
             self.tableWidgetSeriesCheck.setCellWidget(row_idx, 0, container)
 
-            print(f"✅ Added checkbox for series row {row_idx}")
+            # print(f"✅ Added checkbox for series row {row_idx}")
 
-        self.tableWidgetSeries.resizeColumnsToContents()
+            self.tableWidgetSeries.resizeColumnsToContents()
+            self.tableWidgetSeries.setSortingEnabled(True)
+            header = self.tableWidgetSeries.horizontalHeader()
+            header.setSectionsClickable(True)
+            header.sectionClicked.connect(self.tableWidgetSeries.sortItems)
+        self.tableWidgetPatients.setSortingEnabled(True)
 
     def on_patient_selected(self, row, column):
         paciente_id_item = self.tableWidgetPatients.item(row, 2)
@@ -842,58 +909,38 @@ class PatientDialog(QDialog):
         self.load_series(paciente_id)
 
     def generate_patient_report(self):
+        current_row = self.tableWidgetPatients.currentRow()
+        if current_row == -1:
+            QMessageBox.warning(self, "Advertencia",
+                                "No hay paciente seleccionado.")
+            return
 
-        self.on_show_checked_patients()
-        pass
+        nombre = self.tableWidgetPatients.item(current_row, 0).text()
+        apellido = self.tableWidgetPatients.item(current_row, 0).text()
+        cedula = self.tableWidgetPatients.item(current_row, 1).text()
 
-        selected_patient_row = self.tableWidgetPatients.currentRow()
-        selected_series_row = self.tableWidgetSeries.currentRow()
+        pac_id = self.tableWidgetSeries.item(current_row, 0).text()
+        pac_cont_id = self.tableWidgetSeries.item(current_row, 1).text()
+        pac_prue_num = self.tableWidgetSeries.item(current_row, 2).text()
 
-        if selected_patient_row < 0 or selected_series_row < 0:
-            QMessageBox.warning(
+        full_name = f"{nombre} {apellido}"
+
+        if self.prefs.get("General", "suppress_warning", fallback="False") != "True":
+            QMessageBox.information(
                 self,
-                "Selección incompleta",
-                "Por favor selecciona un paciente y una serie para generar el reporte."
+                "Confirmación de generación de informe",
+                f'Estás a punto de crear un <b>{self.pushButtonGenerateReport.text()[8:]}</b> con los siguientes datos:<br><br>'
+                f'Nombre:&nbsp;&nbsp;{full_name}<br>'
+                f'Cédula:&nbsp;&nbsp;{cedula}<br><br>'
+                f'Paciente ID:&nbsp;&nbsp;{pac_id}<br>'
+                f'Prueba contador id:&nbsp;&nbsp;{pac_cont_id}<br>'
+                f'Paciente prueba numero:&nbsp;&nbsp;{pac_prue_num}<br>'
             )
-            return
 
-        paciente_id = self.tableWidgetPatients.item(
-            selected_patient_row, 2).text()
-        prueba_contador_id = self.tableWidgetSeries.item(
-            selected_series_row, 0).text()
-
-        paciente_id_item = self.tableWidgetPatients.item(
-            selected_patient_row, 2)
-        prueba_contador_id_item = self.tableWidgetSeries.item(
-            selected_series_row, 0)
-
-        if not paciente_id_item.text().strip() or not prueba_contador_id_item.text().strip():
-            QMessageBox.critical(
-                self, "Error", "No se pudo obtener los IDs seleccionados.")
-            return
-
-        paciente_id = paciente_id_item.text()
-        prueba_contador_id = prueba_contador_id_item.text()
-
-        EXPORT_DIR = base_path('test_exports')
-        print(EXPORT_DIR)
-        output_path = os.path.join(
-            EXPORT_DIR, f"reporte_paciente_{paciente_id}.docx")
-
-        # Get simetria and hombro_afectado from the selected row
-        simetria = self.tableWidgetSeries.item(
-            selected_series_row, 5).text().strip().lower()
-        hombro = self.tableWidgetSeries.item(
-            selected_series_row, 6).text().strip().lower()
-
-        # Check if both HI and HD should be plotted
-        include_both_shoulders = (
-            simetria == "simetría bilateral" and hombro == "hombro ambos"
-        )
-
-        ReportGenerator.generate(
-            paciente_id, output_path, prueba_contador_id,
-            include_both_shoulders, hombro_afectado=hombro)
+            # QMessageBox.information(self, "Confirmación de generación de informe",
+            #                         f'Estas a punto de crear un <b>{self.pushButtonGenerateReport.text()[8:]}</b> con los siguientes datos:<br><br>'f'Nombre:&nbsp;&nbsp;{full_name}<br>'f'Cédula:&nbsp;&nbsp;{cedula}<br><br>'fPaciente ID: & nbsp
+            #                         & nbsp
+            #                         {pac_id}')
 
     def delete_selected_patient(self):
         selected_rows = sorted(set(
@@ -928,10 +975,6 @@ class PatientDialog(QDialog):
             fecha_nacimiento = self.tableWidgetPatients.item(
                 row, 4).text()  # update index if needed
 
-            # # Delete associated series from DB
-            # cursor.execute(
-            #     "DELETE FROM Pruebas WHERE paciente_id = ?", (paciente_id,))
-            # Delete patient record from DB
             cursor.execute(
                 "DELETE FROM Pacientes WHERE paciente_id = ?", (paciente_id,))
 
@@ -1030,96 +1073,6 @@ class PatientDialog(QDialog):
         QMessageBox.information(
             self, "Eliminación completa", f"✅ {len(prueba_ids)} sesiones eliminadas.")
 
-    # def delete_selected_series(self):
-    #     selected_items = self.tableWidgetSeries.selectedItems()
-    #     if not selected_items:
-    #         QMessageBox.warning(self, "Selecciona una o más series",
-    #                             "Por favor selecciona una o más series para eliminar.")
-    #         return
-
-    #     confirm = QMessageBox.question(
-    #         self,
-    #         "Confirmar eliminación",
-    #         "¿Estás seguro de que deseas eliminar las series seleccionadas? Esta acción no se puede deshacer.",
-    #         QMessageBox.Yes | QMessageBox.No
-    #     )
-    #     if confirm != QMessageBox.Yes:
-    #         return
-
-    #     # Get unique row numbers
-    #     selected_rows = list(set(item.row() for item in selected_items))
-
-    #     prueba_ids = []
-    #     folders_to_rename = []
-
-    #     for row in selected_rows:
-    #         prueba_id_item = self.tableWidgetSeries.item(
-    #             row, 0)  # assumes column 0 has prueba_contador_id
-    #         folder_item = self.tableWidgetSeries.item(
-    #             row, 1)     # assumes column 1 has folder name
-
-    #         if prueba_id_item:
-    #             prueba_ids.append(prueba_id_item.text())
-    #         if folder_item:
-    #             folders_to_rename.append(folder_item.text())
-
-    #     # Delete from DB
-    #     conn = self.get_connection()
-    #     cursor = conn.cursor()
-    #     cursor.executemany(
-    #         "DELETE FROM Pruebas WHERE prueba_contador_id = ?", [
-    #             (pid,) for pid in prueba_ids]
-    #     )
-    #     conn.commit()
-    #     conn.close()
-
-    #     # Rename folders with underscore prefix
-    #     for folder in folders_to_rename:
-    #         full_path = os.path.join(".", "pacientes", folder)
-    #         try:
-    #             if os.path.exists(full_path):
-    #                 folder_name = os.path.basename(full_path)
-    #                 prefixed_path = os.path.join(
-    #                     os.path.dirname(full_path), f"_{folder_name}")
-    #                 os.rename(full_path, prefixed_path)
-    #         except Exception as e:
-    #             print(f"❌ Error renaming folder {full_path}: {e}")
-
-    #     # Refresh series table
-    #     paciente_id = self.lineEditPatientID.text()
-    #     self.load_series(paciente_id)
-
-    #     QMessageBox.information(
-    #         self, "Eliminación completa", f"✅ {len(prueba_ids)} series eliminadas.")
-
-    # def edit_selected_series(self):
-    #     selected_row = self.tableWidgetSeries.currentRow()
-    #     if selected_row < 0:
-    #         QMessageBox.warning(self, "Selecciona una serie",
-    #                             "Selecciona una serie primero.")
-    #         return
-
-    #     prueba_contador_id = self.tableWidgetSeries.item(
-    #         selected_row, 0).text()
-
-    #     from helpers.prueba_helpers import get_prueba_by_id
-    #     db_choice = self.databaseComboBox.currentText() if hasattr(
-    #         self, "databaseComboBox") else "SQLite"
-    #     prueba_data = get_prueba_by_id(prueba_contador_id, db_choice=db_choice)
-    #     # prueba_data = get_prueba_by_id(
-    #     #     prueba_contador_id, db_choice=self.selected_db)
-
-    #     if not prueba_data:
-    #         QMessageBox.critical(
-    #             self, "Error", f"No se pudo cargar la serie con ID {prueba_contador_id}")
-    #         return
-
-    #     dialog = NewMeasurementDialog(
-    #         self, edit_mode=True, prueba_data=prueba_data)
-    #     if dialog.exec_():
-    #         paciente_id = prueba_data["paciente_id"]
-    #         self.load_series(paciente_id)
-
     def edit_selected_series(self):
         selected_row = self.tableWidgetSeries.currentRow()
         if selected_row < 0:
@@ -1144,8 +1097,6 @@ class PatientDialog(QDialog):
             "responsable_tipo": self.tableWidgetSeries.item(selected_row, 7).text(),
             "responsable_id": responsable_id
         }
-
-        # print("Opening edit dialog with prueba_data:", prueba_data)
 
         dialog = NewMeasurementDialog(
             self, edit_mode=True, prueba_data=prueba_data)
@@ -1193,222 +1144,62 @@ class PatientDialog(QDialog):
         QMessageBox.information(
             self, "Selected Patients", f"IDs: {', '.join(ids)}")
 
-    # def populate_series_table(self, patient_id):
-    #     print(f"📥 Loading series for patient ID {patient_id}")
+    def on_checkbox_series_state_changed(self):
+        selected_rows = []
 
-    #     # === Example: replace this with your actual query function ===
-    #     # Should return a list of dicts
-    #     series = get_all_series_for_patient(patient_id)
-    #     # Example: [{'serie_id': 101, 'fecha': '2024-01-01', 'ejercicio': 'Flexión'}, ...]
+        for row, checkbox in enumerate(self.series_checkboxes):
+            if checkbox.isChecked():
+                selected_rows.append(row)
 
-    #     if not series:
-    #         print("⚠ No series found.")
-    #         self.tableWidgetSeries.setRowCount(0)
-    #         self.tableWidgetSeriesCheck.setRowCount(0)
-    #         return
+        self.tableWidgetSeries.clearSelection()
+        self.tableWidgetSeriesCheck.clearSelection()
 
-    #     # === Configure Series Table (main content) ===
-    #     self.tableWidgetSeries.setColumnCount(3)
-    #     self.tableWidgetSeries.setHorizontalHeaderLabels(
-    #         ["ID", "Fecha", "Ejercicio"])
-    #     self.tableWidgetSeries.setRowCount(len(series))
+        for row in selected_rows:
+            self.tableWidgetSeries.selectRow(row)
+            self.tableWidgetSeriesCheck.selectRow(row)
 
-    #     # === Configure Checkboxes Table ===
-    #     self.tableWidgetSeriesCheck.setColumnCount(1)
-    #     self.tableWidgetSeriesCheck.setHorizontalHeaderLabels(["✔"])
-    #     self.tableWidgetSeriesCheck.setColumnWidth(0, 40)
-    #     self.tableWidgetSeriesCheck.setRowCount(len(series))
+        if len(selected_rows) >= 2:
+            self.pushButtonGenerateReport.setText("Generar informe sumario")
+        else:
+            self.pushButtonGenerateReport.setText("Generar informe de sesión")
 
-    #     # === Populate tables ===
-    #     for row, serie in enumerate(series):
-    #         # Fill main content
-    #         self.tableWidgetSeries.setItem(
-    #             row, 0, QTableWidgetItem(str(serie["serie_id"])))
-    #         self.tableWidgetSeries.setItem(
-    #             row, 1, QTableWidgetItem(str(serie["fecha"])))
-    #         self.tableWidgetSeries.setItem(
-    #             row, 2, QTableWidgetItem(str(serie["ejercicio"])))
+    def on_patient_row_clicked(self, row, column):
+        self.tableWidgetPatients.selectRow(row)
 
-    #         self.tableWidgetSeries.setRowHeight(row, 30)
+        cell_widget = self.tableWidgetPatients.cellWidget(row, 0)
+        if cell_widget:
+            checkbox = cell_widget.findChild(QCheckBox)
+            if checkbox:
+                # Toggle checkbox state
+                checkbox.setChecked(not checkbox.isChecked())
 
-    #         # Add checkbox (centered)
-    #         checkbox = QCheckBox()
-    #         checkbox.setFixedSize(18, 18)
-    #         container = QWidget()
-    #         layout = QHBoxLayout(container)
-    #         layout.addWidget(checkbox)
-    #         layout.setAlignment(Qt.AlignCenter)
-    #         layout.setContentsMargins(0, 0, 0, 0)
+    def select_patient_row(self, row):
+        self.tableWidgetPatients.selectRow(row)
 
-    #         self.tableWidgetSeriesCheck.setRowHeight(row, 30)
-    #         self.tableWidgetSeriesCheck.setCellWidget(row, 0, container)
+    def on_patient_checkbox_state_changed(self, row, state):
+        # Uncheck all other checkboxes to enforce mutual exclusivity
+        for i, cb in enumerate(self.patient_checkboxes):
+            if i != row:
+                cb.blockSignals(True)
+                cb.setChecked(False)
+                cb.blockSignals(False)
 
-    #         print(f"✅ Added series row {row} with checkbox")
+        # Select the corresponding row in tableWidgetPatients
+        self.tableWidgetPatients.selectRow(row)
 
-    # def unused_tableWidgetSeries_cellClicked(self, row, column):
-    #     prueba_contador_id = self.tableWidgetSeries.item(row, 0).text()
+        # Get patient ID from the correct column (probably col 1)
+        paciente_id = self.tableWidgetPatients.item(row, 2).text()
 
-    #     from helpers.prueba_helpers import get_prueba_by_id
-    #     db_choice = self.databaseComboBox.currentText() if hasattr(
-    #         self, "databaseComboBox") else "SQLite"
-    #     prueba_data = get_prueba_by_id(prueba_contador_id, db_choice=db_choice)
+        # Load series for selected patient
+        self.load_series(paciente_id)
 
-    #     if not prueba_data:
-    #         QMessageBox.critical(
-    #             self, "Error", f"No se pudo cargar la serie con ID {prueba_contador_id}")
-    #         return
+        self.pushButtonGenerateReport.setText("Generar informe")
 
-    #     dialog = NewMeasurementDialog(
-    #         self, edit_mode=True, prueba_data=prueba_data)
-    #     dialog.exec_()
-
-    #     # Refresh after dialog closes
-    #     paciente_id = prueba_data["paciente_id"]
-    #     self.load_series(paciente_id)
-
-    # def edit_selected_series(self):
-    #     row = self.tableWidgetSeries.currentRow()
-    #     if row < 0:
-    #         QMessageBox.warning(self, "Selecciona una serie",
-    #                             "Selecciona una serie para editar.")
-    #         return
-
-    #     prueba_data = {
-    #         "prueba_contador_id": self.tableWidgetSeries.item(row, 0).text(),
-    #         "folder_name": self.tableWidgetSeries.item(row, 1).text(),
-    #         "paciente_id": self.tableWidgetSeries.item(row, 2).text(),
-    #         "paciente_prueba_numero": self.tableWidgetSeries.item(row, 3).text(),
-    #         "fecha_realizacion": self.tableWidgetSeries.item(row, 4).text(),
-    #         "tipo": self.tableWidgetSeries.item(row, 5).text(),
-    #         "simetria": self.tableWidgetSeries.item(row, 6).text(),
-    #         "hombro_afectado": self.tableWidgetSeries.item(row, 7).text(),
-    #         "archivo_medido": self.tableWidgetSeries.item(row, 8).text()
-    #     }
-
-    #     dialog = NewMeasurementDialog(
-    #         self,
-    #         edit_mode=True,
-    #         prueba_data=prueba_data
-    #     )
-    #     dialog.exec_()
-
-    # def delete_selected_series(self):
-    #     selected_items = self.tableWidgetSeries.selectedItems()
-    #     if not selected_items:
-    #         QMessageBox.warning(self, "Selecciona una o más series",
-    #                             "Por favor selecciona una o más series para eliminar.")
-    #         return
-
-    #     confirm = QMessageBox.question(
-    #         self,
-    #         "Confirmar eliminación",
-    #         "¿Estás seguro de que deseas eliminar las series seleccionadas? Esta acción no se puede deshacer.",
-    #         QMessageBox.Yes | QMessageBox.No
-    #     )
-    #     if confirm != QMessageBox.Yes:
-    #         return
-
-    #     # Get unique row numbers
-    #     selected_rows = list(set(item.row() for item in selected_items))
-
-    #     prueba_ids = []
-    #     folders_to_delete = []
-
-    #     for row in selected_rows:
-    #         prueba_id_item = self.tableWidgetSeries.item(
-    #             row, 0)  # assumes column 0 has prueba_contador_id
-    #         # assumes column 1 or another has folder name
-    #         folder_item = self.tableWidgetSeries.item(row, 1)
-
-    #         if prueba_id_item:
-    #             prueba_ids.append(prueba_id_item.text())
-
-    #         if folder_item:
-    #             folders_to_delete.append(folder_item.text())
-
-    #     # 🔥 Delete from DB
-    #     conn, _ = self.get_selected_connection()
-    #     cursor = conn.cursor()
-    #     cursor.executemany(
-    #         "DELETE FROM Pruebas WHERE prueba_contador_id = ?", [
-    #             (pid,) for pid in prueba_ids]
-    #     )
-    #     conn.commit()
-    #     conn.close()
-
-    #     # 🔥 Delete folders
-    #     for folder in folders_to_delete:
-    #         full_path = os.path.join(".", "pacientes", folder)
-    #         try:
-    #             import shutil
-    #             if os.path.exists(full_path):
-    #                 # shutil.rmtree(full_path)
-    #                 if os.path.exists(full_path):
-
-    #                     Acceptedfolder_name = os.path.basename(full_path)
-    #                     prefixed_path = os.path.join(
-    #                         os.path.dirname(full_path), f"_{folder_name}")
-    #                     os.rename(full_path, prefixed_path)
-    #         except Exception as e:
-    #             print(f"❌ Error deleting folder {full_path}: {e}")
-
-    #     # Refresh series table
-    #     paciente_id = self.lineEditPatientID.text()
-    #     self.load_series(paciente_id)
-
-    #     QMessageBox.information(
-    #         self, "Eliminación completa", f"✅ {len(prueba_ids)} series eliminadas.")
-
-    # def delete_selected_series(self):
-    #     selected_row = self.tableWidgetSeries.currentRow()
-    #     if selected_row < 0:
-    #         QMessageBox.warning(self, "Selecciona una serie",
-    #                             "Por favor selecciona una serie primero.")
-    #         return
-
-    #     confirm = QMessageBox.question(
-    #         self,
-    #         "Confirmar eliminación",
-    #         "¿Estás seguro de que deseas eliminar esta serie? Esta acción no se puede deshacer.",
-    #         QMessageBox.Yes | QMessageBox.No
-    #     )
-    #     if confirm != QMessageBox.Yes:
-    #         return
-
-    #     prueba_contador_id = self.tableWidgetSeries.item(
-    #         selected_row, 0).text()
-    #     paciente_id = self.lineEditPatientID.text()
-
-    #     # Get folder name (you must be storing it or able to rebuild it)
-    #     serie_folder = self.tableWidgetSeries.item(
-    #         selected_row, 1).text()  # or another column where it's stored
-
-    #     # Delete from database
-    #     conn, _ = self.get_selected_connection()
-    #     cursor = conn.cursor()
-    #     cursor.execute(
-    #         "DELETE FROM Pruebas WHERE prueba_contador_id = ?", (prueba_contador_id,))
-    #     conn.commit()
-    #     conn.close()
-
-    #     # Delete folder from disk
-    #     folder_root = os.path.join(".", "pacientes")
-    #     matching_folders = []
-    #     for root, dirs, files in os.walk(folder_root):
-    #         for name in dirs:
-    #             if name.startswith(f"{prueba_contador_id}_"):
-    #                 matching_folders.append(os.path.join(root, name))
-    #         break  # only top level
-
-    #     for path in matching_folders:
-    #         try:
-    #             import shutil
-    #             shutil.rmtree(path)
-    #         except Exception as e:
-    #             print(f"❌ Error deleting folder {path}: {e}")
-
-    #     # Refresh the series list
-    #     self.load_series(paciente_id)
-
-    #     QMessageBox.information(self, "Serie eliminada",
-    #                             "✅ La serie ha sido eliminada correctamente.")
+    def get_patient_id_by_cedula(self, cedula):
+        conn = get_connection()
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT paciente_id FROM Pacientes WHERE cedula = ?", (cedula,))
+        result = cursor.fetchone()
+        conn.close()
+        return result[0] if result else None
