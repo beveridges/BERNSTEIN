@@ -11,10 +11,13 @@ from PyQt5.QtCore import QTimer
 from PyQt5.QtWidgets import QAbstractItemView, QTableWidgetItem, QCheckBox, QWidget, QHBoxLayout
 from PyQt5.QtWidgets import QSizePolicy
 from PyQt5.QtWidgets import QHeaderView
+from PyQt5.QtWidgets import QMessageBox
 from PyQt5.QtGui import QFont, QIcon
 from PyQt5.QtWidgets import QMessageBox
 
 from PyQt5.QtCore import Qt
+
+import re
 
 from helpers.prueba_helpers import (
     get_next_prueba_contador_id,
@@ -23,14 +26,26 @@ from helpers.prueba_helpers import (
     get_enum_options,
     delete_prueba_by_id,
     get_current_fecha_realizacion,
+    insert_mot_results,
+    update_prueba,
+    get_session_folder_path,
+    get_existing_mot_filenames,
+    delete_mot_by_resultado_id_and_file,
+    get_session_folder_from_db,
+    delete_mot_by_resultado_id_and_file
+
 )
 
-from helpers.prueba_helpers import get_next_prueba_contador_id
-from helpers.prueba_helpers import insert_mot_results
-from helpers.prueba_helpers import get_all_entidad_contratante
-from helpers.prueba_helpers import get_medico_entidad_combo_options
+# from helpers.prueba_helpers import get_session_folder_path
+# from helpers.prueba_helpers import get_next_prueba_contador_id
+# from helpers.prueba_helpers import insert_mot_results
+# from helpers.prueba_helpers import get_all_entidad_contratante
+# from helpers.prueba_helpers import get_medico_entidad_combo_options
+
 from database.db import get_connection
-from helpers.prueba_helpers import delete_mot_by_resultado_id
+from helpers.prueba_helpers import create_session_folder, delete_mot_by_resultado_id, get_mot_files_for_prueba
+# from helpers.prueba_helpers import get_mot_files_for_prueba
+# from helpers.prueba_helpers import create_session_folder
 from config.constants import DEFAULT_FRECUENCIA_MUESTREO
 from utilities.path_utils import base_path
 import datetime
@@ -53,46 +68,69 @@ class NewMeasurementDialog(QDialog):
 
         self.edit_mode = edit_mode
         self.prueba_data = prueba_data
-        self.prueba_contador_id = self.prueba_data.get(
-            "prueba_contador_id") if self.prueba_data else None
+        self.prueba_contador_id = prueba_data.get(
+            "prueba_contador_id") if prueba_data else prueba_contador_id
         self.uploaded_files = []
         self.deleted_mots = []
 
         self.setWindowTitle(
-            "Editar medicion" if self.edit_mode else "Nueva medicion")
+            "Editar sesión" if self.edit_mode else "Nueva sesión")
 
         # Populate dropdowns
+        self.inputTipo.addItem("")
         self.inputTipo.addItems(get_enum_options("Pruebas", "tipo"))
-        self.inputSimetria.addItems(
-            get_enum_options("Pruebas", "simetria"))
+        self.inputSimetria.addItem("")
+        self.inputSimetria.addItems(get_enum_options("Pruebas", "simetria"))
+        self.inputHombro.addItem("")
         self.inputHombro.addItems(
             get_enum_options("Pruebas", "hombro_afectado"))
-        self.load_entidad_contratante_options(
-            keep_selection=self.edit_mode)
+        self.load_entidad_contratante_options(keep_selection=self.edit_mode)
 
-        if self.edit_mode and self.prueba_data:
-            from helpers.prueba_helpers import get_mot_files_for_prueba
+        # Assign patient and prueba IDs from data
+        if self.edit_mode and prueba_data:
+
+            self.patient_folder_path = prueba_data.get("folder_path")
+            if not self.patient_folder_path and prueba_data.get("prueba_contador_id"):
+                # Fallback: fetch from DB
+                self.patient_folder_path = get_session_folder_path(
+                    prueba_data["prueba_contador_id"])
+                os.makedirs(session_folder_path, exist_ok=True)
+                print(f"✅ Created session folder: {session_folder_path}")
+
+            if not self.patient_folder_path:
+                print(
+                    "⚠️ WARNING: No session folder path available for this measurement.")
+
+            # folder_path = prueba_data.get("folder_path")
+            # if folder_path:
+            #     self.patient_folder_path = folder_path
+            # else:
+            #     print("⚠️ WARNING: folder_path is missing from prueba_data.")
+            #     # self.patient_folder_path = None
+
+            self.paciente_id = prueba_data.get("paciente_id")
+            self.prueba_contador_id = prueba_data.get("prueba_contador_id")
+            self.paciente_prueba_numero = prueba_data.get(
+                "paciente_prueba_numero")
+
             self.uploaded_files = get_mot_files_for_prueba(
                 self.prueba_contador_id)
+
             self.populate_uploaded_files_table()
 
-            # Fill basic prueba data
-            self.inputPacienteID.setText(
-                str(self.prueba_data["paciente_id"]))
-            self.inputContadorID.setText(
-                str(self.prueba_data["prueba_contador_id"]))
-            self.inputNumero.setText(
-                str(self.prueba_data["paciente_prueba_numero"]))
+            # Fill form fields
+            self.inputPacienteID.setText(str(self.paciente_id))
+            self.inputContadorID.setText(str(self.prueba_contador_id))
+            self.inputNumero.setText(str(self.paciente_prueba_numero))
 
             dt = QDateTime.fromString(
-                self.prueba_data["fecha_realizacion"], "yyyy-MM-dd HH:mm:ss")
+                prueba_data["fecha_realizacion"], "yyyy-MM-dd HH:mm:ss")
             self.inputFecha.setDateTime(dt)
-            self.inputTipo.setCurrentText(self.prueba_data["tipo"])
-            self.inputSimetria.setCurrentText(self.prueba_data["simetria"])
-            self.inputHombro.setCurrentText(
-                self.prueba_data["hombro_afectado"])
+            self.inputTipo.setCurrentText(prueba_data["tipo"])
+            self.inputSimetria.setCurrentText(prueba_data["simetria"])
+            self.inputHombro.setCurrentText(prueba_data["hombro_afectado"])
 
-            responsable_id = self.prueba_data.get("responsable_id")
+            responsable_id = prueba_data.get("responsable_id")
             if responsable_id:
                 index = self.comboEntidadID.findText(str(responsable_id))
                 if index != -1:
@@ -100,24 +138,28 @@ class NewMeasurementDialog(QDialog):
                 self._update_fields_for_responsable_id(responsable_id)
 
         else:
-            if paciente_id:
-                self.inputPacienteID.setText(str(paciente_id))
-            if prueba_contador_id:
-                self.inputContadorID.setText(str(prueba_contador_id))
-            else:
-                try:
-                    contador_id = get_next_prueba_contador_id()
-                    self.inputContadorID.setText(str(contador_id))
-                except:
-                    self.inputContadorID.setText("1001")
 
-            try:
-                if not paciente_prueba_numero:
-                    paciente_prueba_numero = get_next_paciente_prueba_numero(
+            self.paciente_id = paciente_id
+            self.prueba_contador_id = prueba_contador_id
+            self.paciente_prueba_numero = paciente_prueba_numero
+
+            if self.paciente_id:
+                self.inputPacienteID.setText(str(self.paciente_id))
+
+            if not self.prueba_contador_id:
+                try:
+                    self.prueba_contador_id = get_next_prueba_contador_id()
+                except:
+                    self.prueba_contador_id = 1001
+            self.inputContadorID.setText(str(self.prueba_contador_id))
+
+            if not self.paciente_prueba_numero:
+                try:
+                    self.paciente_prueba_numero = get_next_paciente_prueba_numero(
                         self.inputPacienteID.text())
-                self.inputNumero.setText(str(paciente_prueba_numero))
-            except:
-                self.inputNumero.setText("1")
+                except:
+                    self.paciente_prueba_numero = 1
+            self.inputNumero.setText(str(self.paciente_prueba_numero))
 
             if fecha_realizacion:
                 if isinstance(fecha_realizacion, QDateTime):
@@ -131,7 +173,7 @@ class NewMeasurementDialog(QDialog):
             else:
                 self.inputFecha.setDateTime(QDateTime.currentDateTime())
 
-        # Connect signals
+        # UI signal connections
         self.btnUpload.clicked.connect(self.upload_file)
         self.buttonBox.accepted.connect(self.submit)
         self.buttonBox.rejected.connect(self.reject)
@@ -143,6 +185,7 @@ class NewMeasurementDialog(QDialog):
         self.pushButtonGuardarCambios.clicked.connect(
             self.save_responsable_changes)
         self.pushButtonEditar.clicked.connect(self.enable_edit_mode)
+
         self.tableUploadedFiles.setEditTriggers(
             QAbstractItemView.NoEditTriggers)
         self.comboResponsable.currentIndexChanged.connect(
@@ -159,303 +202,1286 @@ class NewMeasurementDialog(QDialog):
         self.selected_source_type = None
         self.selected_source_id = None
 
-    # def __init__(self, parent=None, paciente_id=None, prueba_contador_id=None, paciente_prueba_numero=None, fecha_realizacion=None, edit_mode=False, prueba_data=None):
-    #     super().__init__(parent)
-
-    #     ui_path = os.path.join(os.path.dirname(
-    #         __file__), "../uis/NewMeasurementDialog.ui")
-    #     uic.loadUi(ui_path, self)
-
-    #     # self.selected_db = parent.databaseComboBox.currentText(
-    #     # ) if parent and hasattr(parent, "databaseComboBox") else "SQLite"
-    #     self.edit_mode = edit_mode
-    #     self.prueba_data = prueba_data
-    #     self.prueba_contador_id = self.prueba_data.get(
-    #         "prueba_contador_id") if self.prueba_data else None
-    #     self.uploaded_files = []
-    #     self.deleted_mots = []
-
-    #     self.setWindowTitle(
-    #         "Editar medicion" if self.edit_mode else "Nueva medicion")
-
-    #     # Populate dropdowns
-    #     self.inputTipo.addItems(get_enum_options(
-    #         "Pruebas", "tipo"))
-    #     self.inputSimetria.addItems(get_enum_options(
-    #         "Pruebas", "simetria"))
-    #     self.inputHombro.addItems(get_enum_options(
-    #         "Pruebas", "hombro_afectado"))
-    #     self.load_entidad_contratante_options(keep_selection=self.edit_mode)
-
-    #     if self.edit_mode and self.prueba_data:
-    #         from helpers.prueba_helpers import get_mot_files_for_prueba
-    #         mot_results = get_mot_files_for_prueba(
-    #             self.prueba_contador_id)
-
-    #         self.uploaded_files = []
-    #         self.uploaded_files = mot_results
-    #         self.populate_uploaded_files_table()
-
-    #         # Fill basic prueba data
-    #         self.inputPacienteID.setText(str(self.prueba_data["paciente_id"]))
-    #         self.inputContadorID.setText(
-    #             str(self.prueba_data["prueba_contador_id"]))
-    #         self.inputNumero.setText(
-    #             str(self.prueba_data["paciente_prueba_numero"]))
-
-    #         dt = QDateTime.fromString(
-    #             self.prueba_data["fecha_realizacion"], "yyyy-MM-dd HH:mm:ss")
-    #         self.inputFecha.setDateTime(dt)
-    #         self.inputTipo.setCurrentText(self.prueba_data["tipo"])
-    #         self.inputSimetria.setCurrentText(self.prueba_data["simetria"])
-    #         self.inputHombro.setCurrentText(
-    #             self.prueba_data["hombro_afectado"])
-
-    #         responsable_id = self.prueba_data.get("responsable_id")
-    #         if responsable_id:
-    #             index = self.comboEntidadID.findText(str(responsable_id))
-    #             if index != -1:
-    #                 self.comboEntidadID.setCurrentIndex(index)
-    #             self._update_fields_for_responsable_id(responsable_id)
-
-    #     else:
-    #         if paciente_id:
-    #             self.inputPacienteID.setText(str(paciente_id))
-    #         if prueba_contador_id:
-    #             self.inputContadorID.setText(str(prueba_contador_id))
-    #         else:
-    #             try:
-    #                 contador_id = get_next_prueba_contador_id(
-    #                     db_choice=self.selected_db)
-    #                 self.inputContadorID.setText(str(contador_id))
-    #             except:
-    #                 self.inputContadorID.setText("1001")
-
-    #         try:
-    #             if not paciente_prueba_numero:
-    #                 paciente_prueba_numero = get_next_paciente_prueba_numero(
-    #                     self.inputPacienteID.text(), db_choice=self.selected_db)
-    #             self.inputNumero.setText(str(paciente_prueba_numero))
-    #         except:
-    #             self.inputNumero.setText("1")
-
-    #         if fecha_realizacion:
-    #             if isinstance(fecha_realizacion, QDateTime):
-    #                 dt = fecha_realizacion
-    #             elif isinstance(fecha_realizacion, QDate):
-    #                 dt = QDateTime(fecha_realizacion, QTime.currentTime())
-    #             else:
-    #                 dt = QDateTime.fromString(
-    #                     fecha_realizacion, "yyyy-MM-dd HH:mm:ss")
-    #             self.inputFecha.setDateTime(dt)
-    #         else:
-    #             self.inputFecha.setDateTime(QDateTime.currentDateTime())
-
-    #     # Connect signals
-    #     self.btnUpload.clicked.connect(self.upload_file)
-    #     self.buttonBox.accepted.connect(self.submit)
-    #     self.buttonBox.rejected.connect(self.reject)
-    #     self.btnGuardarPrueba.clicked.connect(self.submit)
-    #     self.btnCancelar.clicked.connect(self.reject)
-    #     self.btnCerrarPrueba.clicked.connect(self.reject)
-    #     self.pushBorradatos.clicked.connect(self.clear_uploaded_files)
-    #     self.pushButtonBorrar.clicked.connect(self.delete_responsable)
-    #     self.pushButtonGuardarCambios.clicked.connect(
-    #         self.save_responsable_changes)
-    #     self.pushButtonEditar.clicked.connect(self.enable_edit_mode)
-    #     self.tableUploadedFiles.setEditTriggers(
-    #         QAbstractItemView.NoEditTriggers)
-    #     self.comboResponsable.currentIndexChanged.connect(
-    #         self.sync_responsable_details_from_responsable)
-    #     self.comboEntidadID.currentIndexChanged.connect(
-    #         self.sync_responsable_details_from_id)
-    #     self.comboResponsable.currentIndexChanged.connect(
-    #         self.sync_responsable_details)
-
-    #     header = self.tableUploadedFiles.horizontalHeader()
-    #     # Allow manual or code resizing
-    #     header.setSectionResizeMode(0, QHeaderView.Interactive)
-    #     # Set fixed width in pixels (adjust as needed)
-    #     self.tableUploadedFiles.setColumnWidth(0, 658)
-
-    #     self.selected_source_type = None
-    #     self.selected_source_id = None
-
     def submit(self):
-        from helpers.prueba_helpers import (
-            insert_prueba,
-            update_prueba,
-            get_next_prueba_contador_id,
-            insert_mot_results,
-            delete_mot_by_resultado_id,
-            delete_all_mot_for_prueba,
-            delete_prueba_by_id  # ✅ move this here so it’s loaded
-        )
+        if not self.validate_inputs():
+            return
 
-        # FIRST: get prueba_contador_id so we can use it below
+        new_data = self.collect_form_data()
+        print(f"📦 Collected form data: {new_data}")
+
+        # paciente_id = new_data["paciente_id"]
+        # paciente_prueba_numero = new_data["paciente_prueba_numero"]
+        tipo = new_data.get("tipo", "")
+
         if self.edit_mode:
-            prueba_contador_id = int(
-                self.prueba_data.get("prueba_contador_id"))
-            # 🔥 delete old Prueba
-            delete_prueba_by_id(prueba_contador_id)
+            update_prueba(self.prueba_contador_id, new_data)
+            session_folder = get_session_folder_from_db(
+                self.prueba_contador_id)
+            os.makedirs(session_folder, exist_ok=True)
         else:
-            prueba_contador_id = get_next_prueba_contador_id()
+            success, self.prueba_contador_id, session_folder = self.save_test_and_create_folder(
+                new_data)
+            if not success:
+                return
 
-        # 💾 Prepare data to insert
-        paciente_id = self.inputPacienteID.text().strip()
-        paciente_prueba_numero = int(self.inputNumero.text())
-        fecha_realizacion = self.inputFecha.dateTime().toString("yyyy-MM-dd HH:mm:ss")
-        tipo = self.inputTipo.currentText()
-        simetria = self.inputSimetria.currentText()
-        hombro_afectado = self.inputHombro.currentText()
+        # Step 1: DELETE marked .mot files
+        for resultado_id, ejercicio, file_path in self.deleted_mots:
+            delete_mot_by_resultado_id(self.prueba_contador_id, resultado_id)
+            if file_path:
+                filename = os.path.basename(file_path)
+                session_file_path = os.path.join(session_folder, filename)
+                if os.path.exists(session_file_path):
+                    try:
+                        os.remove(session_file_path)
+                        print(
+                            f"🗑️ Deleted file from session folder: {session_file_path}")
+                    except Exception as e:
+                        print(f"⚠️ Error deleting {session_file_path}: {e}")
 
-        responsable_index = self.comboResponsable.currentIndex()
-        responsable_entry = self.responsable_lookup.get(responsable_index)
-        responsable_tipo = responsable_entry["tipo"] if responsable_entry else None
-        responsable_id = responsable_entry["responsable_id"] if responsable_entry else None
+        # Step 2: Avoid re-adding existing files
+        from helpers.prueba_helpers import get_existing_mot_filenames
+        existing_filenames = get_existing_mot_filenames(
+            self.prueba_contador_id)
+        print(f"🧠 Existing MOT filenames in DB: {existing_filenames}")
 
-        new_data = {
-            "prueba_contador_id": prueba_contador_id,
-            "paciente_id": paciente_id,
-            "paciente_prueba_numero": paciente_prueba_numero,
-            "fecha_realizacion": fecha_realizacion,
-            "tipo": tipo,
-            "simetria": simetria,
-            "hombro_afectado": hombro_afectado,
-            "archivo_medido": None,
-            "responsable_tipo": responsable_tipo,
-            "responsable_id": responsable_id
-        }
+        new_files = [
+            (res_id, ejercicio, tipo_m, file_path)
+            for res_id, ejercicio, tipo_m, file_path in self.uploaded_files
+            if res_id is None and os.path.basename(file_path) not in existing_filenames
+        ]
 
-        # Always insert a new Prueba after deleting the old one
-        insert_prueba(new_data)
-
-        # Delete any files marked manually for deletion (optional)
-        if self.edit_mode and hasattr(self, "deleted_mots"):
-            for resultado_id in self.deleted_mots:
-                delete_mot_by_resultado_id(
-                    prueba_contador_id, resultado_id)
-
-        # Save new .mot files
-        if hasattr(self, "uploaded_files") and self.uploaded_files:
+        # Step 3: Insert new .mot files into DB
+        if new_files:
             resultado_ids = insert_mot_results(
-                prueba_contador_id=prueba_contador_id,
+                prueba_contador_id=self.prueba_contador_id,
                 tipo_movimiento=tipo,
-                uploaded_files=self.uploaded_files,
+                uploaded_files=new_files,
             )
 
-            # Update uploaded_files in memory to store the new resultado_ids
-            for i, resultado_id in enumerate(resultado_ids):
-                old = self.uploaded_files[i]
-                self.uploaded_files[i] = (resultado_id, old[1], old[2], old[3])
+            # Step 4: Update uploaded_files with new resultado_ids
+            idx = 0
+            for i, (res_id, ejercicio, tipo_m, file_path) in enumerate(self.uploaded_files):
+                if res_id is None and os.path.basename(file_path) not in existing_filenames:
+                    self.uploaded_files[i] = (
+                        resultado_ids[idx], ejercicio, tipo_m, file_path)
+                    idx += 1
 
-            saved_names = [
-                os.path.basename(file_path) if file_path else "[SIN RUTA]"
-                for _, _, _, file_path in self.uploaded_files
-            ]
-            message = "\n".join(saved_names)
+            # Step 5: Copy files to session folder
+            for _, _, _, file_path in new_files:
+                if file_path:
+                    try:
+                        filename = os.path.basename(file_path)
+                        dest_path = os.path.join(session_folder, filename)
+                        with open(file_path, 'rb') as fsrc, open(dest_path, 'wb') as fdst:
+                            fdst.write(fsrc.read())
+                    except Exception as e:
+                        print(f"⚠️ Error saving {filename} to disk: {e}")
+
+            saved_names = [os.path.basename(f[3]) for f in new_files]
             QMessageBox.information(
                 self, "Resultados guardados",
-                f"{len(saved_names)} archivo(s) .mot guardado(s) en la base de datos:\n\n{message}"
+                f"{len(saved_names)} archivo(s) .mot guardado(s) en la base de datos:\n\n" +
+                "\n".join(saved_names)
             )
         else:
             QMessageBox.information(
-                self, "Éxito", "Prueba guardada sin archivos .mot.")
-
-        # Optional: Rename folder if needed
-        if self.edit_mode and self.prueba_data.get("folder_name"):
-            old_folder = self.prueba_data["folder_name"]
-            cedula = self.prueba_data.get("cedula", "")
-            fecha_nacimiento = self.prueba_data.get("fecha_nacimiento", "")
-            root_dir = os.path.join(
-                "pacientes", f"{paciente_id}_{cedula}_{fecha_nacimiento}")
-            old_path = os.path.join(root_dir, old_folder)
-            if os.path.exists(old_path):
-                os.rename(old_path, f"{old_path}_old")
+                self, "Éxito", "Prueba guardada sin archivos .mot nuevos.")
 
         self.accept()
 
     # def submit(self):
-    #     from helpers.prueba_helpers import (
-    #         insert_prueba,
-    #         update_prueba,
-    #         get_next_prueba_contador_id,
-    #         insert_mot_results,
-    #         delete_mot_by_resultado_id,
-    #         delete_all_mot_for_prueba
+    #     if not self.validate_inputs():
+    #         return
+
+    #     new_data = self.collect_form_data()
+    #     print(f"📦 Collected form data: {new_data}")
+
+    #     tipo = new_data.get("tipo", "")
+    #     session_folder = None
+
+    #     if self.edit_mode:
+
+    #         delete_all_mots_by_prueba_id(self.prueba_contador_id)
+
+    #         # Step 2: Remove previous .mot files from the session folder
+    #         if self.session_folder and os.path.exists(self.session_folder):
+    #             for file in os.listdir(self.session_folder):
+    #                 if file.endswith(".mot"):
+    #                     try:
+    #                         os.remove(os.path.join(self.session_folder, file))
+    #                         print(f"🗑️ Deleted old file from disk: {file}")
+    #                     except Exception as e:
+    #                         print(f"⚠️ Could not delete {file}: {e}")
+
+    #         print("✏️ Edit mode active. Updating existing session...")
+    #         update_prueba(self.prueba_contador_id, new_data)
+
+    #         if hasattr(self, "patient_folder_path"):
+    #             session_folder = os.path.join(
+    #                 self.patient_folder_path,
+    #                 f"sesion_{new_data['paciente_prueba_numero']}_pcid{self.prueba_contador_id}"
+    #             )
+    #             os.makedirs(session_folder, exist_ok=True)
+    #             print(f"📁 Session folder (edit): {session_folder}")
+    #         else:
+    #             QMessageBox.critical(
+    #                 self, "Error", "No se pudo determinar el directorio de sesión.")
+    #             return
+    #     else:
+    #         print("🆕 Creating new session...")
+    #         success, self.prueba_contador_id, session_folder = self.save_test_and_create_folder(
+    #             new_data)
+    #         print(
+    #             f"✅ Created: success={success}, pcid={self.prueba_contador_id}, folder={session_folder}")
+    #         if not success:
+    #             return
+
+    #     # 🗑️ Step 1: Delete any marked-for-deletion .mot files
+    #     if hasattr(self, "deleted_mots") and self.deleted_mots:
+    #         print(f"🗑️ Deleting {len(self.deleted_mots)} file(s)...")
+    #         for resultado_id, ejercicio, file_path in self.deleted_mots:
+    #             delete_mot_by_resultado_id(
+    #                 self.prueba_contador_id, resultado_id)
+    #             if file_path:
+    #                 filename = os.path.basename(file_path)
+    #                 target_path = os.path.join(session_folder, filename)
+    #                 if os.path.exists(target_path):
+    #                     try:
+    #                         os.remove(target_path)
+    #                         print(f"✅ Deleted from disk: {target_path}")
+    #                     except Exception as e:
+    #                         print(f"⚠️ Error deleting {target_path}: {e}")
+
+    #     existing_filenames = get_existing_mot_filenames(
+    #         self.prueba_contador_id)
+    #     new_files = [
+    #         (res_id, ejercicio, tipo, file_path)
+    #         for res_id, ejercicio, tipo, file_path in self.uploaded_files
+    #         if os.path.basename(file_path) not in existing_filenames
+    #     ]
+
+    #     if new_files:
+    #         resultado_ids = insert_mot_results(
+    #             prueba_contador_id=self.prueba_contador_id,
+    #             tipo_movimiento=tipo,
+    #             uploaded_files=new_files,
+    #         )
+
+    #     # 📤 Step 2: Upload new .mot files
+    #     if hasattr(self, "uploaded_files") and self.uploaded_files:
+    #         print(f"📤 Uploading {len(self.uploaded_files)} new file(s)...")
+    #         resultado_ids = insert_mot_results(
+    #             prueba_contador_id=self.prueba_contador_id,
+    #             tipo_movimiento=tipo,
+    #             uploaded_files=self.uploaded_files,
+    #         )
+
+    #         # Replace tuples with updated resultado_id
+    #         for i, resultado_id in enumerate(resultado_ids):
+    #             old = self.uploaded_files[i]
+    #             self.uploaded_files[i] = (
+    #                 resultado_id, old[1], old[2], old[3])
+
+    #         saved_names = [os.path.basename(f[3])
+    #                        for f in self.uploaded_files if f[3]]
+    #         QMessageBox.information(
+    #             self,
+    #             "Resultados guardados",
+    #             f"{len(saved_names)} archivo(s) .mot guardado(s):\n\n" +
+    #             "\n".join(saved_names),
+    #         )
+
+    #         # Copy files to session folder
+    #         for _, _, _, file_path in self.uploaded_files:
+    #             if file_path:
+    #                 try:
+    #                     filename = os.path.basename(file_path)
+    #                     dest_path = os.path.join(session_folder, filename)
+    #                     with open(file_path, 'rb') as fsrc, open(dest_path, 'wb') as fdst:
+    #                         fdst.write(fsrc.read())
+    #                     print(f"📁 Copied: {file_path} ➜ {dest_path}")
+    #                 except Exception as e:
+    #                     print(
+    #                         f"⚠️ Error copying {file_path} to {dest_path}: {e}")
+    #     else:
+    #         print("📭 No .mot files to upload.")
+    #         QMessageBox.information(
+    #             self, "Éxito", "Prueba guardada sin archivos .mot.")
+
+    #     print("✅ Submission complete. Closing dialog.")
+    #     self.accept()
+
+    # def save_test_and_create_folder(self):
+    #     connection = get_connection()
+    #     cursor = connection.cursor()
+
+    #     tipo = self.inputTipo.currentText().strip()
+    #     simetria = self.inputSimetria.currentText().strip()
+    #     hombro = self.inputHombro.currentText().strip()
+    #     fecha_realizacion = self.inputFecha.date().toString("yyyy-MM-dd")
+    #     creado = actualizado = QDate.currentDate().toString("yyyy-MM-dd")
+
+    #     # Retrieve cedula and fecha_nacimiento from Pacientes
+    #     cursor.execute(
+    #         "SELECT cedula, fecha_de_nacimiento FROM Pacientes WHERE paciente_id = ?",
+    #         (self.paciente_id,)
     #     )
-    #     import os
-    #     from PyQt5.QtWidgets import QMessageBox
+    #     row = cursor.fetchone()
+    #     if not row:
+    #         QMessageBox.critical(
+    #             self, "Error", "No se encontró el paciente en la base de datos.")
+    #         return False, None, None
 
-    #     # ✅ FIRST: get prueba_contador_id so we can use it below
+    #     cedula, fecha_de_nacimiento = row
+
+    #     # ✅ Extract responsable fields safely from UI
+    #     form_data = self.collect_form_data()
+    #     responsable_tipo = form_data["responsable_tipo"]
+    #     responsable_id = form_data["responsable_id"]
+
+    #     # Step 1: Insert into Pruebas with dummy folder_path
+    #     cursor.execute(
+    #         """
+    #         INSERT INTO Pruebas (
+    #             paciente_id, paciente_prueba_numero, fecha_realizacion,
+    #             tipo, simetria, hombro_afectado, responsable_tipo, responsable_id, folder_path
+    #         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    #         """,
+    #         (
+    #             self.paciente_id,
+    #             self.paciente_prueba_numero,
+    #             fecha_realizacion,
+    #             tipo,
+    #             simetria,
+    #             hombro,
+    #             responsable_tipo,
+    #             responsable_id,
+    #             ""  # temporary placeholder
+    #         )
+    #     )
+
+    #     self.prueba_contador_id = cursor.lastrowid
+    #     connection.commit()
+
+    #     # Step 2: Generate correct folder path using real prueba_contador_id
+    #     corrected_session_folder = create_session_folder(
+    #         patient_folder_path=self.patient_folder_path,
+    #         cedula=cedula,
+    #         fecha_de_nacimiento=fecha_de_nacimiento,
+    #         paciente_id=self.paciente_id,
+    #         paciente_prueba_numero=self.paciente_prueba_numero,
+    #         prueba_contador_id=self.prueba_contador_id
+    #     )
+
+    #     # Step 3: Update the record with corrected folder path
+    #     cursor.execute(
+    #         "UPDATE Pruebas SET folder_path = ? WHERE prueba_contador_id = ?",
+    #         (corrected_session_folder, self.prueba_contador_id)
+    #     )
+    #     connection.commit()
+
+    #     cursor.close()
+    #     connection.close()
+
+    #     return True, self.prueba_contador_id, corrected_session_folder
+
+    # def save_test_and_create_folder(self):
+    #     # from database.db import get_selected_connection
+    #     # from helpers.prueba_helpers import create_session_folder
+
+    #     connection = get_connection()
+    #     cursor = connection.cursor()
+
+    #     tipo = self.inputTipo.currentText().strip()
+    #     simetria = self.inputSimetria.currentText().strip()
+    #     hombro = self.inputHombro.currentText().strip()
+    #     creado = actualizado = QDate.currentDate().toString("yyyy-MM-dd")
+    #     fecha_realizacion = creado
+
+    #     new_data = self.collect_form_data()
+    #     responsable_tipo = new_data["responsable_tipo"]
+    #     responsable_id = new_data["responsable_id"]
+
+    #     # Retrieve cedula and fecha_nacimiento to build folder
+    #     cursor.execute(
+    #         "SELECT cedula, fecha_de_nacimiento, folder_path FROM Pacientes WHERE paciente_id = ?",
+    #         (self.paciente_id,)
+    #     )
+    #     row = cursor.fetchone()
+    #     if not row:
+    #         QMessageBox.critical(
+    #             self, "Error", "No se encontró el paciente en la base de datos.")
+    #         return False
+
+    #     cedula, fecha_de_nacimiento, patient_folder_path = row
+    #     print(f"patient_folder_path {patient_folder_path}")
+
+    #     # Create session folder using helper
+    #     # We use a dummy prueba_contador_id for now (0); real one will be generated by DB
+    #     next_prueba_contador_id = get_next_prueba_contador_id()
+
+    #     session_folder_path = create_session_folder(
+    #         patient_folder_path,
+    #         self.paciente_prueba_numero,
+    #         next_prueba_contador_id
+    #     )
+
+    #     print(f"SESSION FODLER PATH:::: {session_folder_path}")
+    #     # Insert into Pruebas with folder_path included
+    #     cursor.execute(
+    #         """
+    #         INSERT INTO Pruebas (
+    #             paciente_id, paciente_prueba_numero, fecha_realizacion,
+    #             tipo, simetria, hombro_afectado, responsable_tipo, responsable_id,folder_path
+    #         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    #         """,
+    #         (
+    #             self.paciente_id,
+    #             self.paciente_prueba_numero,
+    #             self.inputFecha.date().toString("yyyy-MM-dd"),
+    #             tipo,
+    #             simetria,
+    #             hombro,
+    #             responsable_tipo,
+    #             responsable_id,
+    #             session_folder_path
+    #         )
+    #     )
+
+    #     self.prueba_contador_id = cursor.lastrowid
+    #     connection.commit()
+    #     return True, self.prueba_contador_id, session_folder_path
+
+    # def submit(self):
+
+    #     print(f"DEBUG: edit_mode = {self.edit_mode}")
+    #     # Step 1: Validate inputs
+    #     if not self.validate_inputs():
+    #         return
+
+    #     print(f"🐞 DEBUG: self.paciente_id = {self.paciente_id}")
+
+    #     # Step 2: Collect form data
+    #     new_data = self.collect_form_data()
+    #     print(f"📦 DEBUG: new_data = {new_data}")
+
+    #     paciente_id = new_data["paciente_id"]
+    #     prueba_contador_id = new_data["prueba_contador_id"]
+    #     paciente_prueba_numero = new_data["paciente_prueba_numero"]
+    #     tipo = new_data.get("tipo", "")
+
+    #     # Step 3: Insert or update record
     #     if self.edit_mode:
-    #         prueba_contador_id = int(
-    #             self.prueba_data.get("prueba_contador_id"))
+    #         update_prueba(prueba_contador_id, new_data)
+    #         session_folder = os.path.join(
+    #             self.patient_folder_path,
+    #             f"sesion_{paciente_prueba_numero}_pcid{prueba_contador_id}"
+    #         )
     #     else:
-    #         prueba_contador_id = get_next_prueba_contador_id(
-    #             db_choice=self.selected_db)
-
-    #     # # ✅ NOW SAFE to delete existing .mot files in edit mode
-    #     # if self.edit_mode:
-    #     #     print(
-    #     #         f"🗑️ Deleting existing .mot files for prueba ID {prueba_contador_id}")
-    #     #     delete_all_mot_for_prueba(
-    #     #         prueba_contador_id, db_choice=self.selected_db)
+    #         success, prueba_contador_id, session_folder = self.save_test_and_create_folder()
+    #         if not success:
+    #             return
 
     #     if self.edit_mode:
-    #         from helpers.prueba_helpers import delete_prueba_by_id
-    #         delete_prueba_by_id(prueba_contador_id, db_choice=self.selected_db)
-
-    #     # 💾 Save the Pruebas row
-    #     paciente_id = self.inputPacienteID.text().strip()
-    #     paciente_prueba_numero = int(self.inputNumero.text())
-    #     fecha_realizacion = self.inputFecha.dateTime().toString("yyyy-MM-dd HH:mm:ss")
-    #     tipo = self.inputTipo.currentText()
-    #     simetria = self.inputSimetria.currentText()
-    #     hombro_afectado = self.inputHombro.currentText()
-
-    #     responsable_index = self.comboResponsable.currentIndex()
-    #     responsable_entry = self.responsable_lookup.get(responsable_index)
-    #     responsable_tipo = responsable_entry["tipo"] if responsable_entry else None
-    #     responsable_id = responsable_entry["responsable_id"] if responsable_entry else None
-
-    #     new_data = {
-    #         "prueba_contador_id": prueba_contador_id,
-    #         "paciente_id": paciente_id,
-    #         "paciente_prueba_numero": paciente_prueba_numero,
-    #         "fecha_realizacion": fecha_realizacion,
-    #         "tipo": tipo,
-    #         "simetria": simetria,
-    #         "hombro_afectado": hombro_afectado,
-    #         "archivo_medido": None,
-    #         "responsable_tipo": responsable_tipo,
-    #         "responsable_id": responsable_id
-    #     }
-
-    #     if self.edit_mode:
-    #         update_prueba(new_data, db_choice=self.selected_db)
+    #         update_prueba(self.prueba_contador_id, new_data)
+    #         session_folder = existing_folder_from_db_or_rebuild()
     #     else:
-    #         insert_prueba(new_data, db_choice=self.selected_db)
+    #         success, prueba_contador_id, session_folder = self.save_test_and_create_folder()
 
-    #     # 🗃️ Delete any files marked manually for deletion (optional)
+    # def submit(self):
+    #     if not self.validate_inputs():
+    #         return
+
+    #     new_data = self.collect_form_data()
+    #     print(f"📦 Collected form data: {new_data}")
+
+    #     paciente_id = new_data["paciente_id"]
+    #     paciente_prueba_numero = new_data["paciente_prueba_numero"]
+    #     tipo = new_data.get("tipo", "")
+
+    #     if self.edit_mode:
+    #         update_prueba(self.prueba_contador_id, new_data)
+
+    #         if hasattr(self, "patient_folder_path"):
+    #             session_folder = os.path.join(
+    #                 self.patient_folder_path,
+    #                 f"sesion_{paciente_prueba_numero}_pcid{self.prueba_contador_id}"
+    #             )
+    #             os.makedirs(session_folder, exist_ok=True)
+    #         else:
+    #             QMessageBox.critical(
+    #                 self, "Error", "No se pudo determinar el directorio de sesión.")
+    #             return
+    #     else:
+    #         success, self.prueba_contador_id, session_folder = self.save_test_and_create_folder(
+    #             new_data)
+    #         if not success:
+    #             return
+
+    #     # Step 5: Delete any .mot marked for deletion
     #     if self.edit_mode and hasattr(self, "deleted_mots"):
     #         for resultado_id in self.deleted_mots:
     #             delete_mot_by_resultado_id(
-    #                 prueba_contador_id, resultado_id, db_choice=self.selected_db)
+    #                 self.prueba_contador_id, resultado_id)
 
-    #     # 💾 Save new .mot files
+    #     # Step 6: Upload new .mot files
     #     if hasattr(self, "uploaded_files") and self.uploaded_files:
     #         resultado_ids = insert_mot_results(
-    #             prueba_contador_id=prueba_contador_id,
+    #             prueba_contador_id=self.prueba_contador_id,
     #             tipo_movimiento=tipo,
     #             uploaded_files=self.uploaded_files,
-    #             db_choice=self.selected_db
     #         )
 
-    #         # Update uploaded_files in memory to store the new resultado_ids
     #         for i, resultado_id in enumerate(resultado_ids):
     #             old = self.uploaded_files[i]
     #             self.uploaded_files[i] = (resultado_id, old[1], old[2], old[3])
+
+    #         saved_names = [
+    #             os.path.basename(file_path) if file_path else "[SIN RUTA]"
+    #             for _, _, _, file_path in self.uploaded_files
+    #         ]
+    #         QMessageBox.information(
+    #             self, "Resultados guardados",
+    #             f"{len(saved_names)} archivo(s) .mot guardado(s) en la base de datos:\n\n" +
+    #             "\n".join(saved_names)
+    #         )
+
+    #         for _, _, _, file_path in self.uploaded_files:
+    #             if file_path:
+    #                 try:
+    #                     filename = os.path.basename(file_path)
+    #                     dest_path = os.path.join(session_folder, filename)
+    #                     with open(file_path, 'rb') as fsrc, open(dest_path, 'wb') as fdst:
+    #                         fdst.write(fsrc.read())
+    #                 except Exception as e:
+    #                     print(f"⚠️ Error saving {filename} to disk: {e}")
+    #     else:
+    #         QMessageBox.information(
+    #             self, "Éxito", "Prueba guardada sin archivos .mot.")
+
+    #     self.accept()
+
+    # def submit(self):
+    #     if not self.validate_inputs():
+    #         return
+
+    #     new_data = self.collect_form_data()
+    #     print(f"📦 Collected form data: {new_data}")
+
+    #     paciente_id = new_data["paciente_id"]
+    #     paciente_prueba_numero = new_data["paciente_prueba_numero"]
+    #     tipo = new_data.get("tipo", "")
+
+    #     if self.edit_mode:
+    #         update_prueba(self.prueba_contador_id, new_data)
+
+    #         if hasattr(self, "patient_folder_path"):
+    #             session_folder = os.path.join(
+    #                 self.patient_folder_path,
+    #                 f"sesion_{paciente_prueba_numero}_pcid{self.prueba_contador_id}"
+    #             )
+    #             os.makedirs(session_folder, exist_ok=True)
+    #         else:
+    #             QMessageBox.critical(
+    #                 self, "Error", "No se pudo determinar el directorio de sesión.")
+    #             return
+    #     else:
+    #         success, self.prueba_contador_id, session_folder = self.save_test_and_create_folder(
+    #             new_data)
+    #         if not success:
+    #             return
+
+    #     # Step 5: Delete any .mot marked for deletion
+    #     if self.edit_mode and hasattr(self, "deleted_mots"):
+    #         session_folder = get_session_folder_from_db(
+    #             self.prueba_contador_id)
+    #         for resultado_id, ejercicio, file_path in self.deleted_mots:
+    #             delete_mot_by_resultado_id(
+    #                 self.prueba_contador_id, resultado_id)
+
+    #             if file_path:
+    #                 filename = os.path.basename(file_path)
+    #                 session_file_path = os.path.join(session_folder, filename)
+
+    #                 if os.path.exists(session_file_path):
+    #                     try:
+    #                         os.remove(session_file_path)
+    #                         print(
+    #                             f"🗑️ Deleted file from session folder: {session_file_path}")
+    #                     except Exception as e:
+    #                         print(
+    #                             f"⚠️ Error deleting {session_file_path}: {e}")
+
+    #             if hasattr(self, "deleted_mots"):
+    #                 deleted_paths = {entry[2] for entry in self.deleted_mots}
+    #                 self.uploaded_files = [
+    #                     entry for entry in self.uploaded_files
+    #                     if entry[3] not in deleted_paths
+    #                 ]
+
+    #             # Step 6: Upload new .mot files
+    #             if hasattr(self, "uploaded_files") and self.uploaded_files:
+    #                 resultado_ids = insert_mot_results(
+    #                     prueba_contador_id=self.prueba_contador_id,
+    #                     tipo_movimiento=tipo,
+    #                     uploaded_files=self.uploaded_files,
+    #                 )
+
+    #         for i, resultado_id in enumerate(resultado_ids):
+    #             old = self.uploaded_files[i]
+    #             self.uploaded_files[i] = (resultado_id, old[1], old[2], old[3])
+
+    #         saved_names = [
+    #             os.path.basename(file_path) if file_path else "[SIN RUTA]"
+    #             for _, _, _, file_path in self.uploaded_files
+    #         ]
+    #         QMessageBox.information(
+    #             self, "Resultados guardados",
+    #             f"{len(saved_names)} archivo(s) .mot guardado(s) en la base de datos:\n\n" +
+    #             "\n".join(saved_names)
+    #         )
+
+    #         for _, _, _, file_path in self.uploaded_files:
+    #             if file_path:
+    #                 try:
+    #                     filename = os.path.basename(file_path)
+    #                     dest_path = os.path.join(session_folder, filename)
+    #                     with open(file_path, 'rb') as fsrc, open(dest_path, 'wb') as fdst:
+    #                         fdst.write(fsrc.read())
+    #                 except Exception as e:
+    #                     print(f"⚠️ Error saving {filename} to disk: {e}")
+    #     else:
+    #         QMessageBox.information(
+    #             self, "Éxito", "Prueba guardada sin archivos .mot.")
+
+    #     self.accept()
+
+    # def submit(self):
+    #     if not self.validate_inputs():
+    #         return
+
+    #     new_data = self.collect_form_data()
+    #     print(f"📦 Collected form data: {new_data}")
+
+    #     # paciente_id = new_data["paciente_id"]
+    #     # paciente_prueba_numero = new_data["paciente_prueba_numero"]
+    #     tipo = new_data.get("tipo", "")
+
+    #     # Get or create session folder
+    #     if self.edit_mode:
+    #         update_prueba(self.prueba_contador_id, new_data)
+    #         session_folder = get_session_folder_from_db(
+    #             self.prueba_contador_id)
+    #         if not session_folder:
+    #             QMessageBox.critical(
+    #                 self, "Error", "No se pudo encontrar el directorio de sesión.")
+    #             return
+    #     else:
+    #         success, self.prueba_contador_id, session_folder = self.save_test_and_create_folder(
+    #             new_data)
+    #         print(
+    #             f"✅ Saved new test: success={success}, pcid={self.prueba_contador_id}, folder={session_folder}")
+
+    #         if not success:
+    #             return
+
+    #     # Step 1: Delete .mot files marked for deletion
+    #     if self.edit_mode and self.deleted_mots:
+    #         for resultado_id, ejercicio, file_path in self.deleted_mots:
+    #             delete_mot_by_resultado_id(
+    #                 self.prueba_contador_id, resultado_id)
+
+    #             # Remove from session folder (not source)
+    #             if file_path:
+    #                 filename = os.path.basename(file_path)
+    #                 session_file_path = os.path.join(session_folder, filename)
+    #                 if os.path.exists(session_file_path):
+    #                     try:
+    #                         os.remove(session_file_path)
+    #                         print(
+    #                             f"🗑️ Deleted from session folder: {session_file_path}")
+    #                     except Exception as e:
+    #                         print(
+    #                             f"⚠️ Error deleting {session_file_path}: {e}")
+
+    #         # Purge deleted entries from uploaded_files
+    #         deleted_paths = {entry[2] for entry in self.deleted_mots}
+    #         self.uploaded_files = [
+    #             entry for entry in self.uploaded_files if entry[3] not in deleted_paths]
+
+    #     # Step 2: Save new .mot files
+    #     resultado_ids = []
+    #     new_uploads = [(res_id, ejercicio, tipo_m, file_path)
+    #                    for res_id, ejercicio, tipo_m, file_path in self.uploaded_files
+    #                    if res_id is None]
+
+    #     if new_uploads:
+    #         # Avoid inserting duplicates based on filename
+    #         existing_filenames = get_existing_mot_filenames(
+    #             self.prueba_contador_id) if self.edit_mode else set()
+    #         filtered_uploads = [
+    #             (res_id, ejercicio, tipo_m, file_path)
+    #             for res_id, ejercicio, tipo_m, file_path in new_uploads
+    #             if os.path.basename(file_path) not in existing_filenames
+    #         ]
+
+    #         prepared = [
+    #             (None, ejercicio, self.to_binary_blob(file_path), file_path)
+    #             for _, ejercicio, _, file_path in filtered_uploads
+    #         ]
+
+    #         if prepared:
+    #             resultado_ids = insert_mot_results(
+    #                 prueba_contador_id=self.prueba_contador_id,
+    #                 tipo_movimiento=tipo,
+    #                 uploaded_files=prepared
+    #             )
+
+    #             # Update uploaded_files with resultado_ids
+    #             idx = 0
+    #             for i, (res_id, ejercicio, tipo_m, file_path) in enumerate(self.uploaded_files):
+    #                 if res_id is None and os.path.basename(file_path) not in existing_filenames:
+    #                     self.uploaded_files[i] = (
+    #                         resultado_ids[idx], ejercicio, tipo_m, file_path)
+    #                     idx += 1
+
+    #             # Save to session folder
+    #             for _, _, _, file_path in filtered_uploads:
+    #                 if file_path:
+    #                     try:
+    #                         filename = os.path.basename(file_path)
+    #                         dest_path = os.path.join(session_folder, filename)
+    #                         with open(file_path, 'rb') as src, open(dest_path, 'wb') as dst:
+    #                             dst.write(src.read())
+    #                     except Exception as e:
+    #                         print(
+    #                             f"⚠️ Error writing {file_path} to {dest_path}: {e}")
+
+    #             saved = "\n".join(os.path.basename(f)
+    #                               for _, _, _, f in filtered_uploads)
+    #             QMessageBox.information(
+    #                 self, "Éxito", f"{len(resultado_ids)} archivo(s) .mot guardado(s):\n\n{saved}")
+    #         else:
+    #             QMessageBox.information(
+    #                 self, "Sin duplicados", "No se encontraron nuevos archivos para guardar.")
+    #     else:
+    #         QMessageBox.information(
+    #             self, "Éxito", "Prueba guardada sin archivos .mot.")
+
+    #     self.accept()
+
+    # def submit(self):
+    #     if not self.validate_inputs():
+    #         return
+
+    #     new_data = self.collect_form_data()
+    #     print(f"📦 Collected form data: {new_data}")
+
+    #     paciente_id = new_data["paciente_id"]
+    #     paciente_prueba_numero = new_data["paciente_prueba_numero"]
+    #     tipo = new_data.get("tipo", "")
+
+    #     if self.edit_mode:
+    #         update_prueba(self.prueba_contador_id, new_data)
+    #         session_folder = get_session_folder_from_db(
+    #             self.prueba_contador_id)
+    #     else:
+    #         success, self.prueba_contador_id, session_folder = self.save_test_and_create_folder(
+    #             new_data)
+    #         if not success:
+    #             return
+
+    #     # ✅ Step 5: Delete marked .mot files (from DB and session folder ONLY)
+    #     for resultado_id, ejercicio, file_path in self.deleted_mots:
+    #         delete_mot_by_resultado_id(self.prueba_contador_id, resultado_id)
+
+    #         if file_path:
+    #             filename = os.path.basename(file_path)
+    #             session_file_path = os.path.join(session_folder, filename)
+
+    #             if os.path.exists(session_file_path):
+    #                 try:
+    #                     os.remove(session_file_path)
+    #                     print(
+    #                         f"🗑️ Deleted file from session folder: {session_file_path}")
+    #                 except Exception as e:
+    #                     print(f"⚠️ Error deleting {session_file_path}: {e}")
+
+    #     # ✅ Step 6: Save new .mot files
+    #     if self.uploaded_files:
+    #         resultado_ids = insert_mot_results(
+    #             prueba_contador_id=self.prueba_contador_id,
+    #             tipo_movimiento=tipo,
+    #             uploaded_files=self.uploaded_files,
+    #         )
+
+    #         for i, resultado_id in enumerate(resultado_ids):
+    #             old = self.uploaded_files[i]
+    #             self.uploaded_files[i] = (resultado_id, old[1], old[2], old[3])
+
+    #         saved_names = [
+    #             os.path.basename(file_path) if file_path else "[SIN RUTA]"
+    #             for _, _, _, file_path in self.uploaded_files
+    #         ]
+    #         QMessageBox.information(
+    #             self, "Resultados guardados",
+    #             f"{len(saved_names)} archivo(s) .mot guardado(s) en la base de datos:\n\n" +
+    #             "\n".join(saved_names)
+    #         )
+
+    #         for _, _, _, file_path in self.uploaded_files:
+    #             if file_path:
+    #                 try:
+    #                     filename = os.path.basename(file_path)
+    #                     dest_path = os.path.join(session_folder, filename)
+    #                     with open(file_path, 'rb') as fsrc, open(dest_path, 'wb') as fdst:
+    #                         fdst.write(fsrc.read())
+    #                 except Exception as e:
+    #                     print(f"⚠️ Error saving {filename} to disk: {e}")
+    #     else:
+    #         QMessageBox.information(
+    #             self, "Éxito", "Prueba guardada sin archivos .mot.")
+
+    #     self.accept()
+
+    def save_test_and_create_folder(self, new_data):
+        connection = get_connection()
+        cursor = connection.cursor()
+
+        tipo = new_data["tipo"]
+        simetria = new_data["simetria"]
+        hombro = new_data["hombro_afectado"]
+        responsable_tipo = new_data["responsable_tipo"]
+        responsable_id = new_data["responsable_id"]
+        fecha_realizacion = new_data["fecha_realizacion"]
+
+        # Get cedula and fecha_nacimiento for folder creation
+        cursor.execute(
+            "SELECT cedula, fecha_de_nacimiento FROM Pacientes WHERE paciente_id = ?",
+            (self.paciente_id,)
+        )
+        row = cursor.fetchone()
+        if not row:
+            QMessageBox.critical(
+                self, "Error", "No se encontró el paciente en la base de datos.")
+            return False, None, None
+
+        cedula, fecha_nacimiento = row
+
+        # Step 1: Insert into DB with placeholder folder_path
+        cursor.execute(
+            """
+            INSERT INTO Pruebas (
+                paciente_id, paciente_prueba_numero, fecha_realizacion,
+                tipo, simetria, hombro_afectado, responsable_tipo, responsable_id,
+                folder_path
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                self.paciente_id,
+                self.paciente_prueba_numero,
+                fecha_realizacion,
+                tipo,
+                simetria,
+                hombro,
+                responsable_tipo,
+                responsable_id,
+                "[TEMPORARY]"
+            )
+        )
+
+        self.prueba_contador_id = cursor.lastrowid
+
+        # Step 2: Create folder using the real prueba_contador_id
+        from helpers.prueba_helpers import create_session_folder
+        session_folder_path = create_session_folder(
+            patient_folder_path=self.patient_folder_path,
+            paciente_prueba_numero=self.paciente_prueba_numero,
+            prueba_contador_id=self.prueba_contador_id
+        )
+
+        # Step 3: Update DB with real folder path
+        cursor.execute(
+            "UPDATE Pruebas SET folder_path = ? WHERE prueba_contador_id = ?",
+            (session_folder_path, self.prueba_contador_id)
+        )
+
+        connection.commit()
+        cursor.close()
+        connection.close()
+
+        return True, self.prueba_contador_id, session_folder_path
+
+    def update_folder_path(self, prueba_contador_id, folder_path, session_folder, tipo):
+        from helpers.database import get_connection
+        from helpers.prueba_helpers import get_existing_mot_filenames
+
+        conn = get_connection()
+        cursor = conn.cursor()
+        cursor.execute(
+            "UPDATE Pruebas SET folder_path = ? WHERE prueba_contador_id = ?",
+            (folder_path, prueba_contador_id)
+        )
+        conn.commit()
+        cursor.close()
+        conn.close()
+
+        # ✅ Step 1: Delete .mot files from DB
+        if self.edit_mode and hasattr(self, "deleted_mots"):
+            print(f"🗑️ About to delete resultado_ids: {self.deleted_mots}")
+            for resultado_id, ejercicio, file_path in self.deleted_mots:
+                delete_mot_by_resultado_id(prueba_contador_id, resultado_id)
+
+        # ✅ Step 2: Remove deleted files from uploaded_files
+        deleted_paths = {f[2] for f in getattr(self, "deleted_mots", [])}
+        self.uploaded_files = [
+            entry for entry in self.uploaded_files
+            if entry[3] not in deleted_paths
+        ]
+
+        # ✅ Step 3: Get fresh list of filenames in DB (after deletion)
+        existing_filenames = get_existing_mot_filenames(prueba_contador_id)
+        print(
+            f"🧠 Existing MOT filenames in DB (after deletion): {existing_filenames}")
+
+        # ✅ Step 4: Identify new files to insert
+        raw_new_files = [
+            (res_id, ejercicio, tipo_m, file_path)
+            for res_id, ejercicio, tipo_m, file_path in self.uploaded_files
+            if res_id is None and os.path.basename(file_path) not in existing_filenames
+        ]
+
+        # ✅ Step 5: Convert to binary and insert
+        new_files_to_insert = [
+            (res_id, ejercicio, self.to_binary_blob(file_path), file_path)
+            for res_id, ejercicio, tipo_m, file_path in raw_new_files
+        ]
+
+        resultado_ids = []
+        if new_files_to_insert:
+            print(f"📤 Uploading {len(self.uploaded_files)} files to DB...")
+
+            resultado_ids = insert_mot_results(
+                prueba_contador_id=prueba_contador_id,
+                tipo_movimiento=tipo,
+                uploaded_files=new_files_to_insert,
+            )
+
+        # ✅ Step 6: Patch uploaded_files with resultado_ids
+        idx = 0
+        for i, (res_id, ejercicio, tipo_m, file_path) in enumerate(self.uploaded_files):
+            if res_id is None and idx < len(resultado_ids):
+                self.uploaded_files[i] = (
+                    resultado_ids[idx], ejercicio, tipo_m, file_path
+                )
+                idx += 1
+
+        # ✅ Step 7: Report
+        saved_names = [
+            os.path.basename(file_path) if file_path else "[SIN RUTA]"
+            for _, _, _, file_path in self.uploaded_files
+        ]
+        message = "\n".join(saved_names)
+        QMessageBox.information(
+            self, "Resultados guardados",
+            f"{len(saved_names)} archivo(s) .mot guardado(s) en la base de datos:\n\n{message}"
+        )
+
+        # ✅ Step 8: Save new files to disk
+        for _, _, _, file_path in raw_new_files:
+            if file_path:
+                try:
+                    filename = os.path.basename(file_path)
+                    dest_path = os.path.join(session_folder, filename)
+                    with open(file_path, 'rb') as fsrc, open(dest_path, 'wb') as fdst:
+                        fdst.write(fsrc.read())
+                        print(f"📁 Copying {file_path} ➜ {dest_path}")
+                except Exception as e:
+                    print(f"⚠️ Error saving {filename} to disk: {e}")
+
+   # def update_folder_path(self, prueba_contador_id, folder_path, session_folder, tipo):
+    #     from helpers.database import get_connection
+    #     from helpers.prueba_helpers import get_existing_mot_filenames
+
+    #     conn = get_connection()
+    #     cursor = conn.cursor()
+    #     cursor.execute(
+    #         "UPDATE Pruebas SET folder_path = ? WHERE prueba_contador_id = ?",
+    #         (folder_path, prueba_contador_id)
+    #     )
+    #     conn.commit()
+    #     cursor.close()
+    #     conn.close()
+
+    #     session_folder = get_session_folder_from_db(prueba_contador_id)
+    #     if not session_folder or not os.path.isdir(session_folder):
+    #         QMessageBox.critical(
+    #             self, "Error", "No se pudo encontrar el directorio de sesión.")
+    #         return
+
+    #     #
+    #     if self.edit_mode and hasattr(self, "deleted_mots"):
+
+    #         for resultado_id, ejercicio, file_path in self.deleted_mots:
+    #             delete_mot_by_resultado_id(prueba_contador_id, resultado_id)
+
+    #         if file_path:
+    #             if os.path.exists(file_path):
+    #                 os.remove(file_path)
+
+    #     if hasattr(self, "deleted_mots"):
+    #         deleted_file_paths = {f[2] for f in self.deleted_mots}
+    #         self.uploaded_files = [
+    #             entry for entry in self.uploaded_files
+    #             if entry[3] not in deleted_file_paths
+    #         ]
+
+    #     # ✅ Step 5: Insert new .mot files
+    #     if self.uploaded_files:
+    #         raw_new_files = [
+    #             (res_id, ejercicio, tipo_m, file_path)
+    #             for res_id, ejercicio, tipo_m, file_path in self.uploaded_files
+    #             if res_id is None
+    #         ]
+
+    #         if self.edit_mode:
+    #             existing_filenames = get_existing_mot_filenames(
+    #                 prueba_contador_id)
+    #             print(f"🧠 Existing MOT filenames in DB: {existing_filenames}")
+
+    #             raw_new_files = [
+    #                 (res_id, ejercicio, tipo_m, file_path)
+    #                 for res_id, ejercicio, tipo_m, file_path in raw_new_files
+    #                 if file_path and os.path.basename(file_path) not in existing_filenames
+    #             ]
+
+    #         new_files_to_insert = [
+    #             (res_id, ejercicio, self.to_binary_blob(file_path), file_path)
+    #             for res_id, ejercicio, tipo_m, file_path in raw_new_files
+    #         ]
+
+    #         # if hasattr(self, "deleted_mots"):
+    #         #     deleted_file_paths = {f[2] for f in self.deleted_mots}
+    #         #     self.uploaded_files = [
+    #         #         entry for entry in self.uploaded_files
+    #         #         if entry[3] not in deleted_file_paths
+    #         #     ]
+
+    #         resultado_ids = []
+    #         if new_files_to_insert:
+    #             resultado_ids = insert_mot_results(
+    #                 prueba_contador_id=prueba_contador_id,
+    #                 tipo_movimiento=tipo,
+    #                 uploaded_files=new_files_to_insert,
+    #             )
+
+    #         # ✅ Assign generated resultado_ids back
+    #         idx = 0
+    #         for i, (res_id, ejercicio, tipo_m, file_path) in enumerate(self.uploaded_files):
+    #             if res_id is None:
+    #                 filename = os.path.basename(file_path)
+    #                 if not self.edit_mode or filename not in existing_filenames:
+    #                     self.uploaded_files[i] = (
+    #                         resultado_ids[idx], ejercicio, tipo_m, file_path
+    #                     )
+    #                     idx += 1
+
+    #         # ✅ Report success
+    #         saved_names = [
+    #             os.path.basename(file_path) if file_path else "[SIN RUTA]"
+    #             for _, _, _, file_path in self.uploaded_files
+    #         ]
+    #         message = "\n".join(saved_names)
+    #         QMessageBox.information(
+    #             self, "Resultados guardados",
+    #             f"{len(saved_names)} archivo(s) .mot guardado(s) en la base de datos:\n\n{message}"
+    #         )
+
+    #         # ✅ Save physical files
+    #         for _, _, _, file_path in raw_new_files:
+    #             if file_path:
+    #                 try:
+    #                     filename = os.path.basename(file_path)
+    #                     dest_path = os.path.join(session_folder, filename)
+    #                     with open(file_path, 'rb') as fsrc, open(dest_path, 'wb') as fdst:
+    #                         fdst.write(fsrc.read())
+    #                 except Exception as e:
+    #                     print(f"⚠️ Error saving {filename} to disk: {e}")
+    #     else:
+    #         QMessageBox.information(
+    #             self, "Éxito", "Prueba guardada sin archivos .mot.")
+
+    # def save_test_and_create_folder(self):
+    #     connection = get_connection()
+    #     cursor = connection.cursor()
+
+    #     tipo = self.inputTipo.currentText().strip()
+    #     simetria = self.inputSimetria.currentText().strip()
+    #     hombro = self.inputHombro.currentText().strip()
+    #     creado = actualizado = QDate.currentDate().toString("yyyy-MM-dd")
+
+    #     # ✅ Get cedula and fecha_de_nacimiento for folder creation
+    #     cursor.execute(
+    #         "SELECT cedula, fecha_de_nacimiento FROM Pacientes WHERE paciente_id = ?",
+    #         (self.paciente_id,)
+    #     )
+    #     row = cursor.fetchone()
+    #     if not row:
+    #         QMessageBox.critical(self, "Error", "Paciente no encontrado.")
+    #         return False, None, None
+
+    #     cedula, fecha_nacimiento = row
+
+    #     # ✅ Build patient folder path
+    #     if not hasattr(self, "patient_folder_path"):
+    #         QMessageBox.critical(
+    #             self, "Error", "Ruta del paciente no encontrada.")
+    #         return False, None, None
+
+    #     patient_folder = self.patient_folder_path
+
+    #     # ✅ Get responsable data directly from UI
+    #     responsable_tipo = self.comboResponsable.currentText().strip()
+    #     match = re.match(r"\[(.*?)\]", responsable_tipo)
+    #     responsable_tipo = match.group(1) if match else None
+    #     responsable_id = self.comboEntidadID.currentText().strip()
+
+    #     # ✅ INSERT the session into DB
+    #     cursor.execute(
+    #         """
+    #         INSERT INTO Pruebas (
+    #             paciente_id, paciente_prueba_numero, fecha_realizacion,
+    #             tipo, simetria, hombro_afectado, responsable_tipo, responsable_id,
+    #             folder_path
+    #         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    #         """,
+    #         (
+    #             self.paciente_id,
+    #             self.paciente_prueba_numero,
+    #             self.inputFecha.date().toString("yyyy-MM-dd"),
+    #             tipo,
+    #             simetria,
+    #             hombro,
+    #             responsable_tipo,
+    #             responsable_id,
+    #             "[TEMPORARY]"  # we will overwrite this after we get the ID
+    #         )
+    #     )
+
+    #     # ✅ Get real prueba_contador_id
+    #     self.prueba_contador_id = cursor.lastrowid
+
+    #     # ✅ Now create the correct folder with real prueba_contador_id
+    #     from helpers.prueba_helpers import create_session_folder
+    #     session_folder_path = create_session_folder(
+    #         patient_folder_path=patient_folder,
+    #         # paciente_id=self.paciente_id,
+    #         paciente_prueba_numero=self.paciente_prueba_numero,
+    #         prueba_contador_id=self.prueba_contador_id
+    #     )
+
+    #     # ✅ Update DB with real folder path
+    #     cursor.execute(
+    #         "UPDATE Pruebas SET folder_path = ? WHERE prueba_contador_id = ?",
+    #         (session_folder_path, self.prueba_contador_id)
+    #     )
+
+    #     connection.commit()
+    #     cursor.close()
+    #     connection.close()
+
+    #     return True, self.prueba_contador_id, session_folder_path
+
+    def to_binary_blob(self, file_path):
+        with open(file_path, 'rb') as f:
+            return f.read()
+
+    # def update_folder_path(prueba_contador_id, folder_path):
+    #     conn = get_connection()
+    #     cursor = conn.cursor()
+    #     cursor.execute(  # ✅ THIS LINE WAS MISSING
+    #         "UPDATE Pruebas SET folder_path = ? WHERE prueba_contador_id = ?",
+    #         (folder_path, prueba_contador_id)
+    #     )
+    #     conn.commit()
+    #     cursor.close()
+    #     conn.close()
+
+    #     # Step 4: Delete .mot files marked for deletion
+    #     if self.edit_mode and hasattr(self, "deleted_mots"):
+    #         print(f"🗑️ About to delete resultado_ids: {self.deleted_mots}")
+    #         for resultado_id in self.deleted_mots:
+    #             delete_mot_by_resultado_id(prueba_contador_id, resultado_id)
+
+    #     # Step 5: Insert new .mot files
+    #     if self.uploaded_files:
+    #         # Filter to get new (unsaved) files
+    #         raw_new_files = [
+    #             (res_id, ejercicio, tipo_m, file_path)
+    #             for res_id, ejercicio, tipo_m, file_path in self.uploaded_files
+    #             if res_id is None
+    #         ]
+
+    #         # Skip duplicates if in edit mode
+    #         if self.edit_mode:
+    #             existing_filenames = get_existing_mot_filenames(
+    #                 prueba_contador_id)
+    #             print(f"🧠 Existing MOT filenames in DB: {existing_filenames}")
+    #             raw_new_files = [
+    #                 (res_id, ejercicio, tipo_m, file_path)
+    #                 for res_id, ejercicio, tipo_m, file_path in raw_new_files
+    #                 if file_path and os.path.basename(file_path) not in existing_filenames
+    #             ]
+
+    #         # Convert to binary
+    #         new_files_to_insert = [
+    #             (res_id, ejercicio, self.to_binary_blob(file_path), file_path)
+    #             for res_id, ejercicio, tipo_m, file_path in raw_new_files
+    #         ]
+
+    #         resultado_ids = []
+    #         if hasattr(self, "deleted_mots"):
+    #             deleted_file_paths = {f[2] for f in self.deleted_mots}
+    #             self.uploaded_files = [
+    #                 entry for entry in self.uploaded_files
+    #                 if entry[3] not in deleted_file_paths
+    #             ]
+    #         if new_files_to_insert:
+    #             resultado_ids = insert_mot_results(
+    #                 prueba_contador_id=prueba_contador_id,
+    #                 tipo_movimiento=tipo,
+    #                 uploaded_files=new_files_to_insert,
+    #             )
+
+    #         # Update uploaded_files with new resultado_ids
+    #         idx = 0
+    #         for i, (res_id, ejercicio, tipo_m, file_path) in enumerate(self.uploaded_files):
+    #             if res_id is None:
+    #                 filename = os.path.basename(file_path)
+    #                 if not self.edit_mode or filename not in existing_filenames:
+    #                     self.uploaded_files[i] = (
+    #                         resultado_ids[idx], ejercicio, tipo_m, file_path
+    #                     )
+    #                     idx += 1
+
+    #         # Report success
+    #         saved_names = [
+    #             os.path.basename(file_path) if file_path else "[SIN RUTA]"
+    #             for _, _, _, file_path in self.uploaded_files
+    #         ]
+    #         message = "\n".join(saved_names)
+    #         QMessageBox.information(
+    #             self, "Resultados guardados",
+    #             f"{len(saved_names)} archivo(s) .mot guardado(s) en la base de datos:\n\n{message}"
+    #         )
+
+    #         # Save files to disk
+    #         for _, _, _, file_path in raw_new_files:
+    #             if file_path:
+    #                 try:
+    #                     filename = os.path.basename(file_path)
+    #                     dest_path = os.path.join(session_folder, filename)
+    #                     with open(file_path, 'rb') as fsrc, open(dest_path, 'wb') as fdst:
+    #                         fdst.write(fsrc.read())
+    #                 except Exception as e:
+    #                     print(f"⚠️ Error saving {filename} to disk: {e}")
+    #     else:
+    #         QMessageBox.information(
+    #             self, "Éxito", "Prueba guardada sin archivos .mot.")
+
+    # def submit(self):
+    #     # Step 1: Validate inputs
+    #     if not self.validate_inputs():
+    #         return
+
+    #     print(f"🐞 DEBUG: self.paciente_id = {self.paciente_id}")
+
+    #     # Step 2: Collect form data
+    #     new_data = self.collect_form_data()
+    #     print(new_data)
+
+    #     paciente_id = new_data["paciente_id"]
+    #     prueba_contador_id = new_data["prueba_contador_id"]
+    #     paciente_prueba_numero = new_data["paciente_prueba_numero"]
+    #     tipo = new_data.get("tipo", "")
+
+    #     print(f"📦 DEBUG: new_data = {new_data}")
+
+    #     # Step 3: Insert or update record
+    #     if self.edit_mode:
+    #         update_prueba(prueba_contador_id, new_data)
+
+    #         if hasattr(self, "patient_folder_path"):
+    #             session_folder = os.path.join(
+    #                 self.patient_folder_path,
+    #                 f"sesion_{paciente_prueba_numero}_pcid{prueba_contador_id}"
+    #             )
+    #             os.makedirs(session_folder, exist_ok=True)
+    #         else:
+    #             QMessageBox.critical(
+    #                 self, "Error", "No se pudo determinar el directorio de sesión.")
+    #             return
+    #     else:
+    #         success, prueba_contador_id, session_folder = self.save_test_and_create_folder()
+    #         if not success:
+    #             return
+
+    #     def to_binary_blob(file_path):
+    #         with open(file_path, 'rb') as f:
+    #             return f.read()
+
+    #     # Step 4: Delete .mot files marked for deletion
+    #     if self.edit_mode and hasattr(self, "deleted_mots"):
+    #         print(f"🗑️ About to delete resultado_ids: {self.deleted_mots}")
+    #         for resultado_id in self.deleted_mots:
+    #             delete_mot_by_resultado_id(prueba_contador_id, resultado_id)
+
+    #     # Step 5: Insert new .mot files
+    #     if self.uploaded_files:
+    #         new_files_to_insert = [
+    #             (res_id, ejercicio, to_binary_blob(file_path), file_path)
+    #             for res_id, ejercicio, tipo_m, file_path in new_files_to_insert]
+    #         # new_files_to_insert = [
+    #         #     (res_id, ejercicio, tipo_m, file_path)
+    #         #     for res_id, ejercicio, tipo_m, file_path in self.uploaded_files
+    #         #     if res_id is None
+    #         # ]
+
+    #         # 🧠 Remove duplicates if in edit mode
+    #         if self.edit_mode:
+    #             existing_filenames = get_existing_mot_filenames(
+    #                 prueba_contador_id)
+    #             print(f"🧠 Existing MOT filenames in DB: {existing_filenames}")
+
+    #             filtered_new_files = []
+    #             for res_id, ejercicio, tipo_m, file_path in new_files_to_insert:
+    #                 filename = os.path.basename(file_path)
+    #                 if filename in existing_filenames:
+    #                     print(f"⚠️ Skipping duplicate: {filename}")
+    #                 else:
+    #                     filtered_new_files.append(
+    #                         (res_id, ejercicio, tipo_m, file_path))
+    #             new_files_to_insert = filtered_new_files
+
+    #         # Insert new entries into the DB
+    #         resultado_ids = []
+    #         if new_files_to_insert:
+    #             resultado_ids = insert_mot_results(
+    #                 prueba_contador_id=prueba_contador_id,
+    #                 tipo_movimiento=tipo,
+    #                 uploaded_files=new_files_to_insert,
+    #             )
+
+    #         # Update uploaded_files list with new resultado_ids (skip if duplicate)
+    #         idx = 0
+    #         for i, (res_id, ejercicio, tipo_m, file_path) in enumerate(self.uploaded_files):
+    #             if res_id is None:
+    #                 filename = os.path.basename(file_path)
+    #                 if not self.edit_mode or filename not in existing_filenames:
+    #                     self.uploaded_files[i] = (
+    #                         resultado_ids[idx], ejercicio, tipo_m, file_path
+    #                     )
+    #                     idx += 1
 
     #         saved_names = [
     #             os.path.basename(file_path) if file_path else "[SIN RUTA]"
@@ -466,22 +1492,181 @@ class NewMeasurementDialog(QDialog):
     #             self, "Resultados guardados",
     #             f"{len(saved_names)} archivo(s) .mot guardado(s) en la base de datos:\n\n{message}"
     #         )
+
+    #         # Save the actual files to disk
+    #         for _, _, _, file_path in new_files_to_insert:
+    #             if file_path:
+    #                 try:
+    #                     filename = os.path.basename(file_path)
+    #                     dest_path = os.path.join(session_folder, filename)
+    #                     with open(file_path, 'rb') as fsrc, open(dest_path, 'wb') as fdst:
+    #                         fdst.write(fsrc.read())
+    #                 except Exception as e:
+    #                     print(f"⚠️ Error saving {filename} to disk: {e}")
     #     else:
     #         QMessageBox.information(
     #             self, "Éxito", "Prueba guardada sin archivos .mot.")
 
-    #     # Optional: Rename folder if needed
-    #     if self.edit_mode and self.prueba_data.get("folder_name"):
-    #         old_folder = self.prueba_data["folder_name"]
-    #         cedula = self.prueba_data.get("cedula", "")
-    #         fecha_nacimiento = self.prueba_data.get("fecha_nacimiento", "")
-    #         root_dir = os.path.join(
-    #             "pacientes", f"{paciente_id}_{cedula}_{fecha_nacimiento}")
-    #         old_path = os.path.join(root_dir, old_folder)
-    #         if os.path.exists(old_path):
-    #             os.rename(old_path, f"{old_path}_old")
+    # def submit(self):
 
-    #     self.accept()
+    #     # Step 1: Validate inputs
+    #     if not self.validate_inputs():
+    #         return
+
+    #     print(f"🐞 DEBUG: self.paciente_id = {self.paciente_id}")
+
+    #     # Step 2: Collect form data
+    #     new_data = self.collect_form_data()
+    #     print(new_data)
+
+    #     paciente_id = new_data["paciente_id"]
+    #     prueba_contador_id = new_data["prueba_contador_id"]
+    #     paciente_prueba_numero = new_data["paciente_prueba_numero"]
+    #     tipo = new_data.get("tipo", "")
+
+    #     print(f"📦 DEBUG: new_data = {new_data}")
+
+    #     # Step 3: Insert or update record
+    #     if self.edit_mode:
+    #         update_prueba(prueba_contador_id, new_data)
+
+    #         # ✅ Recover session folder path for edit mode
+    #         if hasattr(self, "patient_folder_path"):
+    #             session_folder = os.path.join(
+    #                 self.patient_folder_path,
+    #                 f"sesion_{paciente_prueba_numero}_pcid{prueba_contador_id}"
+    #             )
+    #             os.makedirs(session_folder, exist_ok=True)
+    #         else:
+    #             QMessageBox.critical(
+    #                 self, "Error", "No se pudo determinar el directorio de sesión.")
+    #             return
+    #     else:
+    #         success, prueba_contador_id, session_folder = self.save_test_and_create_folder()
+    #         if not success:
+    #             return
+
+    #     # Step 5: Delete .mot files marked for deletion
+    #     if self.edit_mode and hasattr(self, "deleted_mots"):
+    #         print(f"🗑️ About to delete resultado_ids: {self.deleted_mots}")
+    #         for resultado_id in self.deleted_mots:
+    #             delete_mot_by_resultado_id(prueba_contador_id, resultado_id)
+
+    #     # Step 6: Handle uploaded files
+    #     if self.uploaded_files:
+
+    #         new_files_to_insert = [
+    #             (res_id, ejercicio, tipo_m, file_path)
+    #             for res_id, ejercicio, tipo_m, file_path in self.uploaded_files
+    #             if res_id is None
+    #         ]
+
+    #         # 🧠 Filter out duplicates if in edit mode
+    #         if self.edit_mode:
+    #             existing_filenames = get_existing_mot_filenames(
+    #                 prueba_contador_id)
+    #             print(f"🧠 Existing MOT filenames in DB: {existing_filenames}")
+
+    #             filtered_new_files = []
+    #             for res_id, ejercicio, tipo_m, file_path in new_files_to_insert:
+    #                 filename = os.path.basename(file_path)
+    #                 if filename in existing_filenames:
+    #                     print(f"⚠️ Skipping duplicate: {filename}")
+    #                 else:
+    #                     filtered_new_files.append(
+    #                         (res_id, ejercicio, tipo_m, file_path))
+
+    #             new_files_to_insert = filtered_new_files
+
+    #         # Insert remaining new ones
+    #         resultado_ids = []
+    #         if new_files_to_insert:
+    #             resultado_ids = insert_mot_results(
+    #                 prueba_contador_id=prueba_contador_id,
+    #                 tipo_movimiento=tipo,
+    #                 uploaded_files=new_files_to_insert,
+    #             )
+
+    #         idx = 0
+    #         for i in range(len(self.uploaded_files)):
+    #             if self.uploaded_files[i][0] is None:
+    #                 filename = os.path.basename(self.uploaded_files[i][3])
+    #                 if filename not in existing_filenames:  # Only update inserted ones
+    #                     self.uploaded_files[i] = (
+    #                         resultado_ids[idx],
+    #                         self.uploaded_files[i][1],
+    #                         self.uploaded_files[i][2],
+    #                         self.uploaded_files[i][3]
+    #                     )
+    #                     idx += 1
+
+    #         saved_names = [
+    #             os.path.basename(file_path) if file_path else "[SIN RUTA]"
+    #             for _, _, _, file_path in self.uploaded_files
+    #         ]
+    #         message = "\n".join(saved_names)
+    #         QMessageBox.information(
+    #             self, "Resultados guardados",
+    #             f"{len(saved_names)} archivo(s) .mot guardado(s) en la base de datos:\n\n{message}"
+    #         )
+
+    #         # Copy all files (old and new) to disk
+    #         # for _, _, _, file_path in self.uploaded_files:
+    #         for _, _, _, file_path in new_files_to_insert:
+    #             if file_path:
+    #                 try:
+    #                     filename = os.path.basename(file_path)
+    #                     dest_path = os.path.join(session_folder, filename)
+    #                     with open(file_path, 'rb') as fsrc, open(dest_path, 'wb') as fdst:
+    #                         fdst.write(fsrc.read())
+    #                 except Exception as e:
+    #                     print(f"⚠️ Error saving {filename} to disk: {e}")
+    #     else:
+    #         QMessageBox.information(
+    #             self, "Éxito", "Prueba guardada sin archivos .mot.")
+
+    def validate_inputs(self):
+        required_fields = [
+            self.inputTipo,
+            self.inputSimetria,
+            self.inputHombro,
+            self.comboResponsable,
+            self.comboEntidadID,
+        ]
+
+        for field in required_fields:
+            if field is None:
+                QMessageBox.warning(
+                    self,
+                    "Campos requeridos",
+                    "Por favor completa todos los campos obligatorios antes de continuar."
+                )
+                return False
+        return True
+
+    def collect_form_data(self):
+
+        full_text = self.comboResponsable.currentText().strip()
+        match = re.match(r"\[(.*?)\]", full_text)
+
+        print(f"full_text  {full_text}")
+        print(f"match  {match}")
+
+        if match:
+            responsable_tipo = match.group(1)
+        else:
+            responsable_tipo = None  # or fallback/default
+
+        return {
+            "paciente_id": self.paciente_id,
+            "prueba_contador_id": self.inputContadorID.text().strip(),
+            "paciente_prueba_numero": self.paciente_prueba_numero,
+            "fecha_realizacion": self.inputFecha.date().toString("yyyy-MM-dd"),
+            "tipo": self.inputTipo.currentText().strip(),
+            "simetria": self.inputSimetria.currentText().strip(),
+            "hombro_afectado": self.inputHombro.currentText().strip(),
+            "responsable_tipo": responsable_tipo,
+            "responsable_id": int(self.comboEntidadID.currentText().strip()) if self.comboEntidadID.currentText().strip().isdigit() else None, }
 
     def load_entidad_contratante_options(self, keep_selection=False):
         from helpers.prueba_helpers import get_all_responsables
@@ -1122,8 +2307,8 @@ class NewMeasurementDialog(QDialog):
                     ".", "pacientes", str(paciente_id))
                 full_prueba_folder = os.path.join(pacientes_dir, folder_name)
 
-                os.makedirs(pacientes_dir, exist_ok=True)
-                os.makedirs(full_prueba_folder, exist_ok=True)
+                # os.makedirs(pacientes_dir, exist_ok=True)
+                # os.makedirs(full_prueba_folder, exist_ok=True)
 
             self.new_prueba_numero = paciente_prueba_numero
             self.accept()
@@ -1131,6 +2316,9 @@ class NewMeasurementDialog(QDialog):
         except Exception as e:
             QMessageBox.critical(
                 self, "Error", f"❌ No se pudo crear las pruebas:\n{str(e)}")
+
+    from helpers.prueba_helpers import get_session_folder_from_db
+    import os
 
     def clear_uploaded_files(self):
         selected_rows = sorted(set(
@@ -1152,23 +2340,239 @@ class NewMeasurementDialog(QDialog):
                 entry = self.uploaded_files[row]
 
                 if isinstance(entry, tuple) and len(entry) == 4:
-                    resultado_id = entry[0]
+                    resultado_id, ejercicio, tipo_mov, file_path = entry
 
+                    # ✅ Only mark for deletion if file was saved to DB
                     if resultado_id is not None:
-                        self.deleted_mots.append(resultado_id)
+                        self.deleted_mots.append(
+                            (resultado_id, ejercicio, file_path))
                         print(
                             f"🧹 Marked for deletion: resultado_id = {resultado_id}")
-                    else:
-                        print(
-                            f"⚠️ Skipping file not yet saved to DB (row {row})")
 
-                # Remove from list and UI
+                        # ✅ Also delete from session folder (not source)
+                        if self.edit_mode:
+                            from helpers.prueba_helpers import get_session_folder_from_db
+                            session_folder = get_session_folder_from_db(
+                                self.prueba_contador_id)
+
+                            if session_folder:
+                                filename = os.path.basename(file_path)
+                                session_file_path = os.path.join(
+                                    session_folder, filename)
+
+                                if os.path.exists(session_file_path):
+                                    try:
+                                        os.remove(session_file_path)
+                                        print(
+                                            f"🗑️ Deleted from session folder: {session_file_path}")
+                                    except Exception as e:
+                                        print(
+                                            f"⚠️ Error deleting {session_file_path}: {e}")
+                                else:
+                                    print(
+                                        f"⚠️ File not found: {session_file_path}")
+                            else:
+                                print("❌ Could not get session folder path from DB")
+
+                # ✅ Always remove from UI and memory, whether saved or not
                 del self.uploaded_files[row]
                 self.tableUploadedFiles.removeRow(row)
+
         self.validate_file_count_border()
 
+    # def clear_uploaded_files(self):
+    #     selected_rows = sorted(set(
+    #         index.row() for index in self.tableUploadedFiles.selectedIndexes()), reverse=True)
+
+    #     print(f"🧹 clear_uploaded_files() triggered")
+    #     print(f"Selected rows: {selected_rows}")
+
+    #     if not selected_rows:
+    #         QMessageBox.warning(
+    #             self, "Nada seleccionado", "Por favor selecciona al menos un archivo para borrar.")
+    #         return
+
+    #     if not hasattr(self, "deleted_mots"):
+    #         self.deleted_mots = []
+
+    #     session_folder = None
+    #     if self.edit_mode:
+    #         session_folder = get_session_folder_from_db(
+    #             self.prueba_contador_id)
+    #         if not session_folder:
+    #             QMessageBox.critical(
+    #                 self, "Error", "No se pudo obtener la ruta de la sesión desde la base de datos.")
+    #             return
+
+    #     for row in selected_rows:
+    #         if 0 <= row < len(self.uploaded_files):
+    #             entry = self.uploaded_files[row]
+
+    #             if isinstance(entry, tuple) and len(entry) == 4:
+    #                 resultado_id, ejercicio, tipo_mov, file_path = entry
+
+    #                 if resultado_id is not None:
+    #                     self.deleted_mots.append(
+    #                         (resultado_id, ejercicio, file_path))
+    #                     print(
+    #                         f"🧹 Marked for deletion: resultado_id = {resultado_id}")
+
+    #                     if self.edit_mode:
+    #                         # Only delete from session folder (safe)
+    #                         filename = os.path.basename(file_path)
+    #                         session_file_path = os.path.join(
+    #                             session_folder, filename)
+
+    #                         if os.path.exists(session_file_path):
+    #                             try:
+    #                                 os.remove(session_file_path)
+    #                                 print(
+    #                                     f"🗑️ Deleted from session folder: {session_file_path}")
+    #                             except Exception as e:
+    #                                 print(
+    #                                     f"⚠️ Error deleting from session folder: {e}")
+    #                         else:
+    #                             print(
+    #                                 f"⚠️ File not found in session folder: {session_file_path}")
+    #                 else:
+    #                     print(f"⚠️ Skipping unsaved file (row {row})")
+
+    #             # Remove from memory and UI
+    #             del self.uploaded_files[row]
+    #             self.tableUploadedFiles.removeRow(row)
+
+    #     self.validate_file_count_border()
+
+    # def clear_uploaded_files(self):
+    #     selected_rows = sorted(set(
+    #         index.row() for index in self.tableUploadedFiles.selectedIndexes()), reverse=True)
+
+    #     if not selected_rows:
+    #         QMessageBox.warning(
+    #             self, "Nada seleccionado", "Por favor selecciona al menos un archivo para borrar.")
+    #         return
+
+    #     if not hasattr(self, "deleted_mots"):
+    #         self.deleted_mots = []
+
+    #     # Get session folder from DB
+    #     session_folder = get_session_folder_from_db(self.prueba_contador_id)
+    #     if not session_folder:
+    #         QMessageBox.critical(
+    #             self, "Error", "No se pudo obtener la ruta de la sesión desde la base de datos.")
+    #         return
+
+    #     for row in selected_rows:
+    #         if 0 <= row < len(self.uploaded_files):
+    #             entry = self.uploaded_files[row]
+    #             if isinstance(entry, tuple) and len(entry) == 4:
+    #                 resultado_id, ejercicio, _, file_path = entry
+    #                 if resultado_id is not None:
+    #                     self.deleted_mots.append(
+    #                         (resultado_id, ejercicio, file_path))
+    #                     print(
+    #                         f"🗑️ Marked for deletion: resultado_id = {resultado_id}")
+
+    #                     # Delete from session folder
+    #                     filename = os.path.basename(file_path)
+    #                     session_file_path = os.path.join(
+    #                         session_folder, filename)
+    #                     if os.path.exists(session_file_path):
+    #                         try:
+    #                             os.remove(session_file_path)
+    #                             print(
+    #                                 f"🧹 Deleted from session folder: {session_file_path}")
+    #                         except Exception as e:
+    #                             print(
+    #                                 f"⚠️ Could not delete from session folder: {e}")
+    #                 else:
+    #                     print(f"⚠️ Skipped unsaved file (row {row})")
+
+    #                 # Remove from list and UI
+    #                 del self.uploaded_files[row]
+    #                 self.tableUploadedFiles.removeRow(row)
+
+    #     self.validate_file_count_border()
+
+    # def clear_uploaded_files(self):
+    #     selected_rows = sorted(set(
+    #         index.row() for index in self.tableUploadedFiles.selectedIndexes()), reverse=True)
+
+    #     print(f"🧹 clear_uploaded_files() triggered")
+    #     print(f"Selected rows: {selected_rows}")
+
+    #     if not selected_rows:
+    #         QMessageBox.warning(
+    #             self, "Nada seleccionado", "Por favor selecciona al menos un archivo para borrar.")
+    #         return
+
+    #     if not hasattr(self, "deleted_mots"):
+    #         self.deleted_mots = []
+
+    #     for row in selected_rows:
+    #         if 0 <= row < len(self.uploaded_files):
+    #             # ✅ You were missing this line
+    #             entry = self.uploaded_files[row]
+
+    #             if isinstance(entry, tuple) and len(entry) == 4:
+    #                 resultado_id, ejercicio, _, file_path = entry
+    #                 if resultado_id is not None:
+    #                     self.deleted_mots.append(
+    #                         (resultado_id, ejercicio, file_path))
+    #                     print(
+    #                         f"🧹 Marked for deletion: resultado_id = {resultado_id}")
+    #                 else:
+    #                     print(
+    #                         f"⚠️ Skipping file not yet saved to DB (row {row})")
+
+    #             # Remove from internal list and UI
+    #             del self.uploaded_files[row]
+    #             self.tableUploadedFiles.removeRow(row)
+
+    #     self.validate_file_count_border()
+
+    # def clear_uploaded_files(self):
+    #     selected_rows = sorted(set(
+    #         index.row() for index in self.tableUploadedFiles.selectedIndexes()), reverse=True)
+
+    #     print(f"🧹 clear_uploaded_files() triggered")
+    #     print(f"Selected rows: {selected_rows}")
+
+    #     if not selected_rows:
+    #         QMessageBox.warning(
+    #             self, "Nada seleccionado", "Por favor selecciona al menos un archivo para borrar.")
+    #         return
+
+    #     if not hasattr(self, "deleted_mots"):
+    #         self.deleted_mots = []
+
+    #     for row in selected_rows:
+    #         if 0 <= row < len(self.uploaded_files):
+    #             # entry = self.uploaded_files[row]
+    #             resultado_id, ejercicio, _, file_path = entry
+    #             if isinstance(entry, tuple) and len(entry) == 4:
+    #                 # resultado_id = entry[0]
+    #                 if resultado_id is not None:
+    #                     self.deleted_mots.append(
+    #                         (resultado_id, ejercicio, file_path))
+    #                     print(
+    #                         f"🧹 Marked for deletion: resultado_id = {resultado_id}")
+    #                 # if resultado_id is not None:
+    #                 #     # self.deleted_mots.append(resultado_id)
+    #                 #     self.deleted_mots.append(
+    #                 #         (resultado_id, ejercicio, file_path))
+    #                     print(
+    #                         f"🧹 Marked for deletion: resultado_id = {resultado_id}")
+    #                 else:
+    #                     print(
+    #                         f"⚠️ Skipping file not yet saved to DB (row {row})")
+
+    #             # Remove from list and UI
+    #             del self.uploaded_files[row]
+    #             self.tableUploadedFiles.removeRow(row)
+    #     self.validate_file_count_border()
+
     def upload_file(self):
-        from PyQt5.QtWidgets import QFileDialog, QMessageBox
 
         file_paths, _ = QFileDialog.getOpenFileNames(
             self,
@@ -1571,7 +2975,7 @@ class NewMeasurementDialog(QDialog):
                 resultado_id, ejercicio, _, file_path = entry
             elif len(entry) == 2:
                 file_path, _ = entry
-                resultado_id, ejercicio = None, os.path.splitext(
+                resultado_id, cursor.execute = None, os.path.splitext(
                     os.path.basename(file_path))[0]
             else:
                 resultado_id, ejercicio, file_path = None, "Desconocido", None
@@ -1668,78 +3072,141 @@ class NewMeasurementDialog(QDialog):
     #         widget.setLayout(layout)
     #         self.tableUploadedFiles.setCellWidget(row_position, 1, widget)
 
-    def save_test_and_create_folder(self):
-        import os
-        import datetime
-        from PyQt5.QtWidgets import QMessageBox
-        from helpers.prueba_helpers import insert_prueba, get_next_prueba_contador_id, get_next_paciente_prueba_numero, insert_mot_results
+    # def save_test_and_create_folder(self):
+    #     import os
+    #     import datetime
+    #     from PyQt5.QtWidgets import QMessageBox
+    #     from helpers.prueba_helpers import insert_prueba, get_next_prueba_contador_id, get_next_paciente_prueba_numero, insert_mot_results
 
-        paciente_id = self.inputPacienteID.text().strip()
-        fecha_realizacion = self.inputFecha.dateTime().toString("yyyy-MM-dd HH:mm:ss")
-        tipo = self.inputTipo.currentText()
-        simetria = self.inputSimetria.currentText()
-        hombro_afectado = self.inputHombro.currentText()
-        selected_db = self.selected_db
+    #     paciente_id = self.inputPacienteID.text().strip()
+    #     fecha_realizacion = self.inputFecha.dateTime().toString("yyyy-MM-dd HH:mm:ss")
+    #     tipo = self.inputTipo.currentText()
+    #     simetria = self.inputSimetria.currentText()
+    #     hombro_afectado = self.inputHombro.currentText()
+    #     selected_db = self.selected_db
 
-        if not self.uploaded_files:
-            QMessageBox.warning(
-                self, "Faltan archivos", "Por favor, suba al menos un archivo .mot o .sto.")
-            return
+    #     if not self.uploaded_files:
+    #         QMessageBox.warning(
+    #             self, "Faltan archivos", "Por favor, suba al menos un archivo .mot o .sto.")
+    #         return
 
-        saved_names = []
+    #     saved_names = []
 
-        for file_path in self.uploaded_files:
-            new_prueba_contador_id = get_next_prueba_contador_id(
-                db_choice=selected_db)
-            paciente_prueba_numero = get_next_paciente_prueba_numero(
-                paciente_id, db_choice=selected_db)
-            archivo_medido = os.path.basename(file_path)
+    #     for file_path in self.uploaded_files:
+    #         new_prueba_contador_id = get_next_prueba_contador_id(
+    #             db_choice=selected_db)
+    #         paciente_prueba_numero = get_next_paciente_prueba_numero(
+    #             paciente_id, db_choice=selected_db)
+    #         archivo_medido = os.path.basename(file_path)
 
-            # Insert Pruebas row
-            insert_prueba({
-                "prueba_contador_id": new_prueba_contador_id,
-                "paciente_id": paciente_id,
-                "paciente_prueba_numero": paciente_prueba_numero,
-                "fecha_realizacion": fecha_realizacion,
-                "tipo": tipo,
-                "simetria": simetria,
-                "hombro_afectado": hombro_afectado,
-                "archivo_medido": archivo_medido,
-                "responsable_tipo": self.selected_source_type,
-                "responsable_id": self.selected_source_id
-            }, db_choice=selected_db)
+    #         # Insert Pruebas row
+    #         insert_prueba({
+    #             "prueba_contador_id": new_prueba_contador_id,
+    #             "paciente_id": paciente_id,
+    #             "paciente_prueba_numero": paciente_prueba_numero,
+    #             "fecha_realizacion": fecha_realizacion,
+    #             "tipo": tipo,
+    #             "simetria": simetria,
+    #             "hombro_afectado": hombro_afectado,
+    #             "archivo_medido": archivo_medido,
+    #             "responsable_tipo": self.selected_source_type,
+    #             "responsable_id": self.selected_source_id
+    #         }, db_choice=selected_db)
 
-            # Copy file to patient folder
-            timestamp = datetime.datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-            folder_name = f"{tipo}_{simetria}_{hombro_afectado}_{timestamp}"
-            target_folder = os.path.join("pacientes", paciente_id, folder_name)
-            os.makedirs(target_folder, exist_ok=True)
+    #         # Copy file to patient folder
+    #         timestamp = datetime.datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+    #         folder_name = f"{tipo}_{simetria}_{hombro_afectado}_{timestamp}"
+    #         target_folder = os.path.join("pacientes", paciente_id, folder_name)
+    #         # os.makedirs(target_folder, exist_ok=True)
 
-            dest_path = os.path.join(target_folder, archivo_medido)
-            try:
-                with open(file_path, 'rb') as src, open(dest_path, 'wb') as dst:
-                    dst.write(src.read())
-            except Exception as e:
-                print(f"❌ Error copying {file_path} → {dest_path}: {e}")
-                continue
+    #         dest_path = os.path.join(target_folder, archivo_medido)
+    #         try:
+    #             with open(file_path, 'rb') as src, open(dest_path, 'wb') as dst:
+    #                 dst.write(src.read())
+    #         except Exception as e:
+    #             print(f"❌ Error copying {file_path} → {dest_path}: {e}")
+    #             continue
 
-            # Insert into PruebaResultados
-            insert_mot_results(
-                prueba_contador_id=new_prueba_contador_id,
-                tipo_movimiento=tipo,
-                uploaded_files=[file_path],
-                db_choice=selected_db
-            )
+    #         # Insert into PruebaResultados
+    #         insert_mot_results(
+    #             prueba_contador_id=new_prueba_contador_id,
+    #             tipo_movimiento=tipo,
+    #             uploaded_files=[file_path],
+    #             db_choice=selected_db
+    #         )
 
-            saved_names.append(archivo_medido)
+    #         saved_names.append(archivo_medido)
 
-        QMessageBox.information(
-            self,
-            "Guardado",
-            f"{len(saved_names)} archivo(s) guardado(s):\n\n" +
-            "\n".join(saved_names)
-        )
-        self.accept()
+    #     QMessageBox.information(
+    #         self,
+    #         "Guardado",
+    #         f"{len(saved_names)} archivo(s) guardado(s):\n\n" +
+    #         "\n".join(saved_names)
+    #     )
+    #     self.accept()
+
+    # def save_test_and_create_folder(self):
+    #     from database.db import get_selected_connection
+    #     from helpers.prueba_helpers import create_session_folder
+
+    #     connection = get_selected_connection()
+    #     cursor = connection.cursor()
+
+    #     tipo = self.inputTipo.currentText().strip()
+    #     simetria = self.inputSimetria.currentText().strip()
+    #     hombro = self.inputHombro.currentText().strip()
+
+    #     creado = actualizado = QDate.currentDate().toString("yyyy-MM-dd")
+
+    #     # Insert test row into Pruebas table
+    #     cursor.execute(
+    #         """
+    #         INSERT INTO Pruebas (
+    #             paciente_id, paciente_prueba_numero, fecha_realizacion,
+    #             tipo, simetria, hombro_afectado, creado, actualizado
+    #         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    #         """,
+    #         (
+    #             self.paciente_id,
+    #             self.paciente_prueba_numero,
+    #             self.fecha_realizacion,
+    #             tipo,
+    #             simetria,
+    #             hombro,
+    #             creado,
+    #             actualizado
+    #         )
+    #     )
+    #     self.prueba_contador_id = cursor.lastrowid
+
+    #     # Retrieve cedula and fecha_nacimiento to build folder
+    #     cursor.execute(
+    #         "SELECT cedula, fecha_nacimiento FROM Pacientes WHERE paciente_id = ?", (self.paciente_id,))
+    #     row = cursor.fetchone()
+    #     if not row:
+    #         QMessageBox.critical(
+    #             self, "Error", "No se encontró el paciente en la base de datos.")
+    #         return False
+
+    #     cedula, fecha_nacimiento = row
+
+    #     # Create session folder using helper
+    #     session_folder_path = create_session_folder(
+    #         paciente_id=self.paciente_id,
+    #         cedula=cedula,
+    #         fecha_nacimiento=fecha_nacimiento,
+    #         paciente_prueba_numero=self.paciente_prueba_numero,
+    #         prueba_contador_id=self.prueba_contador_id
+    #     )
+
+    #     # Save folder_path to Pruebas table
+    #     cursor.execute(
+    #         "UPDATE Pruebas SET folder_path = ? WHERE prueba_contador_id = ?",
+    #         (session_folder_path, self.prueba_contador_id)
+    #     )
+
+    #     connection.commit()
+    #     return True
 
     def populate_entidad_fields(self, data):
         self.inputNIT.setText(data.get("nit", ""))
@@ -1858,6 +3325,7 @@ class NewMeasurementDialog(QDialog):
         QMessageBox.information(
             self, "Guardado", "Datos actualizados correctamente.")
         # self.pushButtonGuardarCambios.hide()
+        # self.pushButtonGuardarCambios.hide()
         self.set_fields_read_only(True)
 
     def delete_responsable(self):
@@ -1957,6 +3425,238 @@ class NewMeasurementDialog(QDialog):
 
         self.set_fields_read_only(False)
         self.pushButtonGuardarCambios.setEnabled(True)
+
+    # def create_session_folder(self, paciente_id, prueba_contador_id):
+    #     import os
+    #     from datetime import datetime
+    #     # from helpers.database import get_connection
+    #     from database.db import get_connection
+
+    #     # ✅ Use the timestamped patient folder created during patient save
+    #     base_folder = getattr(self, "patient_folder_path", None)
+
+    #     if not base_folder:
+    #         # Fallback only if not passed
+    #         try:
+    #             conn = get_connection()
+    #             cursor = conn.cursor()
+    #             cursor.execute(
+    #                 "SELECT cedula, fecha_de_nacimiento FROM Pacientes WHERE paciente_id = ?",
+    #                 (paciente_id,)
+    #             )
+    #             row = cursor.fetchone()
+    #             cursor.close()
+    #             conn.close()
+
+    #             if not row:
+    #                 raise ValueError("No se encontró el paciente.")
+
+    #             cedula, fecha_nacimiento = row
+    #             fecha_nacimiento_clean = fecha_nacimiento.replace("/", "-")
+    #             timestamp = datetime.now().strftime("%Y%m%dT%H%M%S")
+    #             base_folder = os.path.join(
+    #                 "pacientes",
+    #                 f"{paciente_id}_{cedula}_{fecha_nacimiento_clean}_{timestamp}"
+    #             )
+
+    #             os.makedirs(base_folder, exist_ok=True)
+
+    #         except Exception as e:
+    #             print(f"⚠️ Error creando carpeta base: {e}")
+    #             return None
+
+    #     # ✅ Always create session folder inside the base (timestamped) folder
+    #     paciente_prueba_numero = getattr(self, "paciente_prueba_numero", "X")
+    #     session_folder = os.path.join(
+    #         base_folder,
+    #         f"sesion_{paciente_prueba_numero}_pcid{prueba_contador_id}"
+    #     )
+
+    #     try:
+    #         os.makedirs(session_folder, exist_ok=True)
+    #     except Exception as e:
+    #         print(f"⚠️ Error creando carpeta de sesión: {e}")
+    #         return None
+
+    #     return session_folder
+
+    # def create_session_folder(self, paciente_id, prueba_contador_id):
+    #     from database.db import get_connection
+    #     import os
+    #     import datetime
+
+    #     try:
+    #         conn = get_connection()
+    #         cursor = conn.cursor()
+    #         cursor.execute(
+    #             "SELECT cedula, fecha_de_nacimiento FROM Pacientes WHERE paciente_id = ?", (paciente_id,))
+    #         row = cursor.fetchone()
+    #         cursor.close()
+    #         conn.close()
+
+    #         if not row:
+    #             raise ValueError(f"No paciente found for ID {paciente_id}")
+
+    #         cedula, fecha_nacimiento = row
+    #         fecha_nacimiento_clean = fecha_nacimiento.replace("/", "-")
+
+    #         # Final path: pacientes/{paciente_id}_{cedula}_{fecha_nacimiento}/serie_{prueba_contador_id}
+    #         folder_name = f"{paciente_id}_{cedula}_{fecha_nacimiento_clean}"
+    #         full_path = os.path.join(
+    #             "pacientes", folder_name, f"serie_{prueba_contador_id}")
+    #         os.makedirs(full_path, exist_ok=True)
+
+    #         return full_path
+
+    #     except Exception as e:
+    #         print(f"⚠️ Error creating session folder: {e}")
+    #         return None
+
+
+# def create_session_folder(self, paciente_id, prueba_contador_id):
+    #     import os
+    #     import sqlite3
+
+    #     # ✅ Prefer using the timestamped patient folder if it's been passed in
+    #     base_folder = getattr(self, "patient_folder_path", None)
+
+    #     if not base_folder:
+    #         # Fallback: Try to construct non-timestamped path manually
+    #         db_path = "main.db"  # 🔁 Change if your DB is elsewhere
+    #         try:
+    #             conn = sqlite3.connect(db_path)
+    #             cursor = conn.cursor()
+    #             cursor.execute(
+    #                 "SELECT cedula, fecha_de_nacimiento FROM Pacientes WHERE paciente_id = ?",
+    #                 (paciente_id,)
+    #             )
+    #             row = cursor.fetchone()
+    #             cursor.close()
+    #             conn.close()
+
+    #             if not row:
+    #                 return None  # 🚫 Can't build folder without patient data
+
+    #             cedula, fecha_nacimiento = row
+    #             fecha_nacimiento_clean = fecha_nacimiento.replace("/", "-")
+    #             folder_name = f"{paciente_id}_{cedula}_{fecha_nacimiento_clean}"
+    #             base_folder = os.path.join("pacientes", folder_name)
+
+    #         except Exception as e:
+    #             print(f"⚠️ Error accessing DB for patient folder: {e}")
+    #             return None
+
+    #     # ✅ Always return a session subfolder
+    #     session_folder = os.path.join(
+    #         base_folder, f"sesion_{prueba_contador_id}")
+    #     os.makedirs(session_folder, exist_ok=True)
+    #     return session_folder
+
+    # def create_session_folder(self, paciente_id, prueba_contador_id):
+    #     import os
+    #     from helpers.database import get_connection
+
+    #     # ✅ Prefer using the timestamped patient folder if it's been passed in
+    #     base_folder = getattr(self, "patient_folder_path", None)
+
+    #     if not base_folder:
+    #         # Fallback: Rebuild non-timestamped folder name (not ideal)
+    #         conn = get_connection()
+    #         cursor = conn.cursor()
+    #         cursor.execute(
+    #             "SELECT cedula, fecha_de_nacimiento FROM Pacientes WHERE paciente_id = ?",
+    #             (paciente_id,)
+    #         )
+    #         row = cursor.fetchone()
+    #         cursor.close()
+    #         conn.close()
+
+    #         if not row:
+    #             return None  # 🚫 Can't build folder without data
+
+    #         cedula, fecha_nacimiento = row
+    #         fecha_nacimiento_clean = fecha_nacimiento.replace("/", "-")
+    #         folder_name = f"{paciente_id}_{cedula}_{fecha_nacimiento_clean}"
+    #         base_folder = os.path.join("pacientes", folder_name)
+
+    #     # ✅ Build session subfolder inside the correct patient folder
+    #     session_folder = os.path.join(
+    #         base_folder, f"sesion_{prueba_contador_id}")
+    #     os.makedirs(session_folder, exist_ok=True)
+    #     return session_folder
+
+    # def create_session_folder(self, paciente_id, prueba_contador_id):
+    #     import os
+
+    #     try:
+    #         conn = get_connection()
+    #         cursor = conn.cursor()
+    #         cursor.execute(
+    #             "SELECT cedula, fecha_de_nacimiento FROM Pacientes WHERE paciente_id = ?",
+    #             (paciente_id,)
+    #         )
+    #         row = cursor.fetchone()
+    #         cursor.close()
+    #         conn.close()
+    #     except Exception as e:
+    #         print(f"❌ Error fetching patient info: {e}")
+    #         return None
+
+    #     if not row:
+    #         return None
+
+    #     cedula, fecha_nacimiento = row
+    #     fecha_nacimiento_clean = fecha_nacimiento.replace("/", "-")
+    #     base_prefix = f"{paciente_id}_{cedula}_{fecha_nacimiento_clean}"
+
+    #     pacientes_dir = os.path.join(".", "pacientes")
+
+    #     # 🔍 Find the correct folder (with military time)
+    #     matching_folders = [
+    #         d for d in os.listdir(pacientes_dir)
+    #         if os.path.isdir(os.path.join(pacientes_dir, d)) and d.startswith(base_prefix)
+    #     ]
+
+    #     if not matching_folders:
+    #         print(
+    #             f"❌ No matching patient folder found for prefix: {base_prefix}")
+    #         return None
+
+    #     # 🟢 Use the newest matching folder (assuming it's unique)
+    #     patient_folder_path = os.path.join(pacientes_dir, matching_folders[0])
+    #     session_folder_path = os.path.join(
+    #         patient_folder_path, f"sesion_{prueba_contador_id}")
+    #     os.makedirs(session_folder_path, exist_ok=True)
+
+    #     return session_folder_path
+
+    # def create_session_folder(self, paciente_id, prueba_contador_id):
+    #     from datetime import datetime
+    #     import os
+
+    #     # 📂 Root pacientes folder
+    #     pacientes_dir = os.path.join(".", "pacientes")
+
+    #     # 🔍 Find the matching patient folder (using prefix match)
+    #     for folder in os.listdir(pacientes_dir):
+    #         if folder.startswith(f"{paciente_id}_"):
+    #             patient_folder_path = os.path.join(pacientes_dir, folder)
+    #             break
+    #     else:
+    #         QMessageBox.warning(self, "Paciente no encontrado",
+    #                             f"No se encontró la carpeta para el paciente ID {paciente_id}")
+    #         return None
+
+    #     # 🗂️ Create session folder inside patient folder
+    #     session_folder = os.path.join(
+    #         patient_folder_path, f"sesion_{prueba_contador_id}")
+    #     try:
+    #         os.makedirs(session_folder, exist_ok=True)
+    #         return session_folder
+    #     except Exception as e:
+    #         QMessageBox.critical(self, "Error al crear carpeta",
+    #                              f"No se pudo crear la carpeta de la sesión:\n{e}")
+    #         return None
 
 
 # def enable_edit_mode(self):

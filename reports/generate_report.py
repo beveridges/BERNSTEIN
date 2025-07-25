@@ -25,19 +25,28 @@ TEMPLATE_PATH = base_path('reports/templates', "informe_plantilla.docx")
 class ReportGenerator:
 
     @staticmethod
-    def generate(paciente_id, output_path, prueba_contador_id, include_both_shoulders=False, hombro_afectado=None):
+    def generate(paciente_id, output_path, prueba_contador_id, include_both_shoulders=False, hombro_afectado=None, progress_callback=None):
+
+        def report_progress(percent):
+            if progress_callback:
+                progress_callback(percent)
+
         print(
             f"📄 Generating report for paciente_id={paciente_id}, prueba_contador_id={prueba_contador_id}")
+        report_progress(5)
 
         # Step 1: Metadata
         meta = get_prueba_metadata(prueba_contador_id)
         replacements = build_report_replacements(meta)
+        report_progress(20)
 
         # Step 2: Extract motion data
         mot_data = extract_mot_files_from_db(prueba_contador_id)
         if not mot_data:
             print("❌ No motion data found.")
+            report_progress(100)
             return
+        report_progress(35)
 
         # Step 3: Plot images
         image_map = {}
@@ -45,38 +54,104 @@ class ReportGenerator:
         # Always include tiempo permanencia, angle velocity/acceleration
         image_map.update(TiempoPermanenciaPlotter(
             mot_data, hombro="ambos").plot())
+        report_progress(45)
+
         image_map.update(AngleVelocityPlotter(mot_data, hombro="ambos").plot())
+        report_progress(55)
+
         image_map.update(AngleAccelerationPlotter(
             mot_data, hombro="ambos").plot())
+        report_progress(65)
 
         if include_both_shoulders:
             image_map.update(JointRangePlotter(
                 mot_data, hombro="ambos").plot())
             image_map.update(RadarPlotter(mot_data, hombro="ambos").plot())
+            report_progress(80)
 
         elif hombro_afectado and "izquierdo" in hombro_afectado.lower():
             image_map.update(JointRangePlotter(mot_data, hombro="hi").plot())
             image_map.update(RadarPlotter(mot_data, hombro="hi").plot())
+            report_progress(80)
 
         elif hombro_afectado and "derecho" in hombro_afectado.lower():
             image_map.update(JointRangePlotter(mot_data, hombro="hd").plot())
             image_map.update(RadarPlotter(mot_data, hombro="hd").plot())
+            report_progress(80)
 
         print("🖼️ Final image keys:", list(image_map.keys()))
 
         # Step 4: Build document
         replace_placeholders(TEMPLATE_PATH, output_path,
                              replacements, image_map)
+        report_progress(95)
 
         # Step 5: Auto-open
         if os.path.exists(output_path):
             print(f"✅ Report generated: {output_path}")
+            report_progress(100)
             if sys.platform.startswith("darwin"):
                 subprocess.call(("open", output_path))
             elif os.name == "nt":
                 os.startfile(output_path)
             elif os.name == "posix":
                 subprocess.call(("xdg-open", output_path))
+
+
+# @staticmethod
+    # def generate(paciente_id, output_path, prueba_contador_id, include_both_shoulders=False, hombro_afectado=None, progress_callback=None):
+
+    #     print(
+    #         f"📄 Generating report for paciente_id={paciente_id}, prueba_contador_id={prueba_contador_id}")
+
+    #     # Step 1: Metadata
+    #     meta = get_prueba_metadata(prueba_contador_id)
+    #     replacements = build_report_replacements(meta)
+
+    #     # Step 2: Extract motion data
+    #     mot_data = extract_mot_files_from_db(prueba_contador_id)
+    #     if not mot_data:
+    #         print("❌ No motion data found.")
+    #         return
+
+    #     # Step 3: Plot images
+    #     image_map = {}
+
+    #     # Always include tiempo permanencia, angle velocity/acceleration
+    #     image_map.update(TiempoPermanenciaPlotter(
+    #         mot_data, hombro="ambos").plot())
+    #     image_map.update(AngleVelocityPlotter(mot_data, hombro="ambos").plot())
+    #     image_map.update(AngleAccelerationPlotter(
+    #         mot_data, hombro="ambos").plot())
+
+    #     if include_both_shoulders:
+    #         image_map.update(JointRangePlotter(
+    #             mot_data, hombro="ambos").plot())
+    #         image_map.update(RadarPlotter(mot_data, hombro="ambos").plot())
+
+    #     elif hombro_afectado and "izquierdo" in hombro_afectado.lower():
+    #         image_map.update(JointRangePlotter(mot_data, hombro="hi").plot())
+    #         image_map.update(RadarPlotter(mot_data, hombro="hi").plot())
+
+    #     elif hombro_afectado and "derecho" in hombro_afectado.lower():
+    #         image_map.update(JointRangePlotter(mot_data, hombro="hd").plot())
+    #         image_map.update(RadarPlotter(mot_data, hombro="hd").plot())
+
+    #     print("🖼️ Final image keys:", list(image_map.keys()))
+
+    #     # Step 4: Build document
+    #     replace_placeholders(TEMPLATE_PATH, output_path,
+    #                          replacements, image_map)
+
+    #     # Step 5: Auto-open
+    #     if os.path.exists(output_path):
+    #         print(f"✅ Report generated: {output_path}")
+    #         if sys.platform.startswith("darwin"):
+    #             subprocess.call(("open", output_path))
+    #         elif os.name == "nt":
+    #             os.startfile(output_path)
+    #         elif os.name == "posix":
+    #             subprocess.call(("xdg-open", output_path))
 
 
 # # /reports/generate_report.py

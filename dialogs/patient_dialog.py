@@ -6,22 +6,25 @@ PatientDialog class with dynamic column header visibility.
 import sqlite3
 import os
 from PyQt5.QtWidgets import (
-    QDialog, QTableWidgetItem, QCheckBox, QWidget, QHBoxLayout, QMessageBox, QAbstractItemView, QHeaderView
+    QDialog, QTableWidgetItem, QCheckBox, QWidget, QHBoxLayout, QMessageBox, QTableWidget, QAbstractItemView, QHeaderView
 )
 # from PyQt5.QtWidgets import QComboBox
-from PyQt5.QtCore import QDate, QDateTime, Qt
+from PyQt5.QtCore import QDate, QDateTime, Qt, QTimer, QThreadPool
 from PyQt5.QtGui import QIcon, QFont
 from PyQt5 import uic
+from PyQt5.QtWidgets import QApplication
 
 # -- CUSTOM ---------------------
 from database.data_loader import get_column_names_and_data
 from database.db import get_connection
-from dialogs.new_patient_dialog import NewPatientDialog
 from dialogs.new_measurement_dialog import NewMeasurementDialog
+from dialogs.new_patient_dialog import NewPatientDialog
+from helpers.prueba_helpers import get_folder_path
 from reports.generate_report import ReportGenerator
 from utilities.path_utils import resource_path
 from utilities.path_utils import base_path
 from utilities.preferences import Preferences
+from utilities.workers import Worker
 
 
 class PatientDialog(QDialog):
@@ -65,8 +68,12 @@ class PatientDialog(QDialog):
         self.tableWidgetPatients.cellDoubleClicked.connect(
             self.edit_selected_patient_from_row)
 
-        self.lineEditPatientName.setReadOnly(True)
-        self.lineEditCedula.setReadOnly(True)
+        # self.lineEditPatientName.setReadOnly(True)
+        # self.lineEditCedula.setReadOnly(True)
+
+        self.lineEditCedula.setReadOnly(False)
+        self.lineEditPatientName.setReadOnly(False)
+        self.lineEditFechaNacimiento.setEnabled(True)
 
         self.tableWidgetSeries.setSelectionBehavior(
             QAbstractItemView.SelectRows)
@@ -102,87 +109,114 @@ class PatientDialog(QDialog):
         self.tableWidgetSeriesCheck.setColumnWidth(0, 90)
         self.tableWidgetSeriesCheck.setHorizontalHeaderLabels(["✔"])
 
-        font = QFont()
-        font.setPointSize(12)
+        # font = QFont()
+        # font.setPointSize(12)
 
-        header = self.tableWidgetPatientsCheck.horizontalHeader()
+        # self.tableWidgetPatients.verticalHeader().setFont(font)
+        # self.tableWidgetPatientsCheck.verticalHeader().setFont(font)
 
-        self.tableWidgetPatientsCheck.verticalHeader().setFont(font)
-        self.tableWidgetPatients.verticalHeader().setFont(font)
+        # self.tableWidgetSeries.verticalHeader().setFont(font)
+        # self.tableWidgetSeriesCheck.verticalHeader().setFont(font)
 
-        header.setFont(font)
+        # header.setFont(font)
+        # header = self.tableWidgetPatientsCheck.horizontalHeader()
+        # header = self.tableWidgetSeriesCheck.horizontalHeader()
 
-        header = self.tableWidgetSeriesCheck.horizontalHeader()
-        self.tableWidgetSeriesCheck.verticalHeader().setFont(font)
-        self.tableWidgetSeries.verticalHeader().setFont(font)
-        header.setFont(font)
-        self.tableWidgetSeries.horizontalHeader().setFont(font)
-        header.setFont(font)
+        # header.setFont(font)
+        # self.tableWidgetSeries.horizontalHeader().setFont(font)
+        # header.setFont(font)
 
         self.tableWidgetPatients.horizontalHeader().setVisible(False)
-        self.tableWidgetPatients.verticalHeader().setVisible(True)
         self.tableWidgetPatientsCheck.horizontalHeader().setVisible(False)
-        self.tableWidgetPatientsCheck.verticalHeader().setVisible(False)
-
         self.tableWidgetSeries.horizontalHeader().setVisible(False)
-        self.tableWidgetSeries.verticalHeader().setVisible(False)
         self.tableWidgetSeriesCheck.horizontalHeader().setVisible(False)
-        self.tableWidgetSeriesCheck.verticalHeader().setVisible(False)
 
         self.lineEditFechaNacimiento.setDate(QDate.currentDate())
-        self.lineEditFechaNacimiento.setEnabled(False)
+        # self.lineEditFechaNacimiento.setEnabled(False)
 
-        self._disable_scrollbars()
-
-    # def apply_table_styles(self):
-    #     # Fonts
-    #     table_font = QFont("Segoe UI", 12)
-    #     header_font = QFont("Segoe UI", 12, QFont.Bold)
-    #     vheader_font = QFont("Segoe UI", 12)
-
-    #     # Apply to each table
-    #     for table in [self.tableWidgetPatients, self.tableWidgetPatientsCheck, self.tableWidgetSeries, self.tableWidgetSeriesCheck]:
-
-    #         table.setFont(table_font)
-    #         table.horizontalHeader().setFont(header_font)
-    #         table.verticalHeader().setFont(vheader_font)
-
-    #         table.setStyleSheet("""
-    #             QTableWidget::indicator {
-    #                 width: 16px;
-    #                 height: 16px;
-    #                 margin: 1px;
-    #             }
-    #         """)
+        self.configure_table(self.tableWidgetPatients)
+        self.configure_table(self.tableWidgetPatientsCheck,
+                             is_check_column=True)
+        self.configure_table(self.tableWidgetSeries)
+        self.configure_table(self.tableWidgetSeriesCheck, is_check_column=True)
 
         # self._disable_scrollbars()
-        # Hide scrollbars temporarily on startup
-        # self.tableWidgetPatients.setVerticalScrollBarPolicy(
-        #     Qt.ScrollBarAlwaysOff)
-        # self.tableWidgetPatients.setHorizontalScrollBarPolicy(
-        #     Qt.ScrollBarAlwaysOff)
+        QTimer.singleShot(100, self._disable_scrollbars)
 
-        # self.tableWidgetSeriesCheck.setVerticalScrollBarPolicy(
-        #     Qt.ScrollBarAlwaysOff)
-        # self.tableWidgetSeriesCheck.setHorizontalScrollBarPolicy(
-        #     Qt.ScrollBarAlwaysOff)
+        self.threadpool = QThreadPool()
 
-    def apply_table_styles(self, table, row_count):
+        # self.sync_row_heights(self.tableWidgetPatients,
+        #                       self.tableWidgetPatientsCheck)
+        # self.sync_row_heights(self.tableWidgetSeries,
+        #                       self.tableWidgetSeriesCheck)
+
+    # def configure_table(self, table, is_check_column=False):
+    #     table.setAlternatingRowColors(True)
+    #     table.setShowGrid(True)
+    #     table.setWordWrap(False)
+    #     table.setSelectionBehavior(QAbstractItemView.SelectRows)
+    #     table.setSelectionMode(QAbstractItemView.SingleSelection)
+    #     table.setEditTriggers(QAbstractItemView.NoEditTriggers)
+    #     table.setFont(QFont("Segoe UI", 12))
+    #     table.setContentsMargins(0, 0, 0, 0)
+    #     table.verticalHeader().setVisible(False)
+    #     table.verticalHeader().setDefaultSectionSize(30)
+    #     table.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+    #     table.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+
+    #     if is_check_column:
+    #         table.horizontalHeader().setVisible(False)
+    #         table.setColumnCount(1)
+    #         table.setColumnWidth(0, 40)
+    #     else:
+    #         table.horizontalHeader().setStretchLastSection(True)
+    #         table.horizontalHeader().setDefaultAlignment(
+    #             Qt.AlignLeft | Qt.AlignVCenter)
+
+    def run_report_generation(self, paciente_id, output_path, prueba_contador_id, include_both_shoulders, hombro):
+        ReportGenerator.generate(
+            paciente_id,
+            output_path,
+            prueba_contador_id,
+            include_both_shoulders,
+            hombro_afectado=hombro
+        )
+        return output_path
+
+    def configure_table(self, table, is_check_column=False):
+        table.setAlternatingRowColors(True)
         table.setShowGrid(True)
-        table.setAlternatingRowColors(False)
-        table.verticalHeader().setVisible(False)
-        table.setEditTriggers(QAbstractItemView.NoEditTriggers)
+        table.setWordWrap(False)
         table.setSelectionBehavior(QAbstractItemView.SelectRows)
         table.setSelectionMode(QAbstractItemView.SingleSelection)
-        table.horizontalHeader().setStretchLastSection(True)
-        table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
-        font = QFont()
-        font.setPointSize(12)
-        table.horizontalHeader().setFont(font)
+        table.setEditTriggers(QAbstractItemView.NoEditTriggers)
+        table.setFont(QFont("Segoe UI", 12))
+        table.setContentsMargins(0, 0, 0, 0)
+        table.verticalHeader().setVisible(False)
+        table.verticalHeader().setDefaultSectionSize(28)
+        table.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        table.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
 
-        # Apply uniform row height
-        for row in range(row_count):
-            table.setRowHeight(row, 30)
+        if is_check_column:
+            # table.horizontalHeader().setVisible(False)
+            table.setColumnCount(1)
+            table.setColumnWidth(0, 90)
+            table.setHorizontalHeaderLabels(["✔"])
+            header = table.horizontalHeader()
+            table.setContentsMargins(0, 0, 0, 0)
+
+            font = QFont("Segoe UI", 12)
+            font.setBold(False)
+            header.setFont(font)
+            header.setStyleSheet("QHeaderView::section { height:30px; }")
+        else:
+            table.horizontalHeader().setDefaultAlignment(Qt.AlignHCenter | Qt.AlignVCenter)
+            header = table.horizontalHeader()
+
+        font = QFont("Segoe UI", 12)
+        font.setBold(False)
+        header.setFont(font)
+        header.setStyleSheet("QHeaderView::section { height:30px; }")
 
     def _disable_scrollbars(self):
 
@@ -195,6 +229,11 @@ class PatientDialog(QDialog):
             Qt.ScrollBarAlwaysOff)
         self.tableWidgetSeries.setHorizontalScrollBarPolicy(
             Qt.ScrollBarAlwaysOff)
+
+        self.tableWidgetPatients.horizontalHeader().setVisible(False)
+        self.tableWidgetPatientsCheck.horizontalHeader().setVisible(False)
+        self.tableWidgetSeries.horizontalHeader().setVisible(False)
+        self.tableWidgetSeriesCheck.horizontalHeader().setVisible(False)
 
     def _enable_scrollbars(self):
         self.tableWidgetPatients.setVerticalScrollBarPolicy(
@@ -254,50 +293,273 @@ class PatientDialog(QDialog):
 
     def search_patients(self):
         paciente_id = self.lineEditPatientID.text().strip()
+        cedula = self.lineEditCedula.text().strip()
 
-        if not paciente_id:
-            QMessageBox.warning(self, "Input Error",
-                                "Please enter a Patient ID.")
+        # default_date = QDate.currentDate().toString("yyyy-MM-dd")
+        # dob_widget = self.lineEditFechaNacimiento
+        # dob = dob_widget.date().toString("yyyy-MM-dd") if dob_widget else ""
+
+        selected_date = self.lineEditFechaNacimiento.date()
+        dob = selected_date.toString("yyyy-MM-dd")
+        default_date = QDate.currentDate().toString("yyyy-MM-dd")
+        use_dob = dob != default_date
+
+        if not paciente_id and not cedula and not use_dob:
+            QMessageBox.warning(
+                self, "Error", "Por favor ingrese al menos un criterio de búsqueda.")
             return
 
         conn = get_connection()
-        conn.row_factory = sqlite3.Row  # for dict access
+        conn.row_factory = sqlite3.Row
         cursor = conn.cursor()
 
-        if paciente_id == "*":
-            query = """
-            SELECT paciente_id, nombre, cedula, fecha_de_nacimiento, creado AS created_at, actualizado AS updated_at
-            FROM Pacientes
-            ORDER BY paciente_id DESC
-            """
-            cursor.execute(query)
+        query = """
+        SELECT paciente_id, nombre, cedula, fecha_de_nacimiento, creado AS created_at, actualizado AS updated_at
+        FROM Pacientes
+        WHERE 1=1
+        """
+        params = []
+
+        # Only allow '*' wildcard when it's the ONLY input
+        if paciente_id == "*" and not cedula and not dob:
+            # No additional filters
+            pass
         else:
-            query = """
-            SELECT paciente_id, nombre, cedula, fecha_de_nacimiento, creado AS created_at, actualizado AS updated_at
-            FROM Pacientes
-            WHERE paciente_id = ?
-            """
-            cursor.execute(query, (paciente_id,))
+            if paciente_id and paciente_id != "*":
+                query += " AND paciente_id = ?"
+                params.append(paciente_id)
 
-        results = cursor.fetchall()
-        results = [dict(row) for row in results] if results else []
+            if cedula:
+                query += " AND cedula = ?"
+                params.append(cedula)
 
-        self.tableWidgetPatients.setRowCount(0)
-        self.tableWidgetPatients.horizontalHeader().setVisible(False)
+            if use_dob and self.lineEditFechaNacimiento.date().isValid():
+                query += " AND fecha_de_nacimiento = ?"
+                params.append(dob)
 
-        if not results:
-            QMessageBox.information(
-                self, "  No hay resultados", f"No se encontró ningún paciente con identificación: {paciente_id}")
+        query += " ORDER BY paciente_id DESC"
 
-        else:
-            self.load_patients(results)
-            self.tableWidgetPatients.horizontalHeader().setVisible(True)
-            if paciente_id != "*":
-                self.load_patient_by_id(paciente_id)
-                self.load_series(paciente_id)
+        try:
+            cursor.execute(query, params)
+            results = cursor.fetchall()
+            results = [dict(row) for row in results] if results else []
 
-        cursor.close()
-        conn.close()
+            self.tableWidgetPatients.setRowCount(0)
+            self.tableWidgetPatients.horizontalHeader().setVisible(False)
+
+            if not results:
+                QMessageBox.information(
+                    self, "  No hay resultados", "No se encontraron pacientes con esos datos.")
+            else:
+                self.load_patients(results)
+                self.tableWidgetPatients.horizontalHeader().setVisible(True)
+
+                if paciente_id and paciente_id != "*" and len(results) == 1:
+                    self.load_patient_by_id(paciente_id)
+                    self.load_series(paciente_id)
+
+        except Exception as e:
+            QMessageBox.critical(
+                self, "Error", f"Ocurrió un error al buscar: {e}")
+        finally:
+            cursor.close()
+            conn.close()
+
+    # def search_patients(self):
+    #     paciente_id = self.lineEditPatientID.text().strip()
+    #     cedula = self.lineEditCedula.text().strip()
+    #     dob = self.lineEditFechaNacimiento.date().toString("yyyy-MM-dd")
+
+    #     if not paciente_id and not cedula and not dob:
+    #         QMessageBox.warning(
+    #             self, "Error", "Por favor ingrese al menos un criterio de búsqueda.")
+    #         return
+
+    #     conn = get_connection()
+    #     conn.row_factory = sqlite3.Row
+    #     cursor = conn.cursor()
+
+    #     query = """
+    #     SELECT paciente_id, nombre, cedula, fecha_de_nacimiento, creado AS created_at, actualizado AS updated_at
+    #     FROM Pacientes
+    #     WHERE 1=1
+    #     """
+    #     params = []
+
+    #     if paciente_id == "*":
+    #         # No filter on paciente_id
+    #         pass
+    #     elif paciente_id:
+    #         query += " AND paciente_id = ?"
+    #         params.append(paciente_id)
+
+    #     if cedula:
+    #         query += " AND cedula = ?"
+    #         params.append(cedula)
+
+    #     if dob:
+    #         query += " AND fecha_de_nacimiento = ?"
+    #         params.append(dob)
+
+    #     query += " ORDER BY paciente_id DESC"
+
+    #     try:
+    #         cursor.execute(query, params)
+    #         results = cursor.fetchall()
+    #         results = [dict(row) for row in results] if results else []
+
+    #         self.tableWidgetPatients.setRowCount(0)
+    #         self.tableWidgetPatients.horizontalHeader().setVisible(False)
+
+    #         if not results:
+    #             QMessageBox.information(
+    #                 self, "  No hay resultados", "No se encontraron pacientes con esos datos.")
+    #         else:
+    #             self.load_patients(results)
+    #             self.tableWidgetPatients.horizontalHeader().setVisible(True)
+    #             if paciente_id and paciente_id != "*":
+    #                 self.load_patient_by_id(paciente_id)
+    #                 self.load_series(paciente_id)
+    #     except Exception as e:
+    #         QMessageBox.critical(
+    #             self, "Error", f"Ocurrió un error al buscar: {e}")
+    #     finally:
+    #         cursor.close()
+    #         conn.close()
+
+    # def search_patients(self):
+    #     paciente_id = self.lineEditPatientID.text().strip()
+    #     cedula = self.lineEditCedula.text().strip()
+    #     dob = self.lineEditFechaNacimiento.date().toString("yyyy-MM-dd")
+
+    #     if not paciente_id and not cedula and not dob:
+    #         QMessageBox.warning(
+    #             self, "Error", "Por favor ingrese al menos un criterio de búsqueda.")
+    #         return
+
+    #     conn = get_connection()
+    #     conn.row_factory = sqlite3.Row
+    #     cursor = conn.cursor()
+
+    #     query = """
+    #     SELECT paciente_id, nombre, cedula, fecha_de_nacimiento, creado AS created_at, actualizado AS updated_at
+    #     FROM Pacientes
+    #     WHERE 1=1
+    #     """
+    #     params = []
+
+    #     if paciente_id == "*":
+    #         # No filter for paciente_id
+    #         pass
+    #     elif paciente_id:
+    #         query += " AND paciente_id = ?"
+    #         params.append(paciente_id)
+
+    #     if cedula:
+    #         query += " AND cedula = ?"
+    #         params.append(cedula)
+
+    #     if dob:
+    #         query += " AND fecha_de_nacimiento = ?"
+    #         params.append(dob)
+
+    #     query += " ORDER BY paciente_id DESC"
+
+    #     cursor.execute(query, params)
+    #     results = cursor.fetchall()
+    #     results = [dict(row) for row in results] if results else []
+
+    #     self.tableWidgetPatients.setRowCount(0)
+    #     self.tableWidgetPatients.horizontalHeader().setVisible(False)
+
+    #     if not results:
+    #         QMessageBox.information(
+    #             self, "  No hay resultados", "No se encontraron pacientes con esos datos.")
+    #     else:
+    #         self.load_patients(results)
+    #         self.tableWidgetPatients.horizontalHeader().setVisible(True)
+    #         if paciente_id and paciente_id != "*":
+    #             self.load_patient_by_id(paciente_id)
+    #             self.load_series(paciente_id)
+
+    #     cursor.close()
+    #     conn.close()
+
+    # def search_patients(self):
+    #     cedula = self.lineEditCedula.text().strip()
+    #     dob = self.lineEditFechaNacimiento.date().toString("yyyy-MM-dd")
+    #     dob_valid = self.lineEditFechaNacimiento.date().isValid()
+    #     patient_id = self.lineEditPatientID.text().strip()
+
+    #     query = "SELECT * FROM pacientes WHERE 1=1"
+    #     params = []
+
+    #     # Wildcard "*" in Patient ID = select all
+    #     if patient_id == "*":
+    #         pass  # no additional filters
+    #     else:
+    #         if patient_id:
+    #             query += " AND id = ?"
+    #             params.append(patient_id)
+
+    #         if cedula:
+    #             query += " AND cedula LIKE ?"
+    #             params.append(f"%{cedula}%")
+
+    #         if dob_valid:
+    #             query += " AND fecha_nacimiento = ?"
+    #             params.append(dob)
+
+    #     self.cursor.execute(query, params)
+    #     results = self.cursor.fetchall()
+    #     self.populate_table(results)
+
+    # def search_patients(self):
+    #     paciente_id = self.lineEditPatientID.text().strip()
+
+    #     if not paciente_id:
+    #         QMessageBox.warning(self, "Input Error",
+    #                             "Please enter a Patient ID.")
+    #         return
+
+    #     conn = get_connection()
+    #     conn.row_factory = sqlite3.Row  # for dict access
+    #     cursor = conn.cursor()
+
+    #     if paciente_id == "*":
+    #         query = """
+    #         SELECT paciente_id, nombre, cedula, fecha_de_nacimiento, creado AS created_at, actualizado AS updated_at
+    #         FROM Pacientes
+    #         ORDER BY paciente_id DESC
+    #         """
+    #         cursor.execute(query)
+    #     else:
+    #         query = """
+    #         SELECT paciente_id, nombre, cedula, fecha_de_nacimiento, creado AS created_at, actualizado AS updated_at
+    #         FROM Pacientes
+    #         WHERE paciente_id = ?
+    #         """
+    #         cursor.execute(query, (paciente_id,))
+
+    #     results = cursor.fetchall()
+    #     results = [dict(row) for row in results] if results else []
+
+    #     self.tableWidgetPatients.setRowCount(0)
+    #     self.tableWidgetPatients.horizontalHeader().setVisible(False)
+
+    #     if not results:
+    #         QMessageBox.information(
+    #             self, "  No hay resultados", f"No se encontró ningún paciente con identificación: {paciente_id}")
+
+    #     else:
+    #         self.load_patients(results)
+    #         self.tableWidgetPatients.horizontalHeader().setVisible(True)
+    #         if paciente_id != "*":
+    #             self.load_patient_by_id(paciente_id)
+    #             self.load_series(paciente_id)
+
+    #     cursor.close()
+    #     conn.close()
 
     def load_patients(self, patients):
 
@@ -313,17 +575,17 @@ class PatientDialog(QDialog):
             return
 
         # === Setup headers ===
-        self.tableWidgetPatients.setColumnCount(6)
-        self.tableWidgetPatients.setHorizontalHeaderLabels([
-            "Nombre", "Cédula", "Paciente ID", "Fecha de nacimiento", "Creado", "Actualizado"
-        ])
+        # self.tableWidgetPatients.setColumnCount(6)
+        # self.tableWidgetPatients.setHorizontalHeaderLabels([
+        #     "Nombre", "Cédula", "Paciente ID", "Fecha de nacimiento", "Creado", "Actualizado"
+        # ])
 
         self.tableWidgetPatientsCheck.setColumnCount(1)
         self.tableWidgetPatientsCheck.setHorizontalHeaderLabels(["✔"])
-        font = QFont()
-        font.setPointSize(12)
-        header = self.tableWidgetPatientsCheck.horizontalHeader()
-        header.setFont(font)
+        # font = QFont()
+        # font.setPointSize(12)
+        # header = self.tableWidgetPatientsCheck.horizontalHeader()
+        # header.setFont(font)
 
         # self.tableWidgetPatients.setShowGrid(False)
         # self.tableWidgetPatientsCheck.setShowGrid(False)
@@ -347,8 +609,8 @@ class PatientDialog(QDialog):
             self.tableWidgetPatients.setItem(
                 row, 5, QTableWidgetItem(str(patient["updated_at"])))
 
-            self.tableWidgetPatients.setRowHeight(row, 30)
-            self.tableWidgetPatientsCheck.setRowHeight(row, 30)
+            # self.tableWidgetPatients.setRowHeight(row, 30)
+            # self.tableWidgetPatientsCheck.setRowHeight(row, 30)
 
             checkbox = QCheckBox()
             checkbox.setFixedSize(18, 18)
@@ -627,7 +889,7 @@ class PatientDialog(QDialog):
         cursor = conn.cursor()
 
         query = """
-        SELECT prueba_contador_id, paciente_id, paciente_prueba_numero, fecha_realizacion,
+        SELECT paciente_id, prueba_contador_id, paciente_prueba_numero, fecha_realizacion,
                tipo, simetria, hombro_afectado, responsable_tipo, responsable_id
         FROM Pruebas
         WHERE paciente_id = ?
@@ -743,33 +1005,33 @@ class PatientDialog(QDialog):
                     self, "Datos faltantes", "Faltan el ID, la cédula o la fecha de nacimiento.")
                 return
 
-            # Construct folder name
-            folder_name = f"{paciente_id}_{cedula}_{fecha_nacimiento}"
-            pacientes_folder = os.path.join(".", "pacientes")
-            full_path = os.path.join(pacientes_folder, folder_name)
+            # # Construct folder name
+            # folder_name = f"{paciente_id}_{cedula}_{fecha_nacimiento}"
+            # pacientes_folder = os.path.join(".", "pacientes")
+            # full_path = os.path.join(pacientes_folder, folder_name)
 
-            os.makedirs(pacientes_folder, exist_ok=True)
+            # os.makedirs(pacientes_folder, exist_ok=True)
 
-            SHOW_OVERWRITE_WARNING = True  # ⬅️ Set to False if needed for testing
+            # SHOW_OVERWRITE_WARNING = True  # ⬅️ Set to False if needed for testing
 
-            if os.path.exists(full_path):
-                if SHOW_OVERWRITE_WARNING:
-                    confirm = QMessageBox.question(
-                        self,
-                        "Carpeta ya existe",
-                        f"La carpeta {folder_name} ya existe.\n¿Deseas sobrescribirla?",
-                        QMessageBox.Yes | QMessageBox.No
-                    )
-                    if confirm != QMessageBox.Yes:
-                        return
+            # if os.path.exists(full_path):
+            #     if SHOW_OVERWRITE_WARNING:
+            #         confirm = QMessageBox.question(
+            #             self,
+            #             "Carpeta ya existe",
+            #             f"La carpeta {folder_name} ya existe.\n¿Deseas sobrescribirla?",
+            #             QMessageBox.Yes | QMessageBox.No
+            #         )
+            #         if confirm != QMessageBox.Yes:
+            #             return
 
-            try:
-                os.makedirs(full_path, exist_ok=True)
-                QMessageBox.information(self, "Nuevo paciente",
-                                        f"✅ Carpeta creada: {folder_name}")
-            except Exception as e:
-                QMessageBox.critical(
-                    self, "Error", f"No se pudo crear la carpeta del paciente:\n{e}")
+            # try:
+            #     os.makedirs(full_path, exist_ok=True)
+            #     QMessageBox.information(self, "Nuevo paciente",
+            #                             f"✅ Carpeta creada: {folder_name}")
+            # except Exception as e:
+            #     QMessageBox.critical(
+            #         self, "Error", f"No se pudo crear la carpeta del paciente:\n{e}")
 
     # def open_new_patient_dialog(self):
     #     dialog = NewPatientDialog(self)
@@ -838,12 +1100,29 @@ class PatientDialog(QDialog):
         next_prueba_numero = self.get_next_prueba_numero(paciente_id)
         fecha_realizacion = QDate.currentDate()
 
+        # Fetch the stored folder path
+        conn = get_connection()
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT folder_path FROM Pacientes WHERE paciente_id = ?", (paciente_id,))
+        row = cursor.fetchone()
+        cursor.close()
+        conn.close()
+        patient_folder_path = row[0] if row else None
+
         dialog = NewMeasurementDialog(
             self,
             paciente_id=paciente_id,
             paciente_prueba_numero=next_prueba_numero,
             fecha_realizacion=fecha_realizacion
         )
+
+        if patient_folder_path:
+            dialog.patient_folder_path = patient_folder_path
+
+        # if hasattr(self, "patient_folder_path"):
+        #     dialog.patient_folder_path = self.patient_folder_path
+
         if dialog.exec_():
             self.load_series(paciente_id)
 
@@ -872,6 +1151,7 @@ class PatientDialog(QDialog):
     #         self.load_series(paciente_id)
 
     def clear_patient_tables(self):
+
         self.tableWidgetPatients.setRowCount(0)
         self.tableWidgetSeries.setRowCount(0)
 
@@ -885,6 +1165,13 @@ class PatientDialog(QDialog):
         self.lineEditPatientName.clear()
         self.lineEditCedula.clear()
         self.lineEditPatientName.clear()
+
+        self._disable_scrollbars()
+
+        # self.tableWidgetPatients.horizontalHeader().setVisible(False)
+        # self.tableWidgetPatientsCheck.horizontalHeader().setVisible(False)
+        # self.tableWidgetSeries.horizontalHeader().setVisible(False)
+        # self.tableWidgetSeriesCheck.horizontalHeader().setVisible(False)
 
     # def on_tableWidgetPatients_cellClicked(self, row, column):
     #     paciente_id_item = self.tableWidgetPatients.item(row, 0)
@@ -909,19 +1196,21 @@ class PatientDialog(QDialog):
         self.load_series(paciente_id)
 
     def generate_patient_report(self):
-        current_row = self.tableWidgetPatients.currentRow()
-        if current_row == -1:
+        patient_row = self.get_checked_row(self.tableWidgetPatientsCheck)
+        series_row = self.get_checked_row(self.tableWidgetSeriesCheck)
+
+        if patient_row == -1 or series_row == -1:
             QMessageBox.warning(self, "Advertencia",
-                                "No hay paciente seleccionado.")
+                                "Selecciona un paciente y una serie.")
             return
 
-        nombre = self.tableWidgetPatients.item(current_row, 0).text()
-        apellido = self.tableWidgetPatients.item(current_row, 0).text()
-        cedula = self.tableWidgetPatients.item(current_row, 1).text()
+        nombre = self.tableWidgetPatients.item(patient_row, 0).text()
+        apellido = self.tableWidgetPatients.item(patient_row, 0).text()
+        cedula = self.tableWidgetPatients.item(patient_row, 1).text()
 
-        pac_id = self.tableWidgetSeries.item(current_row, 0).text()
-        pac_cont_id = self.tableWidgetSeries.item(current_row, 1).text()
-        pac_prue_num = self.tableWidgetSeries.item(current_row, 2).text()
+        pac_id = self.tableWidgetSeries.item(series_row, 0).text()
+        pac_cont_id = self.tableWidgetSeries.item(series_row, 1).text()
+        pac_prue_num = self.tableWidgetSeries.item(series_row, 2).text()
 
         full_name = f"{nombre} {apellido}"
 
@@ -937,10 +1226,171 @@ class PatientDialog(QDialog):
                 f'Paciente prueba numero:&nbsp;&nbsp;{pac_prue_num}<br>'
             )
 
-            # QMessageBox.information(self, "Confirmación de generación de informe",
-            #                         f'Estas a punto de crear un <b>{self.pushButtonGenerateReport.text()[8:]}</b> con los siguientes datos:<br><br>'f'Nombre:&nbsp;&nbsp;{full_name}<br>'f'Cédula:&nbsp;&nbsp;{cedula}<br><br>'fPaciente ID: & nbsp
-            #                         & nbsp
-            #                         {pac_id}')
+        simetria = self.tableWidgetSeries.item(
+            series_row, 5).text().strip().lower()
+        hombro = self.tableWidgetSeries.item(
+            series_row, 6).text().strip().lower()
+
+        include_both_shoulders = (
+            simetria == "simetría bilateral" and hombro == "hombro ambos"
+        )
+
+        EXPORT_DIR = base_path('test_exports')
+        output_path = os.path.join(
+            EXPORT_DIR, f"reporte_paciente_{pac_id}.docx")
+
+        self.progressBar.setValue(0)
+        self.progressBar.setVisible(True)
+        QApplication.processEvents()
+
+        def task():
+            ReportGenerator.generate(
+                paciente_id=pac_id,
+                output_path=output_path,
+                prueba_contador_id=pac_cont_id,
+                include_both_shoulders=include_both_shoulders,
+                hombro_afectado=hombro,
+                progress_callback=self.report_worker.signals.progress.emit  # ✅ pass emitter directly
+            )
+            return output_path
+
+        # def task(progress_callback):
+        #     ReportGenerator.generate(
+        #         paciente_id=pac_id,
+        #         output_path=output_path,
+        #         prueba_contador_id=pac_cont_id,
+        #         include_both_shoulders=include_both_shoulders,
+        #         hombro_afectado=hombro,
+        #         progress_callback=progress_callback
+        #     )
+        #     return output_path
+
+        # self.report_worker = Worker(task)
+        self.report_worker = Worker(task)
+        self.report_worker.signals.result.connect(self.on_report_finished)
+        self.report_worker.signals.error.connect(self.on_report_error)
+        self.report_worker.signals.progress.connect(self.progressBar.setValue)
+
+        self.threadpool.start(self.report_worker)
+
+    # def generate_patient_report(self):
+    #     # current_row = self.tableWidgetPatients.currentRow()
+    #     # if current_row == -1:
+    #     #     QMessageBox.warning(self, "Advertencia",
+    #     #                         "No hay paciente seleccionado.")
+    #     #     return
+
+    #     patient_row = self.get_checked_row(self.tableWidgetPatientsCheck)
+    #     series_row = self.get_checked_row(self.tableWidgetSeriesCheck)
+
+    #     if patient_row == -1 or series_row == -1:
+    #         QMessageBox.warning(self, "Advertencia",
+    #                             "Selecciona un paciente y una serie.")
+    #         return
+
+    #     nombre = self.tableWidgetPatients.item(patient_row, 0).text()
+    #     apellido = self.tableWidgetPatients.item(patient_row, 0).text()
+    #     cedula = self.tableWidgetPatients.item(patient_row, 1).text()
+
+    #     pac_id = self.tableWidgetSeries.item(series_row, 0).text()
+    #     pac_cont_id = self.tableWidgetSeries.item(series_row, 1).text()
+    #     pac_prue_num = self.tableWidgetSeries.item(series_row, 2).text()
+
+    #     full_name = f"{nombre} {apellido}"
+
+    #     if self.prefs.get("General", "suppress_warning", fallback="False") != "True":
+    #         QMessageBox.information(
+    #             self,
+    #             "Confirmación de generación de informe",
+    #             f'Estás a punto de crear un <b>{self.pushButtonGenerateReport.text()[8:]}</b> con los siguientes datos:<br><br>'
+    #             f'Nombre:&nbsp;&nbsp;{full_name}<br>'
+    #             f'Cédula:&nbsp;&nbsp;{cedula}<br><br>'
+    #             f'Paciente ID:&nbsp;&nbsp;{pac_id}<br>'
+    #             f'Prueba contador id:&nbsp;&nbsp;{pac_cont_id}<br>'
+    #             f'Paciente prueba numero:&nbsp;&nbsp;{pac_prue_num}<br>'
+    #         )
+
+    #         paciente_id_item = self.tableWidgetPatients.item(
+    #             patient_row, 0)
+    #         prueba_contador_id_item = self.tableWidgetSeries.item(
+    #             series_row, 1)
+
+    #         if not paciente_id_item.text().strip() or not prueba_contador_id_item.text().strip():
+    #             QMessageBox.critical(
+    #                 self, "Error", "No se pudo obtener los IDs seleccionados.")
+    #             return
+
+    #         # paciente_id = paciente_id_item.text()
+    #         # prueba_contador_id = prueba_contador_id_item.text()
+    #         paciente_id = pac_id
+    #         prueba_contador_id = pac_cont_id
+
+    #         EXPORT_DIR = base_path('test_exports')
+    #         print(EXPORT_DIR)
+    #         output_path = os.path.join(
+    #             EXPORT_DIR, f"reporte_paciente_{paciente_id}.docx")
+
+    #         # Get simetria and hombro_afectado from the selected row
+    #         simetria = self.tableWidgetSeries.item(
+    #             series_row, 5).text().strip().lower()
+    #         hombro = self.tableWidgetSeries.item(
+    #             series_row, 6).text().strip().lower()
+
+    #         # Check if both HI and HD should be plotted
+    #         include_both_shoulders = (
+    #             simetria == "simetría bilateral" and hombro == "hombro ambos"
+    #         )
+
+    #         # ReportGenerator.generate(
+    #         #     paciente_id, output_path, prueba_contador_id,
+    #         #     include_both_shoulders, hombro_afectado=hombro)
+
+    #         self.progressBar.setValue(0)
+    #         self.progressBar.setVisible(True)
+    #         QApplication.processEvents()
+
+    #         # Wrap your task
+    #         def task():
+    #             return self.run_report_generation(
+    #                 paciente_id,
+    #                 output_path,
+    #                 prueba_contador_id,
+    #                 include_both_shoulders,
+    #                 hombro
+    #             )
+
+    #         self.report_worker = Worker(task)
+    #         self.report_worker.signals.result.connect(self.on_report_finished)
+    #         self.report_worker.signals.error.connect(self.on_report_error)
+    #         self.report_worker.signals.progress.connect(
+    #             self.progressBar.setValue)  # optional, if you emit progress
+
+    #         self.threadpool.start(self.report_worker)
+
+        # QMessageBox.information(self, "Confirmación de generación de informe",
+        #                         f'Estas a punto de crear un <b>{self.pushButtonGenerateReport.text()[8:]}</b> con los siguientes datos:<br><br>'f'Nombre:&nbsp;&nbsp;{full_name}<br>'f'Cédula:&nbsp;&nbsp;{cedula}<br><br>'fPaciente ID: & nbsp
+        #                         & nbsp
+        #                         {pac_id}')
+
+    def on_report_finished(self, output_path):
+        self.progressBar.setValue(100)
+        QMessageBox.information(
+            self, "Informe generado", f"✅ El informe ha sido guardado en:\n{output_path}")
+        self.progressBar.setVisible(False)
+
+    def on_report_error(self, exception):
+        self.progressBar.setVisible(False)
+        QMessageBox.critical(
+            self, "Error", f"Ocurrió un error:\n\n{exception}")
+
+    def get_checked_row(self, checkbox_table):
+        for row in range(checkbox_table.rowCount()):
+            cell_widget = checkbox_table.cellWidget(row, 0)
+            if cell_widget:
+                checkbox = cell_widget.findChild(QCheckBox)
+                if checkbox and checkbox.isChecked():
+                    return row
+        return -1
 
     def delete_selected_patient(self):
         selected_rows = sorted(set(
@@ -1079,16 +1529,15 @@ class PatientDialog(QDialog):
             QMessageBox.warning(self, "Selecciona una prueba",
                                 "Selecciona una prueba para editar.")
             return
-        # Safely extract and parse responsable_id
+
         responsable_id_text = self.tableWidgetSeries.item(
             selected_row, 8).text()
         responsable_id = int(
             responsable_id_text) if responsable_id_text and responsable_id_text.isdigit() else None
 
-        # Extract data from selected row
         prueba_data = {
-            "prueba_contador_id": int(self.tableWidgetSeries.item(selected_row, 0).text()),
-            "paciente_id": int(self.tableWidgetSeries.item(selected_row, 1).text()),
+            "paciente_id": int(self.tableWidgetSeries.item(selected_row, 0).text()),
+            "prueba_contador_id": int(self.tableWidgetSeries.item(selected_row, 1).text()),
             "paciente_prueba_numero": int(self.tableWidgetSeries.item(selected_row, 2).text()),
             "fecha_realizacion": self.tableWidgetSeries.item(selected_row, 3).text(),
             "tipo": self.tableWidgetSeries.item(selected_row, 4).text(),
@@ -1098,14 +1547,64 @@ class PatientDialog(QDialog):
             "responsable_id": responsable_id
         }
 
+        folder_path = get_folder_path(
+            int(self.tableWidgetSeries.item(selected_row, 0).text()), prueba_contador_id=int(self.tableWidgetSeries.item(selected_row, 1).text()))
+        if folder_path:
+            prueba_data["folder_path"] = folder_path
+        else:
+            print(
+                f"⚠️ No folder_path found for paciente_id={int(self.tableWidgetSeries.item(selected_row, 0).text())}, prueba_contador_id={int(self.tableWidgetSeries.item(selected_row, 1).text())}")
+
         dialog = NewMeasurementDialog(
             self, edit_mode=True, prueba_data=prueba_data)
+
+        # Inject patient folder path if available (fixes timestamp folder issue)
+        if hasattr(self, "patient_folder_path"):
+            dialog.patient_folder_path = self.patient_folder_path
 
         dialog.validate_file_count_border()
 
         if dialog.exec_():
             paciente_id = prueba_data["paciente_id"]
             self.load_series(paciente_id)
+
+    # def edit_selected_series(self):
+    #     selected_row = self.tableWidgetSeries.currentRow()
+    #     if selected_row < 0:
+    #         QMessageBox.warning(self, "Selecciona una prueba",
+    #                             "Selecciona una prueba para editar.")
+    #         return
+    #     # Safely extract and parse responsable_id
+    #     responsable_id_text = self.tableWidgetSeries.item(
+    #         selected_row, 8).text()
+    #     responsable_id = int(
+    #         responsable_id_text) if responsable_id_text and responsable_id_text.isdigit() else None
+
+    #     # Extract data from selected row
+    #     prueba_data = {
+    #         "paciente_id": int(self.tableWidgetSeries.item(selected_row, 0).text()),
+    #         "prueba_contador_id": int(self.tableWidgetSeries.item(selected_row, 1).text()),
+    #         "paciente_prueba_numero": int(self.tableWidgetSeries.item(selected_row, 2).text()),
+    #         "fecha_realizacion": self.tableWidgetSeries.item(selected_row, 3).text(),
+    #         "tipo": self.tableWidgetSeries.item(selected_row, 4).text(),
+    #         "simetria": self.tableWidgetSeries.item(selected_row, 5).text(),
+    #         "hombro_afectado": self.tableWidgetSeries.item(selected_row, 6).text(),
+    #         "responsable_tipo": self.tableWidgetSeries.item(selected_row, 7).text(),
+    #         "responsable_id": responsable_id
+    #     }
+
+    #     dialog = NewMeasurementDialog(
+    #         self, edit_mode=True, prueba_data=prueba_data)
+
+    #     # Inject patient folder path if available (fixes timestamp folder issue)
+    #     if hasattr(self, "patient_folder_path"):
+    #         dialog.patient_folder_path = self.patient_folder_path
+
+    #     dialog.validate_file_count_border()
+
+    #     if dialog.exec_():
+    #         paciente_id = prueba_data["paciente_id"]
+    #         self.load_series(paciente_id)
 
     def open_series_from_table(self, row, column):
         prueba_contador_id = self.tableWidgetSeries.item(row, 0).text()

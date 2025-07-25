@@ -292,11 +292,15 @@
          </property>
          <property name="font">
           <font>
+           <family>Segoe UI</family>
            <pointsize>12</pointsize>
+           <italic>false</italic>
+           <bold>false</bold>
           </font>
          </property>
          <property name="styleSheet">
           <string notr="true">QTableWidget#tableWidgetPatientsCheck {
+	font: 12pt &quot;Segoe UI&quot;;
   	border: 1px solid #cccccc;    
 }
 </string>
@@ -336,45 +340,90 @@
           <property name="text">
            <string>Paciente ID</string>
           </property>
+          <property name="font">
+           <font>
+            <pointsize>12</pointsize>
+           </font>
+          </property>
          </column>
          <column>
           <property name="text">
            <string>Prueba contador id</string>
+          </property>
+          <property name="font">
+           <font>
+            <pointsize>12</pointsize>
+           </font>
           </property>
          </column>
          <column>
           <property name="text">
            <string>Paciente prueba numero</string>
           </property>
+          <property name="font">
+           <font>
+            <pointsize>12</pointsize>
+           </font>
+          </property>
          </column>
          <column>
           <property name="text">
            <string>Feach de realizacion</string>
+          </property>
+          <property name="font">
+           <font>
+            <pointsize>12</pointsize>
+           </font>
           </property>
          </column>
          <column>
           <property name="text">
            <string>Tipo</string>
           </property>
+          <property name="font">
+           <font>
+            <pointsize>12</pointsize>
+           </font>
+          </property>
          </column>
          <column>
           <property name="text">
            <string>Simetria</string>
+          </property>
+          <property name="font">
+           <font>
+            <pointsize>12</pointsize>
+           </font>
           </property>
          </column>
          <column>
           <property name="text">
            <string>Hombre afectado</string>
           </property>
+          <property name="font">
+           <font>
+            <pointsize>12</pointsize>
+           </font>
+          </property>
          </column>
          <column>
           <property name="text">
            <string>responsable_tipo</string>
           </property>
+          <property name="font">
+           <font>
+            <pointsize>12</pointsize>
+           </font>
+          </property>
          </column>
          <column>
           <property name="text">
            <string>responsable_id</string>
+          </property>
+          <property name="font">
+           <font>
+            <pointsize>12</pointsize>
+           </font>
           </property>
          </column>
         </widget>
@@ -389,11 +438,15 @@
          </property>
          <property name="font">
           <font>
+           <family>Segoe UI</family>
            <pointsize>12</pointsize>
+           <italic>false</italic>
+           <bold>false</bold>
           </font>
          </property>
          <property name="styleSheet">
           <string notr="true">QTableWidget#tableWidgetSeriesCheck {
+	font: 12pt &quot;Segoe UI&quot;;
   	border: 1px solid #cccccc;    
 }
 </string>

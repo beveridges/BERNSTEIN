@@ -414,7 +414,7 @@ class NewPatientDialog(QDialog):
     #                 pass
 
     def save_patient(self):
-        import sqlite3
+        # import sqlite3
         from PyQt5.QtWidgets import QMessageBox
         from datetime import datetime
 
@@ -498,12 +498,25 @@ class NewPatientDialog(QDialog):
                     cursor.execute(insert_query, values)
                     self.paciente_id = cursor.lastrowid
 
-            conn.commit()
+                # self.create_patient_folder(self.paciente_id)
+                # folder_path = self.create_patient_folder(self.paciente_id)
 
-            QMessageBox.information(
-                self, "Paciente guardado",
-                f"✅ Paciente guardado con ID: {self.paciente_id}"
-            )
+                self.patient_folder_path = self.create_patient_folder(
+                    self.paciente_id)
+
+                cursor.execute(
+                    "UPDATE Pacientes SET folder_path = ? WHERE paciente_id = ?",
+                    (self.patient_folder_path, self.paciente_id)
+                )
+                print(f"In save_patient() AFTER create_patient_folder()")
+                if self.patient_folder_path:
+                    QMessageBox.information(
+                        self,
+                        "Paciente creado",
+                        f"✅ Paciente guardado con ID: {self.paciente_id}\n📁 Carpeta creada:\n{self.patient_folder_path}"
+                    )
+
+                conn.commit()
             self.accept()
 
         except Exception as e:
@@ -660,7 +673,6 @@ class NewPatientDialog(QDialog):
             self.forced_patient_id = None
 
     def create_patient_folder(self, paciente_id):
-
         if not paciente_id:
             return
 
@@ -669,35 +681,76 @@ class NewPatientDialog(QDialog):
 
         if not (cedula and fecha_nacimiento):
             QMessageBox.warning(
-                self, "Missing Data", "Cannot create patient folder. Cedula or birthdate missing.")
+                self,
+                "Datos faltantes",
+                "No se puede crear la carpeta del paciente. Falta la cédula o la fecha de nacimiento."
+            )
             return
 
-        fecha_nacimiento_clean = fecha_nacimiento.replace("/", "-")
-        folder_name = f"{paciente_id}_{cedula}_{fecha_nacimiento_clean}"
-        pacientes_dir = os.path.join(".", "pacientes")
-        os.makedirs(pacientes_dir, exist_ok=True)
-        folder_path = os.path.join(pacientes_dir, folder_name)
+        from datetime import datetime
+        now_str = datetime.now().strftime("%Y%m%dT%H%M%S")  # Formato militar
 
-        # 🔎 Check if any folder already exists for the same Cedula + DOB (regardless of ID)
-        match_suffix = f"{cedula}_{fecha_nacimiento_clean}"
-        for existing in os.listdir(pacientes_dir):
-            if existing.endswith(match_suffix):
-                if SHOW_OVERWRITE_WARNING:
-                    confirm = QMessageBox.question(
-                        self,
-                        "Overwrite Existing Patient?",
-                        f"A folder already exists for this Cedula and Birthdate.\nDo you want to overwrite it?",
-                        QMessageBox.Yes | QMessageBox.No
-                    )
-                    if confirm != QMessageBox.Yes:
-                        return
-                break  # Proceed only if confirmed
+        fecha_nacimiento_clean = fecha_nacimiento.replace("/", "-")
+        folder_name = f"{paciente_id}_{cedula}_{fecha_nacimiento_clean}_{now_str}"
+
+        print(f"1) IN create_patient_folder()::folder_name={folder_name}")
+
+        pacientes_dir = os.path.join(".", "pacientes")
+        print(f"2) IN create_patient_folder()::pacientes_dir={pacientes_dir}")
+        os.makedirs(pacientes_dir, exist_ok=True)
+
+        folder_path = os.path.join(pacientes_dir, folder_name)
 
         try:
             os.makedirs(folder_path, exist_ok=True)
+            print(f"3) IN create_patient_folder()::folder_path={folder_path}")
+            return folder_path
         except Exception as e:
             QMessageBox.critical(
-                self, "Error", f"Could not create patient folder:\n{e}")
+                self,
+                "Error",
+                f"No se pudo crear la carpeta del paciente:\n{e}"
+            )
+
+    # def create_patient_folder(self, paciente_id):
+
+    #     if not paciente_id:
+    #         return
+
+    #     cedula = self.lineEditCedula.text().strip()
+    #     fecha_nacimiento = self.inputFechaNacimiento.date().toString("yyyy-MM-dd")
+
+    #     if not (cedula and fecha_nacimiento):
+    #         QMessageBox.warning(
+    #             self, "Missing Data", "Cannot create patient folder. Cedula or birthdate missing.")
+    #         return
+
+    #     fecha_nacimiento_clean = fecha_nacimiento.replace("/", "-")
+    #     folder_name = f"{paciente_id}_{cedula}_{fecha_nacimiento_clean}"
+    #     pacientes_dir = os.path.join(".", "pacientes")
+    #     os.makedirs(pacientes_dir, exist_ok=True)
+    #     folder_path = os.path.join(pacientes_dir, folder_name)
+
+    #     # 🔎 Check if any folder already exists for the same Cedula + DOB (regardless of ID)
+    #     match_suffix = f"{cedula}_{fecha_nacimiento_clean}"
+    #     for existing in os.listdir(pacientes_dir):
+    #         if existing.endswith(match_suffix):
+    #             if SHOW_OVERWRITE_WARNING:
+    #                 confirm = QMessageBox.question(
+    #                     self,
+    #                     "Overwrite Existing Patient?",
+    #                     f"A folder already exists for this Cedula and Birthdate.\nDo you want to overwrite it?",
+    #                     QMessageBox.Yes | QMessageBox.No
+    #                 )
+    #                 if confirm != QMessageBox.Yes:
+    #                     return
+    #             break  # Proceed only if confirmed
+
+    #     try:
+    #         os.makedirs(folder_path, exist_ok=True)
+    #     except Exception as e:
+    #         QMessageBox.critical(
+    #             self, "Error", f"Could not create patient folder:\n{e}")
 
     def populate_fields(self):
         self.lineEditCedula.setText(str(self.patient_data.get("cedula", "")))

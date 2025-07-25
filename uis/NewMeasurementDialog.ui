@@ -337,7 +337,7 @@
    <item row="0" column="0" colspan="2">
     <widget class="QGroupBox" name="groupBox">
      <property name="title">
-      <string>Protocolo</string>
+      <string>Sesión</string>
      </property>
      <layout class="QVBoxLayout" name="verticalLayoutProtocol">
       <item>

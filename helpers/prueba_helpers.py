@@ -16,50 +16,233 @@ from reports.plotters.plot_joint_range import JointRangePlotter
 from config.constants import DEFAULT_FRECUENCIA_MUESTREO
 
 
-def update_prueba(data):
+# def get_folder_path(paciente_id, prueba_contador_id=None, paciente_prueba_numero=None):
+#     from database.db import get_connection
+#     conn = get_connection()
+#     cursor = conn.cursor()
 
+#     try:
+#         if prueba_contador_id is not None:
+#             cursor.execute(
+#                 "SELECT folder_path FROM Pacientes WHERE paciente_id = ? AND prueba_contador_id = ?",
+#                 (paciente_id, prueba_contador_id)
+#             )
+#         elif paciente_prueba_numero is not None:
+#             cursor.execute(
+#                 "SELECT folder_path FROM Pacientes WHERE paciente_id = ? AND paciente_prueba_numero = ?",
+#                 (paciente_id, paciente_prueba_numero)
+#             )
+#         else:
+#             return None
+
+#         row = cursor.fetchone()
+#         return row[0] if row else None
+#     finally:
+#         cursor.close()
+#         conn.close()
+
+
+def delete_all_mots_by_prueba_id(prueba_contador_id):
     conn = get_connection()
+    cursor = conn.cursor()
     try:
-        cursor = conn.cursor()
-
-        query = """
-            UPDATE Pruebas
-            SET
-                paciente_id = ?,
-                paciente_prueba_numero = ?,
-                fecha_realizacion = ?,
-                tipo = ?,
-                simetria = ?,
-                hombro_afectado = ?,
-                archivo_medido = ?,
-                responsable_tipo = ?,
-                responsable_id = ?
-            WHERE prueba_contador_id = ?
-        """
-
-        values = (
-            data["paciente_id"],
-            data["paciente_prueba_numero"],
-            data["fecha_realizacion"],
-            data["tipo"],
-            data["simetria"],
-            data["hombro_afectado"],
-            data["archivo_medido"],
-            data["responsable_tipo"],
-            data["responsable_id"],
-            data["prueba_contador_id"]
-        )
-
-        cursor.execute(query, values)
+        cursor.execute(
+            "DELETE FROM PruebaResultados WHERE prueba_contador_id = ?", (prueba_contador_id,))
         conn.commit()
-        print(f"✅ Updated Prueba: ID {data['prueba_contador_id']}")
-
-    except Exception as e:
-        print(f"❌ Failed to update Prueba: {e}")
-
+        print(
+            f"🗑️ All results for prueba_contador_id {prueba_contador_id} deleted")
     finally:
         cursor.close()
         conn.close()
+
+
+def delete_mot_by_resultado_id_and_file(prueba_contador_id, resultado_id, file_path):
+    delete_mot_by_resultado_id(prueba_contador_id, resultado_id)
+    if file_path and os.path.exists(file_path):
+        try:
+            os.remove(file_path)
+        except Exception as e:
+            print(f"⚠️ Error deleting file {file_path}: {e}")
+
+
+def get_folder_path(paciente_id=None, prueba_contador_id=None, paciente_prueba_numero=None):
+    connection = get_connection()
+    cursor = connection.cursor()
+    try:
+        if prueba_contador_id is not None:
+            # First get paciente_id from Pruebas
+            cursor.execute(
+                "SELECT paciente_id FROM Pruebas WHERE prueba_contador_id = ?",
+                (prueba_contador_id,)
+            )
+            row = cursor.fetchone()
+            if not row:
+                return None
+            paciente_id = row[0]
+
+        if paciente_id is not None:
+            cursor.execute(
+                "SELECT folder_path FROM Pacientes WHERE paciente_id = ?",
+                (paciente_id,)
+            )
+            row = cursor.fetchone()
+            if row:
+                return row[0]
+    finally:
+        cursor.close()
+        connection.close()
+    return None
+
+
+# def create_session_folder(patient_folder_path, cedula, paciente_prueba_numero, prueba_contador_id):
+
+def create_session_folder(patient_folder_path, paciente_prueba_numero, prueba_contador_id):
+    session_folder = os.path.join(
+        patient_folder_path,
+        f"sesion_{paciente_prueba_numero}_pcid{prueba_contador_id}"
+    )
+    os.makedirs(session_folder, exist_ok=True)
+    return session_folder
+
+
+# def create_session_folder(patient_folder_path, paciente_id, cedula, fecha_de_nacimiento, paciente_prueba_numero, prueba_contador_id):
+#     """
+#     Creates and returns a session folder path for a given patient and test.
+
+#     Returns a relative path from ./pacientes/{paciente_id}_{cedula}_{fecha}/sesion_{n}_pcid{prueba_id}
+#     """
+#     # Normalize date string for folder naming
+#     safe_fecha = fecha_de_nacimiento.replace("/", "-")
+
+#     # Construct path components
+#     base_path = os.path.join(".", "pacientes")
+#     patient_folder = f"{paciente_id}_{cedula}_{safe_fecha}"
+#     session_folder = f"sesion_{paciente_prueba_numero}_pcid{prueba_contador_id}"
+
+#     # Full relative path
+#     full_path = os.path.join(base_path, patient_folder, session_folder)
+
+#     # Create the directory if it doesn't exist
+#     os.makedirs(full_path, exist_ok=True)
+
+#     return full_path
+
+
+def get_session_folder_path(prueba_contador_id):
+    """
+    Returns the stored session folder path for a given test (prueba_contador_id),
+    as saved in the Pruebas table.
+    """
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute(
+        "SELECT folder_path FROM Pruebas WHERE prueba_contador_id = ?",
+        (prueba_contador_id,)
+    )
+    row = cursor.fetchone()
+    if row and row[0]:
+        return row[0]
+    else:
+        return None  # or raise an exception if preferred
+
+# def create_session_folder(self, paciente_id, prueba_contador_id):
+#     import os
+#     from datetime import datetime
+#     from database.db import get_connection
+
+#     # ✅ Use the timestamped patient folder created during patient save
+#     base_folder = getattr(self, "patient_folder_path", None)
+
+#     if not base_folder:
+#         # Fallback only if not passed
+#         try:
+#             conn = get_connection()
+#             cursor = conn.cursor()
+#             cursor.execute(
+#                 "SELECT cedula, fecha_de_nacimiento FROM Pacientes WHERE paciente_id = ?",
+#                 (paciente_id,)
+#             )
+#             row = cursor.fetchone()
+#             cursor.close()
+#             conn.close()
+
+#             if not row:
+#                 raise ValueError("No se encontró el paciente.")
+
+#             cedula, fecha_nacimiento = row
+#             fecha_nacimiento_clean = fecha_nacimiento.replace("/", "-")
+#             timestamp = datetime.now().strftime("%Y%m%dT%H%M%S")
+#             base_folder = os.path.join(
+#                 "pacientes",
+#                 f"{paciente_id}_{cedula}_{fecha_nacimiento_clean}_{timestamp}"
+#             )
+
+#             os.makedirs(base_folder, exist_ok=True)
+
+#         except Exception as e:
+#             print(f"⚠️ Error creando carpeta base: {e}")
+#             return None
+
+#     # ✅ Always create session folder inside the base (timestamped) folder
+#     paciente_prueba_numero = getattr(self, "paciente_prueba_numero", "X")
+#     session_folder = os.path.join(
+#         base_folder,
+#         f"sesion_{paciente_prueba_numero}_pcid{prueba_contador_id}"
+#     )
+
+#     try:
+#         os.makedirs(session_folder, exist_ok=True)
+#     except Exception as e:
+#         print(f"⚠️ Error creando carpeta de sesión: {e}")
+#         return None
+
+#     return session_folder
+
+# def update_prueba(data):
+
+#     conn = get_connection()
+#     try:
+#         cursor = conn.cursor()
+
+#         query = """
+#             UPDATE Pruebas
+#             SET
+#                 paciente_id = ?,
+#                 paciente_prueba_numero = ?,
+#                 fecha_realizacion = ?,
+#                 tipo = ?,
+#                 simetria = ?,
+#                 hombro_afectado = ?,
+#                 archivo_medido = ?,
+#                 responsable_tipo = ?,
+#                 responsable_id = ?
+#             WHERE prueba_contador_id = ?
+#         """
+
+#         values = (
+#             data["paciente_id"],
+#             data["paciente_prueba_numero"],
+#             data["fecha_realizacion"],
+#             data["tipo"],
+#             data["simetria"],
+#             data["hombro_afectado"],
+#             data["archivo_medido"],
+#             data["responsable_tipo"],
+#             data["responsable_id"],
+#             data["prueba_contador_id"]
+#         )
+
+#         cursor.execute(query, values)
+#         conn.commit()
+#         print(f"✅ Updated Prueba: ID {data['prueba_contador_id']}")
+
+#     except Exception as e:
+#         print(f"❌ Failed to update Prueba: {e}")
+
+#     finally:
+#         cursor.close()
+#         conn.close()
 
 
 def get_all_entidad_contratante():
@@ -173,26 +356,133 @@ def delete_all_mot_for_prueba(prueba_contador_id):
         conn.close()
 
 
-def delete_mot_by_resultado_id(prueba_contador_id, resultado_id):
-    from database.db import get_connection
+# def delete_mot_by_resultado_id(prueba_contador_id, resultado_id):
+#     conn = get_connection()
+#     cursor = conn.cursor()
+
+#     # First fetch the file path before deleting
+#     cursor.execute(
+#         "SELECT file_path FROM PruebaResultados WHERE resultado_id = ? AND prueba_contador_id = ?",
+#         (resultado_id, prueba_contador_id)
+#     )
+#     row = cursor.fetchone()
+#     # file_path = row[0] if row else None
+#     filename = os.path.basename(row[0]) if row else None
+#     file_path = os.path.join(get_folder_path(
+#         prueba_contador_id), filename) if filename else None
+
+#     print(file_path)
+
+#     print(f"🗑️ File to delete (DB + disk): {file_path}")
+#     # Delete the DB row
+#     cursor.execute(
+#         "DELETE FROM PruebaResultados WHERE resultado_id = ? AND prueba_contador_id = ?",
+#         (resultado_id, prueba_contador_id)
+#     )
+#     conn.commit()
+#     cursor.close()
+#     conn.close()
+
+#     # Try to delete the file from disk
+#     if file_path and os.path.isfile(file_path):
+#         try:
+#             os.remove(file_path)
+#             print(f"🗑️ Deleted file: {file_path}")
+#         except Exception as e:
+#             print(f"⚠️ Error deleting file {file_path}: {e}")
+
+
+def get_session_folder_from_db(prueba_contador_id):
     conn = get_connection()
-    try:
-        cursor = conn.cursor()
+    cursor = conn.cursor()
+    cursor.execute(
+        "SELECT folder_path FROM Pruebas WHERE prueba_contador_id = ?", (prueba_contador_id,))
+    row = cursor.fetchone()
+    cursor.close()
+    conn.close()
+    return row[0] if row else None
+
+
+def delete_mot_by_resultado_id(prueba_contador_id, resultado_id):
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    # Step 1: Get filename from DB
+    cursor.execute(
+        "SELECT file_path FROM PruebaResultados WHERE resultado_id = ? AND prueba_contador_id = ?",
+        (resultado_id, prueba_contador_id)
+    )
+    row = cursor.fetchone()
+    filename = os.path.basename(row[0]) if row and row[0] else None
+
+    folder_path = get_folder_path(prueba_contador_id)
+
+    # 💥 Defensive check
+    if not filename:
+        print(f"⚠️ No filename found for resultado_id {resultado_id}")
+        file_path = None
+    elif not folder_path:
         print(
-            f"💣 DELETE attempt: prueba_contador_id={prueba_contador_id}, resultado_id={resultado_id}")
-        cursor.execute(
-            """
-            DELETE FROM PruebaResultados
-            WHERE prueba_contador_id = ? AND resultado_id = ?
-            """,
-            (prueba_contador_id, resultado_id)
-        )
-        conn.commit()
-    except Exception as e:
-        print(f"❌ DELETE FAILED: {e}")
-    finally:
-        cursor.close()
-        conn.close()
+            f"⚠️ get_folder_path returned None for prueba_contador_id {prueba_contador_id}")
+        file_path = None
+    else:
+        file_path = os.path.join(folder_path, filename)
+
+    print(f"🗑️ File to delete (DB + disk): {file_path}")
+
+    # Step 2: Delete DB row
+    cursor.execute(
+        "DELETE FROM PruebaResultados WHERE resultado_id = ? AND prueba_contador_id = ?",
+        (resultado_id, prueba_contador_id)
+    )
+    conn.commit()
+    cursor.close()
+    conn.close()
+
+    # Step 3: Delete file from disk
+    if file_path and os.path.isfile(file_path):
+        try:
+            os.remove(file_path)
+            print(f"🗑️ Deleted file: {file_path}")
+        except Exception as e:
+            print(f"⚠️ Error deleting file {file_path}: {e}")
+
+
+def get_existing_mot_filenames(prueba_contador_id):
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    cursor.execute(
+        "SELECT file_path FROM PruebaResultados WHERE prueba_contador_id = ?",
+        (prueba_contador_id,)
+    )
+    rows = cursor.fetchall()
+    cursor.close()
+    conn.close()
+
+    return {os.path.basename(row[0]) for row in rows if row[0]}
+
+
+# def delete_mot_by_resultado_id(prueba_contador_id, resultado_id):
+#     from database.db import get_connection
+#     conn = get_connection()
+#     try:
+#         cursor = conn.cursor()
+#         print(
+#             f"💣 DELETE attempt: prueba_contador_id={prueba_contador_id}, resultado_id={resultado_id}")
+#         cursor.execute(
+#             """
+#             DELETE FROM PruebaResultados
+#             WHERE prueba_contador_id = ? AND resultado_id = ?
+#             """,
+#             (prueba_contador_id, resultado_id)
+#         )
+#         conn.commit()
+#     except Exception as e:
+#         print(f"❌ DELETE FAILED: {e}")
+#     finally:
+#         cursor.close()
+#         conn.close()
 
 
 def delete_mot_by_path(prueba_contador_id, file_path):
@@ -288,14 +578,14 @@ def insert_prueba(data):
 
     query = (
         "INSERT INTO Pruebas ("
-        "prueba_contador_id, paciente_id, paciente_prueba_numero, fecha_realizacion, "
+        "paciente_id, prueba_contador_id, paciente_prueba_numero, fecha_realizacion, "
         "tipo, simetria, hombro_afectado, archivo_medido, responsable_tipo, responsable_id"
         ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
     )
 
     values = (
-        data["prueba_contador_id"],
         data["paciente_id"],
+        data["prueba_contador_id"],
         data["paciente_prueba_numero"],
         data["fecha_realizacion"],
         data["tipo"],
@@ -322,24 +612,22 @@ def get_enum_options(table_name, column_name):
     return fallback_enums.get((table_name, column_name), [])
 
 
-def update_prueba(data):
-    from database.db import get_connection
+def update_prueba(prueba_contador_id, data):
     conn = get_connection()
     cursor = conn.cursor()
 
-    query = (
-        "UPDATE Pruebas SET "
-        "paciente_id = ?, "
-        "paciente_prueba_numero = ?, "
-        "fecha_realizacion = ?, "
-        "tipo = ?, "
-        "simetria = ?, "
-        "hombro_afectado = ?, "
-        "archivo_medido = ?, "
-        "responsable_tipo = ?, "
-        "responsable_id = ? "
-        "WHERE prueba_contador_id = ?"
-    )
+    update_query = """
+        UPDATE Pruebas SET
+            paciente_id = ?,
+            paciente_prueba_numero = ?,
+            fecha_realizacion = ?,
+            tipo = ?,
+            simetria = ?,
+            hombro_afectado = ?,
+            responsable_tipo = ?,
+            responsable_id = ?
+        WHERE prueba_contador_id = ?
+    """
 
     values = (
         data["paciente_id"],
@@ -348,16 +636,62 @@ def update_prueba(data):
         data["tipo"],
         data["simetria"],
         data["hombro_afectado"],
-        data.get("archivo_medido"),
-        data.get("responsable_tipo"),
-        data.get("responsable_id"),
-        data["prueba_contador_id"]
+        data["responsable_tipo"],
+        data["responsable_id"],
+        prueba_contador_id
     )
 
-    cursor.execute(query, values)
-    conn.commit()
-    cursor.close()
-    conn.close()
+    print("==================================HERE==================================")
+    print(data["responsable_tipo"])
+    print(data["responsable_id"])
+
+    try:
+        cursor.execute(update_query, values)
+        conn.commit()
+    except Exception as e:
+        print(f"❌ Error updating Prueba {prueba_contador_id}: {e}")
+        raise
+    finally:
+        cursor.close()
+        conn.close()
+
+
+# def update_prueba(data):
+#     from database.db import get_connection
+#     conn = get_connection()
+#     cursor = conn.cursor()
+
+#     query = (
+#         "UPDATE Pruebas SET "
+#         "paciente_id = ?, "
+#         "paciente_prueba_numero = ?, "
+#         "fecha_realizacion = ?, "
+#         "tipo = ?, "
+#         "simetria = ?, "
+#         "hombro_afectado = ?, "
+#         "archivo_medido = ?, "
+#         "responsable_tipo = ?, "
+#         "responsable_id = ? "
+#         "WHERE prueba_contador_id = ?"
+#     )
+
+#     values = (
+#         data["paciente_id"],
+#         data["paciente_prueba_numero"],
+#         data["fecha_realizacion"],
+#         data["tipo"],
+#         data["simetria"],
+#         data["hombro_afectado"],
+#         data.get("archivo_medido"),
+#         data.get("responsable_tipo"),
+#         data.get("responsable_id"),
+#         data["prueba_contador_id"]
+#     )
+
+#     cursor.execute(query, values)
+#     conn.commit()
+#     cursor.close()
+#     conn.close()
 
 
 def get_mot_files_for_prueba(prueba_contador_id):
@@ -389,7 +723,7 @@ def get_prueba_by_id(prueba_contador_id):
     cursor = conn.cursor()
 
     query = """
-        SELECT prueba_contador_id, paciente_id, paciente_prueba_numero, fecha_realizacion,
+        SELECT paciente_id, prueba_contador_id, paciente_prueba_numero, fecha_realizacion,
                tipo, simetria, hombro_afectado, archivo_medido
         FROM Pruebas
         WHERE prueba_contador_id = ?
@@ -557,7 +891,7 @@ def get_medico_entidad_combo_options():
         value = f"entidad:{entidad_id}"
         options.append((label, value))
 
-     # Load Médicos
+        # Load Médicos
     cursor.execute("SELECT medico_id, nombre FROM ProfesionalTratanteMedico")
     for medico_id, nombre in cursor.fetchall():
         label = f"[Médico] {nombre} | ID: {medico_id}"
