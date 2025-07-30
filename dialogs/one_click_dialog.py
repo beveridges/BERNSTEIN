@@ -1,18 +1,19 @@
-import os
+# /dialogs/one_click_dialog.py
+
 import numpy as np
+import os
 import pandas as pd
-from PyQt5.QtWidgets import QDialog, QFileDialog, QMessageBox, QApplication
-from PyQt5.QtCore import QMetaObject, Qt
-from PyQt5.QtGui import QIcon
 from PyQt5 import uic
+from PyQt5.QtCore import QMetaObject, Qt, QSize
+from PyQt5.QtGui import QIcon
+from PyQt5.QtWidgets import QDialog, QFileDialog, QMessageBox, QApplication
 
+# -- CUSTOM ---------------------
 from dialogs.csv_convert_dialog import CsvConvertDialog
-from utilities.workers import Worker
 from opensense.opensense_calibrate_model import opensense_calibrate_model
-# from opensense.opensense_orientation_tracking import opensense_orientation_tracking
-
 from utilities.path_utils import base_path
 from utilities.path_utils import resource_path
+from utilities.workers import Worker
 
 
 class InputDialogONECLICK(QDialog):
@@ -42,90 +43,61 @@ class InputDialogONECLICK(QDialog):
 
         self.checkStillFromMain.toggled.connect(self.toggle_still_fields)
 
+        # Add button image icons
+        self.button_still_dir.setIcon(
+            QIcon(base_path('resources/icons', 'folder.png')))
+        self.button_move_dir.setIcon(
+            QIcon(base_path('resources/icons', 'folder.png')))
+        self.orient_button.setIcon(
+            QIcon(base_path('resources/icons', 'folder.png')))
+        self.button_output.setIcon(
+            QIcon(base_path('resources/icons', 'folder.png')))
+
+        self.button_still_dir.setIconSize(QSize(24, 24))
+        self.button_move_dir.setIconSize(QSize(24, 24))
+        self.orient_button.setIconSize(QSize(24, 24))
+        self.button_output.setIconSize(QSize(24, 24))
+
         # Defaults
         self.lineTiempoInicio.setText("-1")
         self.lineTiempoFin.setText("1")
         self.checkVisualizar.hide()
         self.cancel_requested = False
 
-    def select_directory(self, tag):
-        path = QFileDialog.getExistingDirectory(
-            self, "Seleccionar directorio", "./datos/ejemplos/")
-        if tag == "still":
-            self.lineQuietDir.setText(path)
-            self.input_still_directory = path
-        elif tag == "move":
-            self.lineMoveDir.setText(path)
-            self.input_move_directory = path
-        elif tag == "output":
-            self.lineSalida.setText(path)
-            self.output_directory = path
+    def calibration_done(self, model):
+        print("📶 calibration_done triggered")
+        if not model:
+            QMessageBox.critical(self, "Error", "Error en calibración.")
+            self.btnEjecutar.setEnabled(True)
+            return
 
-    def select_model_file(self):
-        path, _ = QFileDialog.getOpenFileName(
-            self, "Seleccionar modelo .osim", "./datos/ejemplos/", "OpenSim (*.osim)")
-        if path:
-            self.model_name_path = path
-            self.lineModeloEntrada.setText(path)
+        model.printToXML(self.output_model_path)
+        print(f"✅ Saved calibrated model: {self.output_model_path}")
+        self.progressBarIK.setValue(60)
+        self.runIK()  # Added progress bar update
 
-    # def run_one_click(self):
-    #     print("▶️ run_one_click triggered")
-    #     if not all([self.input_still_directory, self.input_move_directory, self.output_directory, self.model_name_path]):
-    #         QMessageBox.critical(self, "Error", "Faltan campos requeridos.")
-    #         return
-
-    #     try:
-    #         self.create_sto("quieto", self.input_still_directory)
-    #         self.create_sto("movimiento", self.input_move_directory)
-    #         self.run_calibrate()
-    #     except Exception as e:
-    #         print(f"❌ Error en run_one_click: {e}")
-    #         QMessageBox.critical(self, "Error", str(e))
-
-    # def run_one_click(self):
-    #     print("▶️ run_one_click triggered")
-    #     if not all([self.input_still_directory, self.input_move_directory, self.output_directory, self.model_name_path]):
-    #         QMessageBox.critical(self, "Error", "Faltan campos requeridos.")
-    #         return
-
-    #     try:
-    #         self.create_sto("quieto", self.input_still_directory)
-    #         self.create_sto("movimiento", self.input_move_directory)
-    #         self.run_calibrate()
-    #     except Exception as e:
-    #         print(f"❌ Error en run_one_click: {e}")
-    #         QMessageBox.critical(self, "Error", str(e))
-
-    def run_one_click(self):
-        print("▶️ run_one_click triggered")
-
-        if self.checkStillFromMain.isChecked():
-            if not all([self.input_move_directory, self.output_directory, self.model_name_path]):
-                QMessageBox.critical(
-                    self, "Error", "Faltan campos requeridos.")
-                return
-        else:
-            if not all([self.input_still_directory, self.input_move_directory, self.output_directory, self.model_name_path]):
-                QMessageBox.critical(
-                    self, "Error", "Faltan campos requeridos.")
-                return
-
+    def closeEvent(self, event):
         try:
-            if self.checkStillFromMain.isChecked():
-                print(
-                    "🔄 Checkbox is CHECKED: generating quieto.sto and movimiento.sto from movement directory (5s split)")
-                self.create_quieto_and_movimiento_from_movement_csvs()
-            else:
-                print(
-                    "🔄 Checkbox is NOT checked: creating quieto.sto and movimiento.sto from separate directories")
-                self.create_sto("quieto", self.input_still_directory)
-                self.create_sto("movimiento", self.input_move_directory)
-
-            self.run_calibrate()
-
+            if hasattr(self, "tracking_process") and self.tracking_process and self.tracking_process.poll() is None:
+                reply = QMessageBox.question(
+                    self,
+                    "Cancelar orientación IK",
+                    "La orientación IK todavía se está ejecutando.\n¿Quieres cancelar el proceso?",
+                    QMessageBox.Yes | QMessageBox.No,
+                    QMessageBox.No
+                )
+                if reply == QMessageBox.Yes:
+                    print("🛑 Closing dialog: terminating IK subprocess...")
+                    self.cancel_requested = True  # Flag to suppress error popup
+                    self.tracking_process.terminate()
+                    self.tracking_process.wait(timeout=5)
+                    event.accept()
+                else:
+                    event.ignore()
+                    return
         except Exception as e:
-            print(f"❌ Error en run_one_click: {e}")
-            QMessageBox.critical(self, "Error", str(e))
+            print(f"⚠️ Error trying to terminate subprocess: {e}")
+        event.accept()
 
     def create_sto(self, tag, input_dir):
         print(f"🔧 Creating .sto for {tag}")
@@ -195,39 +167,6 @@ class InputDialogONECLICK(QDialog):
         print(
             f"✅ quieto.sto and movimiento.sto saved to {self.output_directory}")
 
-    def run_calibrate(self):
-        quieto_path = os.path.join(self.output_directory, "quieto.sto")
-        self.output_model_path = os.path.join(
-            self.output_directory, "modelo_calibrado.osim")
-        params = {
-            "model_path": self.model_name_path,
-            "orientation_path": quieto_path,
-            "output_model_path": self.output_model_path,
-            "rotations": ["-90", "0", "0"],
-            "placement": {
-                "name": "torso_imu",
-                "axis": "z"
-            }
-        }
-        print("⚙️ Starting calibration worker")
-        self.progressBarIK.setValue(10)  # Added progress bar update
-        self.btnEjecutar.setEnabled(False)
-        self.thread_worker = Worker(lambda: opensense_calibrate_model(params))
-        self.prnt_thrdpl.start(self.thread_worker)
-        self.thread_worker.signals.result.connect(self.calibration_done)
-
-    def calibration_done(self, model):
-        print("📶 calibration_done triggered")
-        if not model:
-            QMessageBox.critical(self, "Error", "Error en calibración.")
-            self.btnEjecutar.setEnabled(True)
-            return
-
-        model.printToXML(self.output_model_path)
-        print(f"✅ Saved calibrated model: {self.output_model_path}")
-        self.progressBarIK.setValue(60)
-        self.runIK()  # Added progress bar update
-
     def runIK(self):
         print("▶️ Ejecutar IK (subprocess method)")
 
@@ -282,6 +221,78 @@ class InputDialogONECLICK(QDialog):
             QMessageBox.critical(
                 self, "Error IK", f"❌ Error lanzando subprocess:\n{e}")
             self.btnEjecutar.setEnabled(True)
+
+    def run_one_click(self):
+        print("▶️ run_one_click triggered")
+
+        if self.checkStillFromMain.isChecked():
+            if not all([self.input_move_directory, self.output_directory, self.model_name_path]):
+                QMessageBox.critical(
+                    self, "Error", "Faltan campos requeridos.")
+                return
+        else:
+            if not all([self.input_still_directory, self.input_move_directory, self.output_directory, self.model_name_path]):
+                QMessageBox.critical(
+                    self, "Error", "Faltan campos requeridos.")
+                return
+
+        try:
+            if self.checkStillFromMain.isChecked():
+                print(
+                    "🔄 Checkbox is CHECKED: generating quieto.sto and movimiento.sto from movement directory (5s split)")
+                self.create_quieto_and_movimiento_from_movement_csvs()
+            else:
+                print(
+                    "🔄 Checkbox is NOT checked: creating quieto.sto and movimiento.sto from separate directories")
+                self.create_sto("quieto", self.input_still_directory)
+                self.create_sto("movimiento", self.input_move_directory)
+
+            self.run_calibrate()
+
+        except Exception as e:
+            print(f"❌ Error en run_one_click: {e}")
+            QMessageBox.critical(self, "Error", str(e))
+
+    def run_calibrate(self):
+        quieto_path = os.path.join(self.output_directory, "quieto.sto")
+        self.output_model_path = os.path.join(
+            self.output_directory, "modelo_calibrado.osim")
+        params = {
+            "model_path": self.model_name_path,
+            "orientation_path": quieto_path,
+            "output_model_path": self.output_model_path,
+            "rotations": ["-90", "0", "0"],
+            "placement": {
+                "name": "torso_imu",
+                "axis": "z"
+            }
+        }
+        print("⚙️ Starting calibration worker")
+        self.progressBarIK.setValue(10)  # Added progress bar update
+        self.btnEjecutar.setEnabled(False)
+        self.thread_worker = Worker(lambda: opensense_calibrate_model(params))
+        self.prnt_thrdpl.start(self.thread_worker)
+        self.thread_worker.signals.result.connect(self.calibration_done)
+
+    def select_directory(self, tag):
+        path = QFileDialog.getExistingDirectory(
+            self, "Seleccionar directorio", "./datos/ejemplos/")
+        if tag == "still":
+            self.lineQuietDir.setText(path)
+            self.input_still_directory = path
+        elif tag == "move":
+            self.lineMoveDir.setText(path)
+            self.input_move_directory = path
+        elif tag == "output":
+            self.lineSalida.setText(path)
+            self.output_directory = path
+
+    def select_model_file(self):
+        path, _ = QFileDialog.getOpenFileName(
+            self, "Seleccionar modelo .osim", "./datos/ejemplos/", "OpenSim (*.osim)")
+        if path:
+            self.model_name_path = path
+            self.lineModeloEntrada.setText(path)
 
     def monitor_tracking_output(self):
         """
@@ -357,36 +368,6 @@ class InputDialogONECLICK(QDialog):
         QMessageBox.critical(
             self, "Error IK", f"❌ Error durante IK:\n\n{exception}")
 
-    # def tracking_error(self, exception):
-    #     print(f"🟥 Error durante IK: {exception}")
-    #     self.progressBarIK.setValue(0)
-    #     QMessageBox.critical(
-    #         self, "Error IK", f"❌ Error durante IK:\n\n{exception}")
-    #     self.btnEjecutar.setEnabled(True)
-
-    def closeEvent(self, event):
-        try:
-            if hasattr(self, "tracking_process") and self.tracking_process and self.tracking_process.poll() is None:
-                reply = QMessageBox.question(
-                    self,
-                    "Cancelar orientación IK",
-                    "La orientación IK todavía se está ejecutando.\n¿Quieres cancelar el proceso?",
-                    QMessageBox.Yes | QMessageBox.No,
-                    QMessageBox.No
-                )
-                if reply == QMessageBox.Yes:
-                    print("🛑 Closing dialog: terminating IK subprocess...")
-                    self.cancel_requested = True  # Flag to suppress error popup
-                    self.tracking_process.terminate()
-                    self.tracking_process.wait(timeout=5)
-                    event.accept()
-                else:
-                    event.ignore()
-                    return
-        except Exception as e:
-            print(f"⚠️ Error trying to terminate subprocess: {e}")
-        event.accept()
-
     def toggle_still_fields(self, checked):
 
         enabled = not checked
@@ -408,12 +389,3 @@ class InputDialogONECLICK(QDialog):
         self.lineQuietDir.update()
         self.label_lineQuietDir.update()
         self.button_still_dir.update()
-
-        # self.lineQuietDir.setEnabled(not checked)
-        # self.label_lineQuietDir.setEnabled(not checked)
-        # self.button_still_dir.setEnabled(not checked)
-
-        # # 🆕 Force repaint to avoid "hover glitch"
-        # self.lineQuietDir.repaint()
-        # self.label_lineQuietDir.repaint()
-        # self.button_still_dir.repaint()

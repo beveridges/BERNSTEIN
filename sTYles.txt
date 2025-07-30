@@ -1,0 +1,83 @@
+ONE_CLICK_BUTTON_STYLE = """
+                        QPushButton {
+                        border: 1px solid #E5E4E2;
+                        background-image : url(./resources/images/one_clic_arm_large.png);
+                        # background-position: center;
+                        background-repeat: no-repeat;
+                        background-color: white;
+                        }
+                        QPushButton:hover {
+                        background-color: #e0eef9;
+                        border:1px solid #808080;
+                        background-color: white;
+                        }
+                        QPushButton:pressed{
+                        background-color: white;
+                        border:1px solid #0078d4;
+                            }
+                        """
+
+GLOBAL_BUTTON_STYLE = """
+                        QPushButton {
+                        border: 1px solid black;
+                         font-size:12px;
+                        font-family:Helvetica;
+                        }
+                        QPushButton:hover {
+                        background-color: #e0eef9;
+                        border:1px solid #0078d4;
+                        }
+                        QPushButton:pressed{
+                        background-color: #cce4f7;
+                        border:1px solid #0078d4;
+                            }
+                        MyQPushButton:disabled {
+                            background-color: black;
+                            }
+                        """
+# border-image : url(./artwork/icons/reset_g.png);
+GLOBAL_RESET_BUTTON_STYLE = """
+                        QPushButton {
+                        border: 1px solid black;
+                        border-image : url(./resources/images/reset_g.png);
+                        background-position: center;
+                        background-repeat: no-repeat;
+                        }
+                        QPushButton:hover {
+                        background-color: #e0eef9;
+                        border:1px solid #0078d4;
+                        }
+                        QPushButton:pressed{
+                        background-color: #cce4f7;
+                        border:1px solid #0078d4;
+                            }
+                        """
+# border-image : url(./artwork/icons/reset_g_disabled.png);
+GLOBAL_RESET_BUTTON_STYLE_DISABLED = """
+                        QPushButton {
+                        border: 1px solid black;
+                        border-image : url(./resources/images/reset_g_disabled.png);
+                        background-position: center;
+                        background-repeat: no-repeat;
+                        }
+                        """
+
+# border-image : url(./artwork/icons/folder.png);
+GLOBAL_BUTTON_DIRECTORY_STYLE = """
+                        QPushButton {
+                        border: 1px solid black;
+                        border-image : url(./resources/images/folder.png);
+                        padding:0;
+                        margin:0;
+                        border:none;
+                        }
+                        QPushButton:hover {
+                        background-color: #e0eef9;
+                        border:none;
+                        }
+                        QPushButton:pressed{
+                        QPushButton:pressed{
+                        background-color: #cce4f7;
+                        border:none;
+                            }
+                        """

@@ -41,6 +41,6 @@ class AboutDialog(QDialog):
             self.buildNumberLabel.setText(
                 f"Número de compilación: {BUILDNUMBER}")
             self.gitNumberLabel.setText(f"Control de versiones: {GITREVHEAD}")
-            self.empresaLabel.setText("Beveridge Industries")
+            self.empresaLabel.setText("Beveridge Industries ⚙️")
         except Exception as e:
             print(f"⚠️ Could not set version info: {e}")
