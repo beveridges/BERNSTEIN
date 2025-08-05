@@ -198,7 +198,7 @@
             </font>
            </property>
            <property name="currentIndex">
-            <number>0</number>
+            <number>1</number>
            </property>
            <widget class="QWidget" name="_GRAF_">
             <property name="font">
@@ -484,13 +484,13 @@
              </item>
             </layout>
            </widget>
-           <widget class="QWidget" name="tab_2">
+           <widget class="QWidget" name="TAB">
             <attribute name="title">
              <string>Anotaciones graficando</string>
             </attribute>
             <layout class="QGridLayout" name="gridLayout_2">
              <item row="0" column="0">
-              <layout class="QHBoxLayout" name="horizontalLayout_23">
+              <layout class="QHBoxLayout" name="HL_mostrar_flechas">
                <property name="sizeConstraint">
                 <enum>QLayout::SetDefaultConstraint</enum>
                </property>
@@ -498,7 +498,7 @@
                 <number>2</number>
                </property>
                <item>
-                <widget class="QLabel" name="label">
+                <widget class="QLabel" name="lbl_mostrar_flecha">
                  <property name="font">
                   <font>
                    <family>Helvetica</family>
@@ -530,7 +530,7 @@
                 </widget>
                </item>
                <item>
-                <spacer name="horizontalSpacer">
+                <spacer name="hs_mostrar_flecha">
                  <property name="orientation">
                   <enum>Qt::Horizontal</enum>
                  </property>
@@ -578,7 +578,7 @@
               </layout>
              </item>
              <item row="3" column="0" colspan="2">
-              <layout class="QHBoxLayout" name="horizontalLayout_3">
+              <layout class="QHBoxLayout" name="HL_tamano_de_texto_flecha_arriba">
                <item>
                 <widget class="QLabel" name="lbl_text_size_top_arrow">
                  <property name="font">
@@ -617,7 +617,7 @@
               </layout>
              </item>
              <item row="4" column="0" colspan="2">
-              <layout class="QVBoxLayout" name="verticalLayout_2">
+              <layout class="QVBoxLayout" name="VL__posicion_de_ls_flecha_arriba">
                <item>
                 <widget class="QLabel" name="lbl_posicion_de_la_flecha">
                  <property name="font">
@@ -632,7 +632,7 @@
                 </widget>
                </item>
                <item>
-                <layout class="QHBoxLayout" name="horizontalLayout">
+                <layout class="QHBoxLayout" name="HL_posicio_de_flecha_arriba">
                  <item>
                   <spacer name="horizontalSpacer_2">
                    <property name="orientation">
@@ -747,7 +747,7 @@
               </layout>
              </item>
              <item row="5" column="0" colspan="2">
-              <layout class="QHBoxLayout" name="horizontalLayout_6">
+              <layout class="QHBoxLayout" name="HL_largo_de_linea_flech_arriba">
                <item>
                 <widget class="QLabel" name="lbl_large_de_line_arriba">
                  <property name="font">
@@ -787,7 +787,7 @@
               </spacer>
              </item>
              <item row="7" column="0" colspan="2">
-              <layout class="QHBoxLayout" name="horizontalLayout_28">
+              <layout class="QHBoxLayout" name="HL_texto_de_flecha_abajo">
                <item>
                 <widget class="QLabel" name="lbl_texto_de_flecha_abajo">
                  <property name="font">
@@ -817,7 +817,7 @@
               </layout>
              </item>
              <item row="8" column="0" colspan="2">
-              <layout class="QHBoxLayout" name="horizontalLayout_4">
+              <layout class="QHBoxLayout" name="HL_Tamano_de_texto_flecha_abajo">
                <item>
                 <widget class="QLabel" name="lbl_text_size_bottom_arrow">
                  <property name="font">
@@ -1754,7 +1754,7 @@
 </string>
         </property>
         <property name="currentIndex">
-         <number>1</number>
+         <number>0</number>
         </property>
         <property name="iconSize">
          <size>
@@ -1794,7 +1794,7 @@ background-repeat: no-repeat;
             </property>
             <layout class="QGridLayout" name="gridLayout_3">
              <item row="0" column="0">
-              <widget class="QLabel" name="placeholder_image">
+              <widget class="QLabel" name="lbl_background">
                <property name="text">
                 <string/>
                </property>
@@ -1889,7 +1889,7 @@ QPushButton:pressed {
             <item row="5" column="0">
              <layout class="QHBoxLayout" name="horizontalLayout_9">
               <item>
-               <spacer name="horizontalSpacer_4">
+               <spacer name="HS_media_buttona_left">
                 <property name="orientation">
                  <enum>Qt::Horizontal</enum>
                 </property>
@@ -1998,7 +1998,7 @@ QPushButton#pushButtonRecord:hover {
                </widget>
               </item>
               <item>
-               <spacer name="horizontalSpacer_5">
+               <spacer name="HS_media_buttona_right">
                 <property name="orientation">
                  <enum>Qt::Horizontal</enum>
                 </property>
@@ -2143,7 +2143,7 @@ QPushButton#pushButtonRecord:hover {
                    </font>
                   </property>
                   <property name="text">
-                   <string/>
+                   <string>Activar cámara</string>
                   </property>
                  </widget>
                 </item>
@@ -2229,7 +2229,7 @@ QPushButton#pushButtonRecord:hover {
              </layout>
             </item>
             <item row="3" column="0">
-             <spacer name="verticalSpacer_6">
+             <spacer name="VS_media_buttons">
               <property name="orientation">
                <enum>Qt::Vertical</enum>
               </property>
@@ -2278,7 +2278,7 @@ QPushButton#pushButtonRecord:hover {
         </property>
         <layout class="QGridLayout" name="gridLayout_10">
          <item row="0" column="0">
-          <widget class="QGroupBox" name="un_clic">
+          <widget class="QGroupBox" name="acceso_rapido">
            <property name="minimumSize">
             <size>
              <width>0</width>

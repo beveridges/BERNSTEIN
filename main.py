@@ -224,7 +224,7 @@ def scan_webcams():
     pythoncom.CoInitialize()
     graph = FilterGraph()
     devices = graph.get_input_devices()
-    print("🔍 Scanning for video devices...\n")
+    # print("🔍 Scanning for video devices...\n")
     for idx, name in enumerate(devices):
         status = "Ready" if test_device(idx) else "❌ Not accessible"
     pythoncom.CoUninitialize()
@@ -253,7 +253,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
             super(ApplicationWindow, self).__init__()
             self.splash = splash
 
-            # Load the UI
+            # Load the UI6
             self.ui_initializer = gui.setup(self, None)
 
             # Now the UI is loaded, widgets like form_btm_graph exist
@@ -263,8 +263,8 @@ class ApplicationWindow(QtWidgets.QMainWindow):
 
             if self.form_btm_graph is None:
                 print("❌ form_btm_graph not found!")
-            if self.placeholder_image is None:
-                print("❌ placeholder_image not found!")
+            # if self.placeholder_image is None:
+            #     print("❌ placeholder_image not found!")
 
             # Instantiate PlotController once
             self.plot_controller = PlotController(
@@ -388,8 +388,13 @@ class ApplicationWindow(QtWidgets.QMainWindow):
             self.is_recording = False
             self.camera_ready = False
 
+            self.camera = None  # ✅ Prevent AttributeError
+
+            # self.btn_desactivar_la_camera.clicked.connect(
+            #     self.on_camera_deactivate_clicked)
+
             self.btn_desactivar_la_camera.clicked.connect(
-                self.on_camera_deactivate_clicked)
+                self.toggle_camera)
 
             webcam_deactivated_icon_path = resource_path(
                 "icons", "camera_deactivated.png")
@@ -432,9 +437,10 @@ class ApplicationWindow(QtWidgets.QMainWindow):
             dialog.exec()
 
         def label_webcam_clicked(self, event):
-            if hasattr(self, "webcam_started") and self.webcam_started:
+            if self.camera and self.camera.running:
+                print("[INFO] Camera already running.")
                 return
-            self.webcam_started = True
+
             self.camera_ready = True
             self.pushButtonRecord.setEnabled(True)
             self.pushButtonStop.setEnabled(False)
@@ -442,28 +448,71 @@ class ApplicationWindow(QtWidgets.QMainWindow):
 
             # Use default webcam index (e.g., 0) if nothing selected
             default_index = 0
-            # selected_index = self.comboBoxCameraDevices.currentData()
             selected_index = self.comboBoxCameraDevices.currentData()
             if selected_index is None:
                 selected_index = default_index
                 print(f"Using default camera index: {default_index}")
 
-            # Read frequency preference (if needed later for capture config)
+            # Read frequency preference
             freq = self.prefs.get(
                 "General", "frecuencia_de_imagen_pref", fallback="24")
             print(f" Starting webcam with frame rate: {freq} fps")
 
-            # Start webcam with selected index
+            # Start webcam
             self.camera = Camera(cam_num=selected_index)
             self.camera.image_data.connect(self.update_video_frame)
             self.camera.start()
-            self.update_camera_toggle_button_text()
 
-            webcam_activated_icon_path = resource_path(
-                "icons", "camera.png")
-            tab_index = self.tabWidgetRight.indexOf(self.tabWebcam)
-            self.tabWidgetRight.setTabIcon(
-                tab_index, QIcon(webcam_activated_icon_path))
+            # ✅ Only set if it actually started
+            if self.camera.running:
+                self.webcam_started = True
+                self.update_camera_toggle_button_text()
+
+                webcam_activated_icon_path = resource_path(
+                    "icons", "camera.png")
+                tab_index = self.tabWidgetRight.indexOf(self.tabWebcam)
+                self.tabWidgetRight.setTabIcon(
+                    tab_index, QIcon(webcam_activated_icon_path))
+            else:
+                print("[ERROR] Camera failed to start.")
+                self.camera = None
+
+        # def label_webcam_clicked(self, event):
+        #     # if hasattr(self, "webcam_started") and self.webcam_started:
+        #     #     return
+
+        #     if self.webcam_started:
+        #         return
+        #     self.webcam_started = True
+        #     self.camera_ready = True
+        #     self.pushButtonRecord.setEnabled(True)
+        #     self.pushButtonStop.setEnabled(False)
+        #     self.is_recording = False
+
+        #     # Use default webcam index (e.g., 0) if nothing selected
+        #     default_index = 0
+        #     # selected_index = self.comboBoxCameraDevices.currentData()
+        #     selected_index = self.comboBoxCameraDevices.currentData()
+        #     if selected_index is None:
+        #         selected_index = default_index
+        #         print(f"Using default camera index: {default_index}")
+
+        #     # Read frequency preference (if needed later for capture config)
+        #     freq = self.prefs.get(
+        #         "General", "frecuencia_de_imagen_pref", fallback="24")
+        #     print(f" Starting webcam with frame rate: {freq} fps")
+
+        #     # Start webcam with selected index
+        #     self.camera = Camera(cam_num=selected_index)
+        #     self.camera.image_data.connect(self.update_video_frame)
+        #     self.camera.start()
+        #     self.update_camera_toggle_button_text()
+
+        #     webcam_activated_icon_path = resource_path(
+        #         "icons", "camera.png")
+        #     tab_index = self.tabWidgetRight.indexOf(self.tabWebcam)
+        #     self.tabWidgetRight.setTabIcon(
+        #         tab_index, QIcon(webcam_activated_icon_path))
 
             # Set the FPS if your Camera class supports it
             # self.camera.set_fps(int(freq))  # only if supported
@@ -495,6 +544,12 @@ class ApplicationWindow(QtWidgets.QMainWindow):
             self.pushButtonStop.setEnabled(False)
 
             print("[INFO] Camera deactivated.")
+
+            webcam_deactivated_icon_path = resource_path(
+                "icons", "camera_deactivated.png")
+            tab_index = self.tabWidgetRight.indexOf(self.tabWebcam)
+            self.tabWidgetRight.setTabIcon(
+                tab_index, QIcon(webcam_deactivated_icon_path))
 
         def on_devices_enumerated(self, device_list):
             self.comboBoxCameraDevices.clear()
@@ -538,10 +593,13 @@ class ApplicationWindow(QtWidgets.QMainWindow):
             self.pushButtonRecord.setEnabled(False)
             self.pushButtonStop.setEnabled(True)
 
-            self.labelWebcamFeed.setPixmap(
-                QPixmap(base_path('resources/icons',
-                        'icn_dot_circle_red-01.png'))
-            )
+            self.pushButtonRecord.setIcon(
+                QIcon(base_path('resources/icons', 'icn_dot_circle_red-01.png')))
+
+            # self.labelWebcamFeed.setPixmap(
+            #     QPixmap(base_path('resources/icons',
+            #             'icn_dot_circle_red-01.png'))
+            # )
 
         def on_stop_button_clicked(self):
             if not self.is_recording or not hasattr(self, "camera") or not self.webcam_started:
@@ -554,6 +612,9 @@ class ApplicationWindow(QtWidgets.QMainWindow):
 
             self.pushButtonRecord.setEnabled(True)
             self.pushButtonRecord.setChecked(False)
+            self.pushButtonRecord.setIcon(QIcon(base_path(
+                'resources/icons', 'icn_dot_circle.png')))  #
+
             self.pushButtonStop.setEnabled(False)
             self.labelWebcamFeed.setPixmap(QPixmap())  # or a default image
 
@@ -568,35 +629,6 @@ class ApplicationWindow(QtWidgets.QMainWindow):
                 <p><code>{self.full_path}</code></p>
             """)
             msg.exec_()
-
-        # def on_stop_button_clicked(self):
-        #     if not hasattr(self, "camera") or not self.webcam_started:
-        #         return
-
-        #     # Stop recording
-        #     self.camera.stop_recording()
-
-        #     # Stop timer and reset label
-        #     self.update_timer.stop()
-        #     self.labelElapsedTime.setText("00:00:00")
-
-        #     # Reset UI buttons
-        #     self.pushButtonRecord.setEnabled(True)
-        #     self.pushButtonRecord.setChecked(False)
-        #     self.pushButtonStop.setEnabled(False)
-
-        #     # self.labelWebcamFeed.setPixmap(QPixmap())
-
-        #     # Show confirmation dialog
-        #     msg = QtWidgets.QMessageBox(self)
-        #     msg.setWindowTitle("Vídeo guardado")
-        #     msg.setIcon(QtWidgets.QMessageBox.Information)
-        #     msg.setTextFormat(QtCore.Qt.RichText)
-        #     msg.setText(f"""
-        #         <p><b>🎬 Vídeo guardado exitosamente en:</b></p>
-        #         <p><code>{self.full_path}</code></p>
-        #     """)
-        #     msg.exec_()
 
         def on_tab_changed(self, index):
             pass
@@ -660,6 +692,24 @@ class ApplicationWindow(QtWidgets.QMainWindow):
             dialog.setWindowTitle(
                 "EXCEL procesador de expresiones [experimental]")
             dialog.exec_()
+
+        def toggle_camera(self):
+            if hasattr(self, 'camera') and self.camera and self.camera.running:
+                print("[INFO] Deactivating camera...")
+                self.camera.stop()
+                self.camera = None
+                self.webcam_started = False
+                self.update_camera_toggle_button_text()
+
+                webcam_deactivated_icon_path = resource_path(
+                    "icons", "camera_deactivated.png")
+                tab_index = self.tabWidgetRight.indexOf(self.tabWebcam)
+                self.tabWidgetRight.setTabIcon(
+                    tab_index, QIcon(webcam_deactivated_icon_path))
+                print("[INFO] Camera deactivated.")
+            else:
+                print("[INFO] Attempting to activate camera...")
+                self.label_webcam_clicked(None)
 
         def update_camera_toggle_button_text(self):
             if self.camera and self.camera.running:
@@ -1281,6 +1331,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
             # self.ui.btn_reset_arriba.setStyleSheet(GLOBAL_RESET_BUTTON_STYLE)
             # self.ui.btn_reset_abajo.setStyleSheet(
             #     GLOBAL_RESET_BUTTON_STYLE_DISABLED)
+
 
         def update_medio_top_state(self):
             if self.cbx_MEDIO.isChecked():

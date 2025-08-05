@@ -19,109 +19,6 @@
    <string>Nueva medición</string>
   </property>
   <layout class="QGridLayout" name="gridLayout">
-   <item row="7" column="0" colspan="2">
-    <layout class="QHBoxLayout" name="layoutGuardarCerrar">
-     <item>
-      <widget class="QPushButton" name="btnGuardarPrueba">
-       <property name="font">
-        <font>
-         <pointsize>12</pointsize>
-        </font>
-       </property>
-       <property name="text">
-        <string>Guardar</string>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QPushButton" name="btnCerrarPrueba">
-       <property name="text">
-        <string> Cerrar</string>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QPushButton" name="btnCancelar">
-       <property name="font">
-        <font>
-         <pointsize>12</pointsize>
-        </font>
-       </property>
-       <property name="text">
-        <string>Cancelar</string>
-       </property>
-      </widget>
-     </item>
-    </layout>
-   </item>
-   <item row="5" column="0" colspan="2">
-    <layout class="QVBoxLayout" name="layoutUploadGroup">
-     <item>
-      <layout class="QHBoxLayout" name="horizontalLayout">
-       <item>
-        <widget class="QTableWidget" name="tableUploadedFiles">
-         <property name="editTriggers">
-          <set>QAbstractItemView::NoEditTriggers</set>
-         </property>
-         <property name="showGrid">
-          <bool>true</bool>
-         </property>
-         <property name="columnCount">
-          <number>1</number>
-         </property>
-         <attribute name="horizontalHeaderDefaultSectionSize">
-          <number>200</number>
-         </attribute>
-         <column>
-          <property name="text">
-           <string>Archivo</string>
-          </property>
-          <property name="font">
-           <font>
-            <pointsize>12</pointsize>
-           </font>
-          </property>
-         </column>
-        </widget>
-       </item>
-      </layout>
-     </item>
-     <item>
-      <widget class="QPushButton" name="btnUpload">
-       <property name="font">
-        <font>
-         <pointsize>12</pointsize>
-        </font>
-       </property>
-       <property name="text">
-        <string>Subir datos</string>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QPushButton" name="pushBorradatos">
-       <property name="text">
-        <string>Borrar datos</string>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QCheckBox" name="checkSinArchivo">
-       <property name="font">
-        <font>
-         <pointsize>12</pointsize>
-        </font>
-       </property>
-       <property name="text">
-        <string>No hay datos para subir</string>
-       </property>
-       <property name="checked">
-        <bool>true</bool>
-       </property>
-      </widget>
-     </item>
-    </layout>
-   </item>
    <item row="1" column="0" colspan="2">
     <widget class="QGroupBox" name="grouBoxEntidadContrante">
      <property name="title">
@@ -285,10 +182,13 @@
        <layout class="QHBoxLayout" name="layoutEntidadBotones">
         <item>
          <widget class="QPushButton" name="pushButtonCrear">
+          <property name="enabled">
+           <bool>false</bool>
+          </property>
           <property name="font">
            <font>
             <pointsize>12</pointsize>
-            <strikeout>true</strikeout>
+            <strikeout>false</strikeout>
            </font>
           </property>
           <property name="text">
@@ -322,7 +222,64 @@
      </layout>
     </widget>
    </item>
-   <item row="8" column="0" colspan="2">
+   <item row="5" column="0" colspan="2">
+    <layout class="QVBoxLayout" name="layoutUploadGroup">
+     <item>
+      <layout class="QHBoxLayout" name="horizontalLayout">
+       <item>
+        <widget class="QTableWidget" name="tableUploadedFiles">
+         <property name="editTriggers">
+          <set>QAbstractItemView::NoEditTriggers</set>
+         </property>
+         <property name="showGrid">
+          <bool>true</bool>
+         </property>
+         <property name="columnCount">
+          <number>1</number>
+         </property>
+         <attribute name="horizontalHeaderDefaultSectionSize">
+          <number>200</number>
+         </attribute>
+         <column>
+          <property name="text">
+           <string>Archivo</string>
+          </property>
+          <property name="font">
+           <font>
+            <pointsize>12</pointsize>
+           </font>
+          </property>
+         </column>
+        </widget>
+       </item>
+      </layout>
+     </item>
+     <item>
+      <layout class="QHBoxLayout" name="HL_subir_borrar_upload">
+       <item>
+        <widget class="QPushButton" name="pushBorradatos">
+         <property name="text">
+          <string>Borrar datos</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="btnUpload">
+         <property name="font">
+          <font>
+           <pointsize>12</pointsize>
+          </font>
+         </property>
+         <property name="text">
+          <string>Subir datos</string>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </item>
+    </layout>
+   </item>
+   <item row="9" column="0" colspan="2">
     <widget class="QDialogButtonBox" name="buttonBox">
      <property name="font">
       <font>
@@ -333,6 +290,41 @@
       <set>QDialogButtonBox::NoButton</set>
      </property>
     </widget>
+   </item>
+   <item row="8" column="0" colspan="2">
+    <layout class="QHBoxLayout" name="layoutGuardarCerrar">
+     <item>
+      <widget class="QPushButton" name="btnGuardarPrueba">
+       <property name="font">
+        <font>
+         <pointsize>12</pointsize>
+        </font>
+       </property>
+       <property name="text">
+        <string>Guardar</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="btnCerrarPrueba">
+       <property name="text">
+        <string> Cerrar</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="btnCancelar">
+       <property name="font">
+        <font>
+         <pointsize>12</pointsize>
+        </font>
+       </property>
+       <property name="text">
+        <string>Cancelar</string>
+       </property>
+      </widget>
+     </item>
+    </layout>
    </item>
    <item row="0" column="0" colspan="2">
     <widget class="QGroupBox" name="groupBox">
@@ -429,6 +421,16 @@
      </layout>
     </widget>
    </item>
+   <item row="7" column="0" colspan="2">
+    <widget class="QPushButton" name="pushButton">
+     <property name="enabled">
+      <bool>false</bool>
+     </property>
+     <property name="text">
+      <string>Subir informe a BMCloud</string>
+     </property>
+    </widget>
+   </item>
   </layout>
  </widget>
  <tabstops>
@@ -450,14 +452,11 @@
   <tabstop>pushButtonGuardarCambios</tabstop>
   <tabstop>pushButtonEditar</tabstop>
   <tabstop>pushButtonBorrar</tabstop>
-  <tabstop>btnUpload</tabstop>
-  <tabstop>pushBorradatos</tabstop>
   <tabstop>btnGuardarPrueba</tabstop>
   <tabstop>btnCerrarPrueba</tabstop>
   <tabstop>btnCancelar</tabstop>
   <tabstop>comboEntidadID</tabstop>
   <tabstop>tableUploadedFiles</tabstop>
-  <tabstop>checkSinArchivo</tabstop>
  </tabstops>
  <resources/>
  <connections/>

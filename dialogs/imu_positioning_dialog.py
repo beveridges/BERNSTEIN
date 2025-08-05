@@ -2,6 +2,7 @@ import os
 import logging
 from PyQt5.QtWidgets import QDialog, QFileDialog, QMessageBox
 from PyQt5 import uic
+from PyQt5.QtCore import QSize
 from PyQt5.QtGui import QIcon
 import pandas as pd
 
@@ -39,7 +40,14 @@ class ImuPositioningDialog(QDialog):
 
         # Connect buttons
         self.pushButtonModel.clicked.connect(self.browse_model)
+        self.pushButtonModel.setIcon(
+            QIcon(base_path('resources/icons', 'folder.png')))
         self.pushButtonOrientation.clicked.connect(self.browse_pose)
+        self.pushButtonOrientation.setIcon(
+            QIcon(base_path('resources/icons', 'folder.png')))
+        self.pushButtonModel.setIconSize(QSize(24, 24))
+        self.pushButtonOrientation.setIconSize(QSize(24, 24))
+
         self.btnRunAndSave.clicked.connect(self.run_and_save)
         self.btnClose.clicked.connect(self.close)
 

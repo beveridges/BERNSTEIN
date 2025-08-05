@@ -15,13 +15,11 @@ import pandas as pd
 from PyQt5 import QtCore
 from PyQt5.QtCore import QSignalBlocker
 from PyQt5.QtWidgets import QFileDialog, QMessageBox, QVBoxLayout
-print("✅ plot_controller.py loaded")
 
 
 class PlotController:
     def __init__(self, parent=None, container=None, main_window=None):
 
-        print("🟡 PlotController instantiated")
         self.parent = parent
         self.main_window = main_window
         # self.mw = main_window
@@ -146,9 +144,11 @@ class PlotController:
 
         self.mw.btn_reset_arriba.clicked.connect(self.reset_rdaa_defaults)
 
-        # mw.tgl_arriba_rDa.toggled.connect(self.handle_toggle_rdaa_band)
+        self.mw.tgl_arriba_rDa.toggled.connect(self.toggle_upper_overlay)
+        self.mw.tgl_arriba_rDa.toggled.connect(self.toggle_lower_overlay)
 
-        mw.tgl_arriba_rDa.toggled.connect(self.toggle_upper_overlay)
+        self.mw.tgl_abajo_rDa.toggled.connect(
+            self.rango_de_articulacion_abajo_limite)
 
         # ▼ Custom Buttons
         mw.btn_one_button.clicked.connect(mw.one_button_click)
@@ -202,87 +202,6 @@ class PlotController:
                 self.top_arrow = None  # Prevent reuse
 
         self.canvas.draw()
-
-    # def arrow_top_visibility(self):
-    #     if self.mw.cbx_show_flecha.isChecked():
-    #         self.top_arrow = self.ax.annotate(
-    #             self.mw.led_flecha_arriba.text(),
-    #             xy=(self.mw.dsb_x_pos_arrow_top.value(),
-    #                 self.mw.dsb_y_pos_arrow_top.value()),
-    #             xycoords='axes fraction',
-    #             xytext=(self.mw.dsb_x_pos_arrow_top.value(),
-    #                     self.mw.dsb_length_arrow_top.value()),
-    #             textcoords='axes fraction',
-    #             fontsize=self.mw.spb_size_top_arrow_text.value(),
-    #             arrowprops=dict(facecolor='black', shrink=0.05),
-    #             horizontalalignment='left',
-    #             verticalalignment='top'
-    #         )
-
-    #         len_line = round(
-    #             self.mw.dsb_y_pos_arrow_top.value() - self.mw.dsb_length_arrow_top.value(), 2)
-    #         self.mw.led_arrow_size_top.setText(str(len_line))
-    #     else:
-    #         if hasattr(self, "top_arrow") and self.top_arrow:
-    #             self.top_arrow.remove()
-    #             self.top_arrow = None
-
-    #     self.canvas.draw()
-
-    # def arrow_top_visibility(self):
-    #     if self.mw.cbx_show_flecha.isChecked():
-    #         self.top_arrow = self.ax.annotate(
-    #             self.mw.led_flecha_arriba.text(),
-    #             xy=(
-    #                 self.mw.dsb_x_pos_arrow_top.value(),
-    #                 self.mw.dsb_y_pos_arrow_top.value()
-    #             ),
-    #             xycoords='axes fraction',
-    #             xytext=(
-    #                 self.mw.dsb_x_pos_arrow_top.value(),
-    #                 self.mw.dsb_length_arrow_top.value()
-    #             ),
-    #             textcoords='axes fraction',
-    #             fontsize=self.mw.spb_size_top_arrow_text.value(),
-    #             arrowprops=dict(facecolor='black', shrink=0.05),
-    #             horizontalalignment='left',
-    #             verticalalignment='top'
-    #         )
-
-    #         len_line = round(
-    #             self.mw.dsb_y_pos_arrow_top.value() - self.mw.dsb_length_arrow_top.value(),
-    #             2
-    #         )
-    #         self.mw.led_arrow_size_top.setText(str(len_line))
-    #     else:
-    #         if hasattr(self, "top_arrow") and self.top_arrow:
-    #             self.top_arrow.remove()
-    #             self.top_arrow = None  # Prevent reuse
-
-    #     self.canvas.setVisible(True)
-    #     self.toolbar.setVisible(True)
-    #     self.canvas.draw()
-
-    # def arrow_bottom_visibility(self):
-    #     if self.mw.cbx_show_flecha.isChecked():
-    #         self.bottom_arrow = self.ax.annotate(
-    #             self.mw.led_flecha_abajo.text(),
-    #             xy=(self.mw.dsb_x_pos_arrow_bottom.value(),
-    #                 self.mw.dsb_y_pos_arrow_bottom.value()),
-    #             xycoords='axes fraction',
-    #             xytext=(self.mw.dsb_x_pos_arrow_bottom.value(),
-    #                     self.mw.dsb_length_arrow_bottom.value()),
-    #             textcoords='axes fraction',
-    #             fontsize=self.mw.spb_size_bottom_arrow_text.value(),
-    #             arrowprops=dict(facecolor='black', shrink=0.05),
-    #             horizontalalignment='left',
-    #             verticalalignment='top'
-    #         )
-    #     else:
-    #         if hasattr(self, "bottom_arrow") and self.bottom_arrow:
-    #             self.bottom_arrow.remove()
-
-    #     self.canvas.draw()
 
     def bottom_arrow_size_change(self):
         if self.bottom_arrow and self.bottom_arrow.figure:
@@ -454,7 +373,7 @@ class PlotController:
             color='r',
             linewidth=1.5,
             linestyle='-',
-            zorder=10
+            zorder=0
         )
         # red_line.set_gid(f"{overlay_name}_range_middle")  # 🟢 Set GID
         red_line.set_gid(f"overlay_{overlay_name}_middle")
@@ -468,7 +387,7 @@ class PlotController:
             facecolor='#ffa836',
             alpha=0.5,
             linewidth=0,
-            zorder=5
+            zorder=0
         )
         # upper_patch.set_gid(f"{overlay_name}_range_upper")  # 🟢 Set GID
         upper_patch.set_gid(f"overlay_{overlay_name}_upper")
@@ -481,7 +400,7 @@ class PlotController:
             facecolor='#ffe060',
             alpha=0.5,
             linewidth=0,
-            zorder=5
+            zorder=0
         )
         # lower_patch.set_gid(f"{overlay_name}_range_lower")  # 🟢 Set GID
         lower_patch.set_gid(f"overlay_{overlay_name}_lower")
@@ -509,7 +428,7 @@ class PlotController:
             facecolor='#ffa836',
             alpha=0.5,
             linewidth=0,
-            zorder=5
+            zorder=0
         )
         orange_patch.set_gid(f"overlay_{overlay_name}_orange")
         self.ax.add_patch(orange_patch)
@@ -522,7 +441,7 @@ class PlotController:
             facecolor='#ffe060',
             alpha=0.5,
             linewidth=0,
-            zorder=5
+            zorder=0
         )
         yellow_patch.set_gid(f"overlay_{overlay_name}_yellow")
         self.ax.add_patch(yellow_patch)
@@ -541,11 +460,11 @@ class PlotController:
             y_max (float): Upper Y-axis limit (used for validation, not drawing)
             overlay_name (str): Identifier used to tag and later clear these overlays
         """
-        print(
-            f"🔍 Requested lower overlay: y_min={y_min}, limite={limite}, y_max={y_max}")
+        # print(
+        #     f"🔍 Requested lower overlay: y_min={y_min}, limite={limite}, y_max={y_max}")
 
         if not (y_min < limite < y_max):
-            print(f"⚠️ Invalid lower overlay values; skipping.")
+            # print(f"⚠ Invalid lower overlay values; skipping.")
             return
 
         self.clear_limit_overlays(overlay_name)
@@ -554,19 +473,19 @@ class PlotController:
         delta = (y_max - y_min) * 0.05
         yellow_top = limite + delta
 
-        # 🟧 Orange rectangle: from y_min to the red line (limite)
+        # Orange rectangle: from y_min to the red line (limite)
         orange_patch = self.ax.axhspan(
             y_min, limite, facecolor="orange", alpha=0.3, zorder=0)
         orange_patch.set_gid(f"overlay_{overlay_name}_orange")
 
-        # 🟨 Yellow rectangle: just above the red line
+        # Yellow rectangle: just above the red line
         yellow_patch = self.ax.axhspan(
             limite, yellow_top, facecolor="yellow", alpha=0.3, zorder=0)
         yellow_patch.set_gid(f"overlay_{overlay_name}_yellow")
 
-        # ➖ Red limit line
+        #  Red limit line
         red_line = self.ax.axhline(
-            limite, color="red", linewidth=2.0, linestyle="-", zorder=2)
+            limite, color="red", linewidth=2.0, linestyle="-", zorder=0)
         red_line.set_gid(f"overlay_{overlay_name}_line")
 
         self.canvas.draw_idle()
@@ -771,51 +690,8 @@ class PlotController:
 
             self.canvas.draw()
 
-
-# def length_arrow_top_change(self):
-    #     if self.top_arrow:
-    #         self.top_arrow.remove()
-    #     self.top_arrow = self.ax.annotate(
-    #         self.mw.led_flecha_arriba.text(),
-    #         xy=(self.mw.dsb_x_pos_arrow_top.value(),
-    #             self.mw.dsb_y_pos_arrow_top.value()),
-    #         xycoords='axes fraction',
-    #         xytext=(self.mw.dsb_x_pos_arrow_top.value(),
-    #                 self.mw.dsb_length_arrow_top.value()),
-    #         textcoords='axes fraction',
-    #         fontsize=self.mw.spb_size_top_arrow_text.value(),
-    #         arrowprops=dict(facecolor='black', shrink=0.05),
-    #         horizontalalignment='left',
-    #         verticalalignment='top'
-    #     )
-
-    #     len_line = round(
-    #         self.mw.dsb_y_pos_arrow_top.value() - self.mw.dsb_length_arrow_top.value(), 2)
-    #     self.mw.led_arrow_size_top.setText(str(len_line))
-    #     self.canvas.draw()
-
-    # def length_arrow_bottom_change(self):
-
-    #     self.bottom_arrow.remove()
-
-    #     self.bottom_arrow = self.ax.annotate(self.led_flecha_abajo.text(),
-    #                                          xy=(self.dsb_x_pos_arrow_bottom.value(), self.dsb_y_pos_arrow_bottom.value()), xycoords='axes fraction',
-    #                                          xytext=(self.dsb_x_pos_arrow_bottom.value(), self.dsb_length_arrow_bottom.value()), textcoords='axes fraction',
-    #                                          fontsize=self.spb_size_bottom_arrow_text.value(),
-    #                                          arrowprops=dict(
-    #         facecolor='black', shrink=0.05),
-    #         horizontalalignment='left', verticalalignment='top')
-
-    #     len_line = round(self.dsb_y_pos_arrow_bottom.value(
-    #     )-self.dsb_length_arrow_bottom.value(), 2)
-    #     self.led_arrow_size_bottom.setText(str(len_line))
-
-    #     # self.myFigTop.draw()
-    #     self.canvas.draw()
-
-
     def load_dot_mot(self):
-        print(f"🚨 ENTERING load_dot_mot()")
+        # print(f"🚨 ENTERING load_dot_mot()")
         file_path, _ = QFileDialog.getOpenFileName(
             self.main_window, "Seleccionar archivo MOT", "", "Archivos MOT (*.mot)"
         )
@@ -824,9 +700,9 @@ class PlotController:
 
     def load_and_prepare_mot_file(self, path):
 
-        print("🚨 ENTERING load_and_prepare_mot_file()")
-        print(
-            f"Current X spinboxes: ({self.mw.dsb_x_axis_min.value()}, {self.mw.dsb_x_axis_max.value()})")
+        # print("🚨 ENTERING load_and_prepare_mot_file()")
+        # print(
+        #     f"Current X spinboxes: ({self.mw.dsb_x_axis_min.value()}, {self.mw.dsb_x_axis_max.value()})")
 
         try:
             df = pd.read_csv(path, skiprows=6, sep='\t')
@@ -1252,6 +1128,17 @@ class PlotController:
                        fontsize=self.mw.spb_legend_text_size.value(),
                        loc='upper right')
 
+        if self.mw.tgl_arriba_rDa.isChecked():
+            self.rango_de_articulacion_arriba_limite()
+        else:
+            self.remove_overlay_by_name("arriba")
+
+        # ✅ Apply 'abajo' overlay if toggle is ON
+        if self.mw.tgl_abajo_rDa.isChecked():
+            self.rango_de_articulacion_abajo_limite()
+        else:
+            self.remove_overlay_by_name("abajo")
+
         # ✅ Title
         title_text = self.mw.led_titulo_text.text().strip()
         if not title_text:
@@ -1297,47 +1184,47 @@ class PlotController:
 
     #     self.canvas.draw()
 
-    def rDa_arriba_visibility(self):
-        if self.tgl_arriba_rDa.isChecked():
-            self.RdAa_max.setEnabled(True)
-            self.RdAa_limite.setEnabled(True)
-            self.RdAa_min.setEnabled(True)
-            self.btn_reset_arriba.setEnabled(True)
+    # def rDa_arriba_visibility(self):
+    #     if     :
+    #         self.RdAa_max.setEnabled(True)
+    #         self.RdAa_limite.setEnabled(True)
+    #         self.RdAa_min.setEnabled(True)
+    #         self.btn_reset_arriba.setEnabled(True)
 
-            self.update_overlay_from_ui(
-                overlay_name="arriba",
-                y_upper=self.RdAa_max.value(),
-                y_middle=self.RdAa_limite.value(),
-                y_lower=self.RdAa_min.value()
-            )
-        else:
-            self.RdAa_max.setEnabled(False)
-            self.RdAa_limite.setEnabled(False)
-            self.RdAa_min.setEnabled(False)
-            self.btn_reset_arriba.setEnabled(False)
+    #         self.update_overlay_from_ui(
+    #             overlay_name="arriba",
+    #             y_upper=self.RdAa_max.value(),
+    #             y_middle=self.RdAa_limite.value(),
+    #             y_lower=self.RdAa_min.value()
+    #         )
+    #     else:
+    #         self.RdAa_max.setEnabled(False)
+    #         self.RdAa_limite.setEnabled(False)
+    #         self.RdAa_min.setEnabled(False)
+    #         self.btn_reset_arriba.setEnabled(False)
 
-            self.clear_limit_overlays("arriba")
+    #         self.clear_limit_overlays("arriba")
 
-    def rDa_abajo_visibility(self):
-        if self.tgl_abajo_rDa.isChecked():
-            self.RdAaB_max.setEnabled(True)
-            self.RdAaB_limite.setEnabled(True)
-            self.RdAaB_min.setEnabled(True)
-            self.btn_reset_abajo.setEnabled(True)
+    # def rDa_abajo_visibility(self):
+    #     if self.tgl_abajo_rDa.isChecked():
+    #         self.RdAaB_max.setEnabled(True)
+    #         self.RdAaB_limite.setEnabled(True)
+    #         self.RdAaB_min.setEnabled(True)
+    #         self.btn_reset_abajo.setEnabled(True)
 
-            self.draw_lower_boundary_overlay(
-                y_min=self.RdAaB_min.value(),
-                limite=self.RdAaB_limite.value(),
-                y_max=self.RdAaB_max.value(),
-                overlay_name="abajo"
-            )
-        else:
-            self.RdAaB_max.setEnabled(False)
-            self.RdAaB_limite.setEnabled(False)
-            self.RdAaB_min.setEnabled(False)
-            self.btn_reset_abajo.setEnabled(False)
+    #         self.draw_lower_boundary_overlay(
+    #             y_min=self.RdAaB_min.value(),
+    #             limite=self.RdAaB_limite.value(),
+    #             y_max=self.RdAaB_max.value(),
+    #             overlay_name="abajo"
+    #         )
+    #     else:
+    #         self.RdAaB_max.setEnabled(False)
+    #         self.RdAaB_limite.setEnabled(False)
+    #         self.RdAaB_min.setEnabled(False)
+    #         self.btn_reset_abajo.setEnabled(False)
 
-            self.clear_limit_overlays("abajo")
+    #         self.clear_limit_overlays("abajo")
 
     def rango_de_articulacion_arriba_limite(self):
         limite = self.mw.RdAa_limite.value()
@@ -1361,6 +1248,36 @@ class PlotController:
             y_lower=y_lower,
             overlay_name="arriba"
         )
+
+    def rango_de_articulacion_abajo_limite(self):
+        limite = self.mw.RdAaB_limite.value()
+        y_axis_min = self.mw.dsb_y_axis_min.value()
+        y_axis_max = self.mw.dsb_y_axis_max.value()
+
+        print(
+            f"🔍 Requested ABAJO overlay: y_axis_min={y_axis_min}, limite={limite}, y_axis_max={y_axis_max}")
+
+        if y_axis_min > limite or limite > y_axis_max:
+            print("⚠️ Invalid limit values for ABAJO; skipping overlay update.")
+            return
+
+        y_lower = self.mw.RdAaB_min.value()
+
+        self.draw_lower_boundary_overlay(
+            y_min=y_axis_min,
+            limite=limite,
+            y_max=y_axis_max,
+            overlay_name="abajo"
+        )
+
+        # self.draw_lower_boundary_overlay(
+        #     x_start=self.x_min,
+        #     x_width=self.x_max - self.x_min,
+        #     y_upper=limite,
+        #     y_middle=y_lower,
+        #     y_lower=y_axis_min,
+        #     overlay_name="abajo"
+        # )
 
     # def reset_x_axis(self, xmin: float, xmax: float):
     #     self.ax.set_xlim(left=xmin, right=xmax)
@@ -1680,6 +1597,18 @@ class PlotController:
     #     else:
     #         self.remove_overlay_by_name("arriba")
     #         self.canvas.draw_idle()
+
+    def toggle_lower_overlay(self, checked: bool):
+        if checked:
+            self.draw_lower_band_fill(
+                x_start=self.x_min,
+                x_width=self.x_max - self.x_min,
+                overlay_name="abajo"
+            )
+            self.rango_de_articulacion_abajo_limite()
+        else:
+            self.remove_overlay_by_name("abajo")
+            self.canvas.draw_idle()
 
     def toggle_upper_overlay(self, checked: bool):
         if checked:
@@ -2788,60 +2717,60 @@ class PlotController:
     #     # self.myFigTop.draw()
     #     self.canvas.draw()
 
-    # def rDa_arriba_visibility(self):
-    #     if self.tgl_arriba_rDa.isChecked():
-    #         self.RdAa_max.setEnabled(True)
-    #         self.RdAa_limite.setEnabled(True)
-    #         self.RdAa_min.setEnabled(True)
-    #         self.btn_reset_arriba.setEnabled(True)
-    #         self.rect = patches.Rectangle((self.minnX, self.dsb_y_axis_max.value()),  self.maxxX+10, -1*(
-    #             self.dsb_y_axis_max.value() - self.RdAa_limite.value()), linewidth=1, edgecolor='#ffa836', facecolor='#ffa836', alpha=0.5)
-    #         self.boundary_line = self.ax.axhline(
-    #             y=self.RdAa_limite.value(), color='r', linestyle='-')
-    #         self.rect2 = patches.Rectangle((self.minnX, self.RdAa_limite.value()), self.maxxX+10, self.RdAa_min.value(
-    #         ) - self.RdAa_limite.value(), linewidth=1, edgecolor='#ffe060', facecolor='#ffe060', alpha=0.5)
-    #         self.ax.add_patch(self.rect)
-    #         self.ax.add_patch(self.rect2)
-    #         # self.myFigTop.draw()
-    #         self.canvas.draw()
-    #     else:
-    #         self.RdAa_max.setEnabled(False)
-    #         self.RdAa_limite.setEnabled(False)
-    #         self.RdAa_min.setEnabled(False)
-    #         self.btn_reset_arriba.setEnabled(False)
-    #         self.rect.remove()
-    #         self.boundary_line.remove()
-    #         self.rect2.remove()
-    #         # self.myFigTop.draw()
-    #         self.canvas.draw()
+    def rDa_arriba_visibility(self):
+        if self.tgl_arriba_rDa.isChecked():
+            self.RdAa_max.setEnabled(True)
+            self.RdAa_limite.setEnabled(True)
+            self.RdAa_min.setEnabled(True)
+            self.btn_reset_arriba.setEnabled(True)
+            self.rect = patches.Rectangle((self.minnX, self.dsb_y_axis_max.value()),  self.maxxX+10, -1*(
+                self.dsb_y_axis_max.value() - self.RdAa_limite.value()), linewidth=1, edgecolor='#ffa836', facecolor='#ffa836', alpha=0.5)
+            self.boundary_line = self.ax.axhline(
+                y=self.RdAa_limite.value(), color='r', linestyle='-')
+            self.rect2 = patches.Rectangle((self.minnX, self.RdAa_limite.value()), self.maxxX+10, self.RdAa_min.value(
+            ) - self.RdAa_limite.value(), linewidth=1, edgecolor='#ffe060', facecolor='#ffe060', alpha=0.5)
+            self.ax.add_patch(self.rect)
+            self.ax.add_patch(self.rect2)
+            self.myFigTop.draw()
+            # self.canvas.draw()
+        else:
+            self.RdAa_max.setEnabled(False)
+            self.RdAa_limite.setEnabled(False)
+            self.RdAa_min.setEnabled(False)
+            self.btn_reset_arriba.setEnabled(False)
+            self.rect.remove()
+            self.boundary_line.remove()
+            self.rect2.remove()
+            self.myFigTop.draw()
+            # self.canvas.draw()
 
-    # def rDa_abajo_visibility(self):
-    #     if self.tgl_abajo_rDa.isChecked():
-    #         self.RdAaB_max.setEnabled(True)
-    #         self.RdAaB_limite.setEnabled(True)
-    #         self.RdAaB_min.setEnabled(True)
-    #         self.btn_reset_abajo.setEnabled(True)
-    #         self.rect3 = patches.Rectangle((self.minnX, self.RdAaB_max.value()),  self.maxxX+10, (self.RdAaB_limite.value(
-    #         )-self.RdAaB_max.value()), linewidth=1, edgecolor='#ffe060', facecolor='#ffe060', alpha=0.5)
-    #         self.boundary_line_lower = self.myFigTop.axes.axhline(
-    #             y=self.RdAaB_limite.value(), color='r', linestyle='-')
-    #         self.rect4 = patches.Rectangle((self.minnX, self.dsb_y_axis_min.value()),  self.maxxX+10, -1*(
-    #             self.dsb_y_axis_min.value() - self.RdAaB_limite.value()), linewidth=1, edgecolor='#ffa836', facecolor='#ffa836', alpha=0.5)
-    #         self.ax.add_patch(self.rect3)
-    #         self.ax.add_patch(self.rect4)
-    #         # self.myFigTop.draw()
-    #         self.canvas.draw()
+    def rDa_abajo_visibility(self):
+        if self.tgl_abajo_rDa.isChecked():
+            self.RdAaB_max.setEnabled(True)
+            self.RdAaB_limite.setEnabled(True)
+            self.RdAaB_min.setEnabled(True)
+            self.btn_reset_abajo.setEnabled(True)
+            self.rect3 = patches.Rectangle((self.minnX, self.RdAaB_max.value()),  self.maxxX+10, (self.RdAaB_limite.value(
+            )-self.RdAaB_max.value()), linewidth=1, edgecolor='#ffe060', facecolor='#ffe060', alpha=0.5)
+            self.boundary_line_lower = self.myFigTop.axes.axhline(
+                y=self.RdAaB_limite.value(), color='r', linestyle='-')
+            self.rect4 = patches.Rectangle((self.minnX, self.dsb_y_axis_min.value()),  self.maxxX+10, -1*(
+                self.dsb_y_axis_min.value() - self.RdAaB_limite.value()), linewidth=1, edgecolor='#ffa836', facecolor='#ffa836', alpha=0.5)
+            self.ax.add_patch(self.rect3)
+            self.ax.add_patch(self.rect4)
+            self.myFigTop.draw()
+            # self.canvas.draw()
 
-    #     else:
-    #         self.RdAaB_max.setEnabled(False)
-    #         self.RdAaB_limite.setEnabled(False)
-    #         self.RdAaB_min.setEnabled(False)
-    #         self.btn_reset_abajo.setEnabled(False)
-    #         self.rect3.remove()
-    #         self.boundary_line_lower.remove()
-    #         self.rect4.remove()
-    #         # self.myFigTop.draw()
-    #         self.canvas.draw()
+        else:
+            self.RdAaB_max.setEnabled(False)
+            self.RdAaB_limite.setEnabled(False)
+            self.RdAaB_min.setEnabled(False)
+            self.btn_reset_abajo.setEnabled(False)
+            self.rect3.remove()
+            self.boundary_line_lower.remove()
+            self.rect4.remove()
+            self.myFigTop.draw()
+            # self.canvas.draw()
 
 # def update_upper_range(self, minnX, maxxX, y_max, limite, minimo):
 #     # Remove existing patches and boundary line if they exist

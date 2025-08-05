@@ -7,7 +7,7 @@ from PyQt5.QtWidgets import (
 from PyQt5.QtWidgets import QApplication
 from PyQt5.QtGui import QIcon
 from PyQt5 import uic
-from PyQt5.QtCore import QMetaObject
+from PyQt5.QtCore import QMetaObject, QSize
 import re
 import subprocess
 
@@ -30,9 +30,19 @@ class IkDialog(QDialog):
 
         # Connect buttons
         self.btnModelo.clicked.connect(self.load_model_file)
+        self.btnModelo.setIcon(
+            QIcon(base_path('resources/icons', 'folder.png')))
         self.btnArchivoIK.clicked.connect(self.load_ik_file)
+        self.btnArchivoIK.setIcon(
+            QIcon(base_path('resources/icons', 'folder.png')))
         self.btnSeleccionarDirectorio.clicked.connect(
             self.select_output_directory)
+        self.btnSeleccionarDirectorio.setIcon(
+            QIcon(base_path('resources/icons', 'folder.png')))
+        self.btnModelo.setIconSize(QSize(24, 24))
+        self.btnArchivoIK.setIconSize(QSize(24, 24))
+        self.btnSeleccionarDirectorio.setIconSize(QSize(24, 24))
+
         self.btnRunIK.clicked.connect(self.run_and_save)
         self.btnClose.clicked.connect(self.close)
 
