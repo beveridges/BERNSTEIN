@@ -1,4 +1,10 @@
 # helpers/prueba_helpers
+# ✅ needed for DEFAULT_FRECUENCIA_MUESTREO
+# ✅ needed for DEFAULT_FRECUENCIA_MUESTREO
+
+
+import numpy as np
+from collections import defaultdict
 from database.db import get_connection
 import sqlite3
 import os
@@ -104,6 +110,689 @@ def create_session_folder(patient_folder_path, paciente_prueba_numero, prueba_co
     os.makedirs(session_folder, exist_ok=True)
     return session_folder
 
+
+DEFAULT_FRECUENCIA_MUESTREO = 60  # Hz
+
+
+def parse_motion_file(blob):
+    return DEFAULT_FRECUENCIA_MUESTREO
+
+
+def generate_statistical_placeholders(mot_data, hombro="ambos", debug=False):
+    import numpy as np
+    from collections import defaultdict
+    replacements = {}
+
+    valid_h = {"hi": "_l", "hd": "_r", "ambos": ("_l", "_r")}
+
+    if hombro not in valid_h:
+        raise ValueError(f"hombro must be one of {list(valid_h.keys())}")
+
+    suffixes = (valid_h[hombro] if isinstance(valid_h[hombro], tuple)
+                else (valid_h[hombro],))
+
+    # Simplified motion groups for placeholder logic only
+    motions = {
+        "flex": "flex",       # covers both flex/ext
+        "abd": "abd",         # covers abd/adu
+        "rot": "rot"          # covers rot_ext/int
+    }
+
+    sets = [1, 2, 3]
+
+    for suffix in suffixes:
+        for motion_key in motions:
+            # Get all mot_data entries with this motion_key (e.g., 'flex')
+            entries = [m for m in mot_data if motion_key in m["motion_type"]]
+
+            if not entries:
+                if debug:
+                    print(
+                        f"⚠️ No entries found for motion: {motion_key}, suffix: {suffix}")
+                continue
+
+            set_values_max = []
+            set_values_min = []
+            set_values_range = []
+            durations = []
+            frequencies = []
+
+            for i, entry in enumerate(entries):
+                df = entry["data"]
+                # Find the column matching suffix
+                matching_cols = [c for c in df.columns if c.endswith(suffix)]
+                if not matching_cols:
+                    if debug:
+                        print(
+                            f"⛔ No column ends with '{suffix}' in {entry['motion_type']}")
+                    continue
+
+                col = matching_cols[0]
+                time = df["time"]
+                values = df[col].dropna()
+
+                max_val = values.max()
+                min_val = values.min()
+                rango = max_val - min_val
+                dur = time.max() - time.min()
+                freq = 1 / dur if dur > 0 else 0
+
+                set_num = i + 1
+                replacements[f"{motion_key}_max_p{set_num}_{suffix[-1]}"] = round(
+                    max_val, 2)
+                replacements[f"{motion_key}_min_p{set_num}_{suffix[-1]}"] = round(
+                    min_val, 2)
+                replacements[f"rango_{motion_key}_p{set_num}_{suffix[-1]}"] = round(
+                    rango, 2)
+                replacements[f"freq_{motion_key}_p{set_num}_{suffix[-1]}"] = round(
+                    freq, 2)
+                replacements[f"tiem_{motion_key}_p{set_num}_{suffix[-1]}"] = round(
+                    dur, 2)
+
+                set_values_max.append(max_val)
+                set_values_min.append(min_val)
+                set_values_range.append(rango)
+                durations.append(dur)
+                frequencies.append(freq)
+
+                if debug:
+                    print(
+                        f"🟢 Added stats for {motion_key} set {set_num} ({col}):")
+                    print(
+                        f"    Max: {max_val:.2f}, Min: {min_val:.2f}, Range: {rango:.2f}, Time: {dur:.2f}, Freq: {freq:.2f}")
+
+            # Averages
+            if set_values_max:
+                replacements[f"{motion_key}_max_promedio_{suffix[-1]}"] = round(
+                    np.mean(set_values_max), 2)
+                replacements[f"{motion_key}_min_promedio_{suffix[-1]}"] = round(
+                    np.mean(set_values_min), 2)
+                replacements[f"rango_{motion_key}_promedio_{suffix[-1]}"] = round(
+                    np.mean(set_values_range), 2)
+                replacements[f"freq_{motion_key}_promedio_{suffix[-1]}"] = round(
+                    np.mean(frequencies), 2)
+                replacements[f"tiem_{motion_key}_promedio_{suffix[-1]}"] = round(
+                    np.mean(durations), 2)
+
+    if debug:
+        print("📦 Final replacements:")
+        for k, v in replacements.items():
+            print(f"  {k}: {v}")
+
+    return replacements
+
+
+# def generate_statistical_placeholders(mot_data, hombro="ambos", debug=False):
+#     import numpy as np
+#     from collections import defaultdict
+#     replacements = {}
+
+#     # Validate hombro
+#     # valid_h = {"hi": "_l", "hd": "_d", "ambos": ("_l", "_d")}
+#     valid_h = {"hi": "_l", "hd": "_r", "ambos": ("_l", "_r")}
+
+#     if hombro not in valid_h:
+#         raise ValueError(f"hombro must be one of {list(valid_h.keys())}")
+
+#     suffixes = (valid_h[hombro] if isinstance(valid_h[hombro], tuple)
+#                 else (valid_h[hombro],))
+
+#     # Motion types to handle (mapping base name -> suffix in placeholder)
+#     motions = {
+#         "flex": "flex", "ext": "ext",
+#         "abd": "abd", "adu": "adu",
+#         "rot_ext": "rot_ext", "rot_int": "rot_int"
+#     }
+
+#     # Sets
+#     sets = [1, 2, 3]
+
+#     # for suffix in suffixes:
+#     #     filtered = [m for m in mot_data if m["motion_type"].endswith(suffix)]
+
+#     for suffix in suffixes:
+#         for motion_key in motions:
+#             filtered = [m for m in mot_data if motion_key in m["motion_type"]]
+
+#         # Group by motion type and set
+#         grouped = defaultdict(list)
+#         for m in filtered:
+#             for motion_key in motions:
+#                 if motion_key in m["motion_type"]:
+#                     grouped[motion_key].append(m)
+
+#         for motion_key, entries in grouped.items():
+#             set_values_max = []
+#             set_values_min = []
+#             set_values_range = []
+#             durations = []
+#             frequencies = []
+
+#             for i, entry in enumerate(entries):
+#                 df = entry["data"]
+#                 col = [c for c in df.columns if c.endswith(suffix)][0]
+#                 time = df["time"]
+#                 values = df[col].dropna()
+
+#                 max_val = values.max()
+#                 min_val = values.min()
+#                 rango = max_val - min_val
+#                 dur = time.max() - time.min()
+#                 freq = 1 / dur if dur > 0 else 0
+
+#                 # Set placeholders
+#                 set_num = i + 1
+#                 replacements[f"{motion_key}_max_p{set_num}_{suffix[-1]}"] = round(
+#                     max_val, 2)
+#                 replacements[f"{motion_key}_min_p{set_num}_{suffix[-1]}"] = round(
+#                     min_val, 2)
+#                 replacements[f"rango_{motion_key}_p{set_num}_{suffix[-1]}"] = round(
+#                     rango, 2)
+#                 replacements[f"freq_{motion_key}_p{set_num}_{suffix[-1]}"] = round(
+#                     freq, 2)
+#                 replacements[f"tiem_{motion_key}_p{set_num}_{suffix[-1]}"] = round(
+#                     dur, 2)
+
+#                 set_values_max.append(max_val)
+#                 set_values_min.append(min_val)
+#                 set_values_range.append(rango)
+#                 durations.append(dur)
+#                 frequencies.append(freq)
+
+#             # Averages
+#             replacements[f"{motion_key}_max_promedio_{suffix[-1]}"] = round(
+#                 np.mean(set_values_max), 2)
+#             replacements[f"{motion_key}_min_promedio_{suffix[-1]}"] = round(
+#                 np.mean(set_values_min), 2)
+#             replacements[f"rango_{motion_key}_promedio_{suffix[-1]}"] = round(
+#                 np.mean(set_values_range), 2)
+#             replacements[f"freq_{motion_key}_promedio_{suffix[-1]}"] = round(
+#                 np.mean(frequencies), 2)
+#             replacements[f"tiem_{motion_key}_promedio_{suffix[-1]}"] = round(
+#                 np.mean(durations), 2)
+
+#     if debug:
+#         for k, v in replacements.items():
+#             print(f"{k} = {v}")
+
+#     return replacements
+
+
+# def generate_statistical_placeholders(mot_data, hombro='ambos', debug=False):
+#     side_suffix = {
+#         'hi': '_l',
+#         'hd': '_r',
+#         'ambos': ('_l', '_r')
+#     }[hombro]
+
+#     movimientos = {
+#         'flex': lambda col: col.startswith('arm_flex'),
+#         'abd': lambda col: col.startswith('arm_abd'),
+#         'rot': lambda col: col.startswith('arm_rot')
+#     }
+
+#     suffix_map = {
+#         'flex': ('flex', 'ext'),
+#         'abd': ('abd', 'adu'),
+#         'rot': ('rot_ext', 'rot_int'),
+#     }
+
+#     placeholder_data = defaultdict(list)
+
+#     for i, mot in enumerate(mot_data):
+#         df = mot['data']
+#         filename = mot['filename']
+#         set_number = i + 1
+
+#         for movimiento, match_fn in movimientos.items():
+#             for side in (['_l', '_r'] if hombro == 'ambos' else [side_suffix]):
+#                 cols = [col for col in df.columns if match_fn(
+#                     col) and col.endswith(side)]
+#                 for col in cols:
+#                     data = df[col].dropna().values
+#                     if len(data) == 0:
+#                         continue
+
+#                     positive_values = data[data > 0]
+#                     negative_values = data[data < 0]
+
+#                     max_val = np.max(positive_values) if len(
+#                         positive_values) > 0 else 0
+#                     min_val = np.min(negative_values) if len(
+#                         negative_values) > 0 else 0
+#                     rango = max_val - min_val
+
+#                     placeholder_prefix = movimiento
+#                     side_key = 'l' if side.endswith('_l') else 'd'
+#                     set_suffix = f"_p{set_number}_{side_key}"
+
+#                     placeholder_data[f"{placeholder_prefix}_max{set_suffix}"].append(
+#                         max_val)
+#                     placeholder_data[f"{placeholder_prefix}_min{set_suffix}"].append(
+#                         min_val)
+#                     placeholder_data[f"rango_{placeholder_prefix}{set_suffix}"].append(
+#                         rango)
+
+#                     peaks = ((np.diff(np.sign(np.diff(data))) < 0)).sum()
+#                     frecuencia = peaks / \
+#                         (len(data) / DEFAULT_FRECUENCIA_MUESTREO)
+#                     placeholder_data[f"freq_{placeholder_prefix}{set_suffix}"].append(
+#                         frecuencia)
+
+#                     tiempo = len(data) / DEFAULT_FRECUENCIA_MUESTREO
+#                     placeholder_data[f"tiem_{placeholder_prefix}{set_suffix}"].append(
+#                         tiempo)
+
+#     final_placeholders = {}
+#     for key, values in placeholder_data.items():
+#         if len(values) == 0:
+#             continue
+#         final_placeholders[key] = round(np.mean(values), 2) if len(
+#             values) > 1 else round(values[0], 2)
+
+#         # promedio placeholder
+#         if "_p" in key:
+#             base_key = key.rsplit("_p", 1)[0]
+#             side_key = key[-1]
+#             promedio_key = f"{base_key}_promedio_{side_key}"
+#             same_base_keys = [k for k in placeholder_data if k.startswith(
+#                 base_key) and k.endswith(f"_{side_key}")]
+#             all_vals = []
+#             for k in same_base_keys:
+#                 all_vals.extend(placeholder_data[k])
+#             if all_vals:
+#                 final_placeholders[promedio_key] = round(np.mean(all_vals), 2)
+
+#     return final_placeholders
+
+
+# def generate_statistical_placeholders(mot_data, hombro="ambos", debug=False):
+#     """
+#     # Generate a dictionary of placeholder -> value for statistical fields in the Word report.
+#     # Supports hombro = 'hi', 'hd', or 'ambos'.
+#     # """
+
+    # # Sampling frequency for all .mot files
+    # frecuencia_hz = parse_motion_file(None)  # 60 Hz by default
+
+    # # Mapping of motion names to movement direction keys
+    # motion_keys = {
+    #     "flex": "flex",
+    #     "ext": "ext",
+    #     "abd": "abd",
+    #     "add": "adu",  # 'adu' = aducción
+    #     "rot_ext": "rot_ext",
+    #     "rot_int": "rot_int",
+    # }
+
+    # # Determine shoulder suffix
+    # if hombro == "hi":
+    #     suffix = "_l"
+    # elif hombro == "hd":
+    #     suffix = "_d"
+    # else:
+    #     suffix = ""
+
+    # # Data containers
+    # # {motion_type: {set_number: [series]}}
+    # grouped = defaultdict(lambda: defaultdict(list))
+
+    # # Group data by motion type and set
+    # for item in mot_data:
+    #     motion = item["motion_type"].lower()
+    #     set_num = item["set"]
+    #     df = item["data"]
+
+    #     if debug:
+    #         print(
+    #             f"🧪 Adding motion={motion}, set={set_num}, len(df)={len(df)}")
+
+    #     grouped[motion][set_num].append(df)
+
+    # # Now calculate placeholders
+    # results = {}
+
+    # for motion, sets in grouped.items():
+    #     pos_key = motion_keys.get(motion)
+    #     if not pos_key:
+    #         continue
+
+    #     all_max = []
+    #     all_min = []
+    #     all_freq = []
+    #     all_dur = []
+
+    #     for set_num, dfs in sets.items():
+    #         for df in dfs:
+    #             if pos_key not in df.columns:
+    #                 continue
+
+    #             vec = df[pos_key].dropna()
+    #             if vec.empty:
+    #                 continue
+
+    #             # Stats
+    #             max_val = vec.max()
+    #             min_val = vec.min()
+    #             range_val = max_val - min_val
+    #             duration_sec = len(vec) / frecuencia_hz
+
+    #             # Try to count zero crossings (basic frequency estimation)
+    #             mean = vec.mean()
+    #             zero_crossings = np.where(np.diff(np.signbit(vec - mean)))[0]
+    #             freq_val = len(zero_crossings) / \
+    #                 (2 * duration_sec) if duration_sec else 0
+
+    #             # Placeholder keys
+    #             set_suffix = f"_p{set_num}{suffix}"
+
+    #             # Populate placeholders
+    #             results[f"{pos_key}_max{set_suffix}"] = round(max_val, 2)
+    #             results[f"{pos_key}_min{set_suffix}"] = round(min_val, 2)
+    #             results[f"rango_{pos_key}{set_suffix}"] = round(range_val, 2)
+    #             results[f"freq_{pos_key}{set_suffix}"] = round(freq_val, 2)
+    #             results[f"tiem_{pos_key}{set_suffix}"] = round(duration_sec, 2)
+
+    #             # Collect for global stats
+    #             all_max.append(max_val)
+    #             all_min.append(min_val)
+    #             all_freq.append(freq_val)
+    #             all_dur.append(duration_sec)
+
+    #     # Global stats (across all sets)
+    #     if all_max:
+    #         results[f"{pos_key}_max_promedio{suffix}"] = round(
+    #             np.mean(all_max), 2)
+    #     if all_min:
+    #         results[f"{pos_key}_min_promedio{suffix}"] = round(
+    #             np.mean(all_min), 2)
+    #     if all_freq:
+    #         results[f"freq_{pos_key}_promedio{suffix}"] = round(
+    #             np.mean(all_freq), 2)
+    #     if all_dur:
+    #         results[f"tiem_{pos_key}__promedio{suffix}"] = round(
+    #             np.mean(all_dur), 2)
+
+    # if debug:
+    #     print("🧪 STAT PLACEHOLDERS:")
+    #     for k, v in results.items():
+    #         print(f"  {k}: {v}")
+
+    # return results
+
+
+# def generate_statistical_placeholders(mot_data, hombro="ambos", debug=False):
+#     """
+#     Generate a dictionary of placeholder -> value for statistical fields in the Word report.
+#     Supports hombro = 'hi', 'hd', or 'ambos'.
+#     """
+
+#     # Sampling frequency for all .mot files
+#     frecuencia_hz = parse_motion_file(None)  # 60 Hz by default
+
+#     # Mapping of motion names to movement direction keys
+#     motion_keys = {
+#         "flex": "flex",
+#         "ext": "ext",
+#         "abd": "abd",
+#         "add": "adu",  # 'adu' = aducción
+#         "rot_ext": "rot_ext",
+#         "rot_int": "rot_int",
+#     }
+
+#     # Determine shoulder suffix
+#     if hombro == "hi":
+#         suffix = "_l"
+#     elif hombro == "hd":
+#         suffix = "_d"
+#     else:
+#         suffix = ""
+
+#     # Data containers
+#     # {motion_type: {set_number: [series]}}
+#     grouped = defaultdict(lambda: defaultdict(list))
+
+#     # Group data by motion type and set
+#     for item in mot_data:
+#         motion = item["motion_type"].lower()
+#         set_num = item["set"]
+#         df = item["data"]
+
+#         if debug:
+#             print(
+#                 f"🧪 Adding motion={motion}, set={set_num}, len(df)={len(df)}")
+
+#         grouped[motion][set_num].append(df)
+
+#     # Now calculate placeholders
+#     results = {}
+
+#     for motion, sets in grouped.items():
+#         pos_key = motion_keys.get(motion)
+#         if not pos_key:
+#             continue
+
+#         all_max = []
+#         all_min = []
+#         all_freq = []
+#         all_dur = []
+
+#         for set_num, dfs in sets.items():
+#             for df in dfs:
+#                 if pos_key not in df.columns:
+#                     continue
+
+#                 vec = df[pos_key].dropna()
+#                 if vec.empty:
+#                     continue
+
+#                 # Stats
+#                 max_val = vec.max()
+#                 min_val = vec.min()
+#                 range_val = max_val - min_val
+#                 duration_sec = len(vec) / frecuencia_hz
+
+#                 # Try to count zero crossings (basic frequency estimation)
+#                 mean = vec.mean()
+#                 zero_crossings = np.where(np.diff(np.signbit(vec - mean)))[0]
+#                 freq_val = len(zero_crossings) / \
+#                     (2 * duration_sec) if duration_sec else 0
+
+#                 # Placeholder keys
+#                 set_suffix = f"_p{set_num}{suffix}"
+
+#                 # Populate placeholders
+#                 results[f"{pos_key}_max{set_suffix}"] = round(max_val, 2)
+#                 results[f"{pos_key}_min{set_suffix}"] = round(min_val, 2)
+#                 results[f"rango_{pos_key}{set_suffix}"] = round(range_val, 2)
+#                 results[f"freq_{pos_key}{set_suffix}"] = round(freq_val, 2)
+#                 results[f"tiem_{pos_key}{set_suffix}"] = round(duration_sec, 2)
+
+#                 # Collect for global stats
+#                 all_max.append(max_val)
+#                 all_min.append(min_val)
+#                 all_freq.append(freq_val)
+#                 all_dur.append(duration_sec)
+
+#         # Global stats (across all sets)
+#         if all_max:
+#             results[f"{pos_key}_max_promedio{suffix}"] = round(
+#                 np.mean(all_max), 2)
+#         if all_min:
+#             results[f"{pos_key}_min_promedio{suffix}"] = round(
+#                 np.mean(all_min), 2)
+#         if all_freq:
+#             results[f"freq_{pos_key}_promedio{suffix}"] = round(
+#                 np.mean(all_freq), 2)
+#         if all_dur:
+#             results[f"tiem_{pos_key}__promedio{suffix}"] = round(
+#                 np.mean(all_dur), 2)
+
+#     if debug:
+#         print("🧪 STAT PLACEHOLDERS:")
+#         for k, v in results.items():
+#             print(f"  {k}: {v}")
+
+#     return results
+
+
+# def generate_statistical_placeholders(mot_data: list, hombro: str) -> dict:
+
+#     print("🧪 STAT PLACEHOLDERS:")
+#     replacements = {}
+#     grouped = defaultdict(list)
+
+#     # Group by: motion_type + set_number + shoulder
+#     for entry in mot_data:
+#         df = entry["data"]
+#         motion = entry["motion_type"]  # flex, abd, rot
+#         set_number = entry["set_number"]
+#         filename = entry["filename"].lower()
+
+#         # Determine shoulder based on filename suffix (_l or _d)
+#         if "_l" in filename:
+#             shoulder = "l"
+#         elif "_d" in filename:
+#             shoulder = "d"
+#         else:
+#             print(f"⚠️ Unknown shoulder for file: {filename}")
+#             continue
+
+#         # Detect correct column (ignore 'time')
+#         data_col = [c for c in df.columns if c != "time"]
+#         if not data_col:
+#             print(f"⚠️ No data column found in file: {filename}")
+#             continue
+
+#         col = data_col[0]
+#         series = df[col].dropna()
+#         time_series = df["time"].dropna()
+
+#         if series.empty or time_series.empty:
+#             continue
+
+#         key = f"{motion}_p{set_number}_{shoulder}"
+#         grouped[key].append({
+#             "series": series,
+#             "time": time_series,
+#         })
+
+#         # Compute stats for this set
+#         max_val = series.max()
+#         min_val = series.min()
+#         range_val = max_val - min_val
+#         duration = time_series.max() - time_series.min()
+
+#         # Estimate frequency using zero-crossings (rough)
+#         centered = series - series.mean()
+#         zero_crossings = ((centered.shift(1) * centered) < 0).sum()
+#         freq = zero_crossings / (2 * duration) if duration > 0 else 0
+
+#         # Insert replacements
+#         replacements[f"{motion}_max_p{set_number}_{shoulder}"] = round(
+#             max_val, 2)
+#         replacements[f"rango_{motion}_p{set_number}_{shoulder}"] = round(
+#             range_val, 2)
+#         replacements[f"freq_{motion}_p{set_number}_{shoulder}"] = round(
+#             freq, 2)
+#         replacements[f"tiem_{motion}_p{set_number}_{shoulder}"] = round(
+#             duration, 2)
+
+#     # Compute promedios across sets
+#     for base_key in grouped:
+#         motion, set_str, shoulder = base_key.split("_")
+#         values_max = []
+#         values_range = []
+#         values_freq = []
+#         values_dur = []
+
+#         for item in grouped[base_key]:
+#             series = item["series"]
+#             time_series = item["time"]
+#             duration = time_series.max() - time_series.min()
+#             centered = series - series.mean()
+#             zero_crossings = ((centered.shift(1) * centered) < 0).sum()
+#             freq = zero_crossings / (2 * duration) if duration > 0 else 0
+
+#             values_max.append(series.max())
+#             values_range.append(series.max() - series.min())
+#             values_freq.append(freq)
+#             values_dur.append(duration)
+
+#         motion_name = motion
+#         replacements[f"{motion_name}_max_promedio_{shoulder}"] = round(
+#             np.mean(values_max), 2)
+#         replacements[f"rango_{motion_name}_promedio_{shoulder}"] = round(
+#             np.mean(values_range), 2)
+#         replacements[f"freq_{motion_name}_promedio_{shoulder}"] = round(
+#             np.mean(values_freq), 2)
+#         replacements[f"tiem_{motion_name}_promedio_{shoulder}"] = round(
+#             np.mean(values_dur), 2)
+
+#     return replacements
+
+
+# def generate_statistical_placeholders(mot_data):
+#     replacements = {}
+#     grouped = defaultdict(list)
+
+#     for entry in mot_data:
+#         df = entry["data"]
+#         motion = entry["motion_type"]  # 'flex', 'abd', 'rot'
+#         set_number = entry["set_number"]
+#         filename = entry["filename"].lower()
+
+#         # Infer shoulder from set number (odd=left, even=right) — adjust if needed
+#         shoulder = 'l' if set_number % 2 == 1 else 'd'
+
+#         col = [c for c in df.columns if c != "time"]
+#         if not col:
+#             continue
+#         col = col[0]
+#         series = df[col].dropna()
+#         time_series = df["time"].dropna()
+#         if series.empty or time_series.empty:
+#             continue
+
+#         key = f"{motion}_p{set_number}_{shoulder}"
+#         grouped[key].append((series, time_series))
+
+#         max_val = series.max()
+#         min_val = series.min()
+#         duration = time_series.max() - time_series.min()
+#         zero_crossings = (
+#             (series - series.mean()).diff().fillna(0).apply(lambda x: x).astype(bool).sum())
+#         freq = zero_crossings / duration if duration > 0 else 0
+
+#         replacements[f"{motion}_max_p{set_number}_{shoulder}"] = round(
+#             max_val, 2)
+#         replacements[f"rango_{motion}_p{set_number}_{shoulder}"] = round(
+#             max_val - min_val, 2)
+#         replacements[f"freq_{motion}_p{set_number}_{shoulder}"] = round(
+#             freq, 2)
+#         replacements[f"tiem_{motion}_p{set_number}_{shoulder}"] = round(
+#             duration, 2)
+
+#     for key, items in grouped.items():
+#         motion, _, shoulder = key.split('_')
+#         maxs, ranges, freqs, durs = [], [], [], []
+#         for series, time_series in items:
+#             maxs.append(series.max())
+#             ranges.append(series.max() - series.min())
+#             dur = time_series.max() - time_series.min()
+#             freqs.append(
+#                 ((series - series.mean()).diff().fillna(0).astype(bool).sum()) / dur if dur > 0 else 0)
+#             durs.append(dur)
+#         replacements[f"{motion}_max_promedio_{shoulder}"] = round(
+#             np.mean(maxs), 2)
+#         replacements[f"rango_{motion}_promedio_{shoulder}"] = round(
+#             np.mean(ranges), 2)
+#         replacements[f"freq_{motion}_promedio_{shoulder}"] = round(
+#             np.mean(freqs), 2)
+#         replacements[f"tiem_{motion}_promedio_{shoulder}"] = round(
+#             np.mean(durs), 2)
+
+#     return replacements
 
 # def create_session_folder(patient_folder_path, paciente_id, cedula, fecha_de_nacimiento, paciente_prueba_numero, prueba_contador_id):
 #     """

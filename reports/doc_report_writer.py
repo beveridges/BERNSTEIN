@@ -1,9 +1,28 @@
 from docx import Document
-from docx.shared import Inches
+from docx.shared import Inches, Pt
 from datetime import datetime
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.enum.text import WD_ALIGN_PARAGRAPH
+
+
+def _force_table_font_size(doc, pt=10):
+    for table in doc.tables:
+        for row in table.rows:
+            for cell in row.cells:
+                for paragraph in cell.paragraphs:
+                    for run in paragraph.runs:
+                        run.font.size = Pt(pt)
+
+    # Also apply to header tables (first-page header is where you replace tags)
+    for section in doc.sections:
+        header = section.first_page_header
+        for table in header.tables:
+            for row in table.rows:
+                for cell in row.cells:
+                    for paragraph in cell.paragraphs:
+                        for run in paragraph.runs:
+                            run.font.size = Pt(pt)
 
 
 def add_page_x_of_y(paragraph, current_datetime):
@@ -132,6 +151,8 @@ def replace_placeholders(template_file, output_file, replacements, image_map=Non
             )
             paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
             add_page_x_of_y(paragraph, current_datetime)
+
+    _force_table_font_size(doc, pt=10)
 
     doc.save(output_file)
     print(f"✅ Report saved: {output_file}")

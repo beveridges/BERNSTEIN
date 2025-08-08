@@ -4,13 +4,14 @@ from database.db import get_connection
 import tempfile
 import io
 import os
+import matplotlib.pyplot as plt
 import pandas as pd
 import sqlite3
 import unicodedata
 
 # -- CUSTOM ---------------------
 
-from helpers.prueba_helpers import get_prueba_metadata, build_report_replacements
+from helpers.prueba_helpers import get_prueba_metadata, build_report_replacements, generate_statistical_placeholders
 from reports.doc_report_writer import replace_placeholders
 
 from reports.plotters.joint_range_plotter import JointRangePlotter
@@ -499,8 +500,21 @@ if __name__ == "__main__":
     # Step 3: Load metadata
     meta = get_prueba_metadata(PRUEBA_CONTADOR_ID)
     replacements = build_report_replacements(meta)
+    stats = generate_statistical_placeholders(mot_data, hombro='ambos')
+    print(f'STATS: {stats}')
+    replacements.update(stats)
+
+    for key in sorted(replacements.keys()):
+        if "flex" in key:
+            print(f"🟢 FLEX KEY: {key} → {replacements[key]}")
 
     replacements["tipo_de_informe"] = "INFORME RESUMIDO"
+
+    for m in mot_data:
+        print("🧠 motion_type =", m["motion_type"])
+        print("📊 columns =", m["data"].columns.tolist())
+
+    print(replacements.keys())
 
     # Step 4: Generate all plots
     image_map = {}
@@ -529,19 +543,17 @@ if __name__ == "__main__":
     print(f"IMAGE MAP COUNT:  {len(image_map)}   ")
     print("\n🖼️ Displaying generated plots for sanity check...\n")
 
-    import matplotlib.pyplot as plt
-
-    for key, buf in image_map.items():
-        if buf and hasattr(buf, "seek"):
-            buf.seek(0)
-            img = plt.imread(buf)
-            plt.figure()
-            plt.title(key)
-            plt.imshow(img)
-            plt.axis("off")
-            plt.show()
-        else:
-            print(f"❌ {key} buffer is empty or invalid.")
+    # for key, buf in image_map.items():
+    #     if buf and hasattr(buf, "seek"):
+    #         buf.seek(0)
+    #         img = plt.imread(buf)
+    #         plt.figure()
+    #         plt.title(key)
+    #         plt.imshow(img)
+    #         plt.axis("off")
+    #         plt.show()
+    #     else:
+    #         print(f"❌ {key} buffer is empty or invalid.")
 
     # Step 5: Final check
     print("🧪 Verifying image buffers:")

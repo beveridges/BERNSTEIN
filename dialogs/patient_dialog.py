@@ -9,8 +9,8 @@ from PyQt5.QtWidgets import (
     QDialog, QTableWidgetItem, QCheckBox, QWidget, QHBoxLayout, QMessageBox, QTableWidget, QAbstractItemView, QHeaderView
 )
 # from PyQt5.QtWidgets import QComboBox
-from PyQt5.QtCore import QDate, QDateTime, Qt, QTimer, QThreadPool
-from PyQt5.QtGui import QIcon, QFont
+from PyQt5.QtCore import QDate, QDateTime, Qt, QTimer, QThreadPool, QUrl
+from PyQt5.QtGui import QIcon, QFont, QDesktopServices
 from PyQt5 import uic
 from PyQt5.QtWidgets import QApplication
 
@@ -67,6 +67,10 @@ class PatientDialog(QDialog):
         self.pushButtonEditPatient.clicked.connect(self.edit_selected_patient)
         self.tableWidgetPatients.cellDoubleClicked.connect(
             self.edit_selected_patient_from_row)
+
+        self.tableWidgetSeries.itemSelectionChanged.connect(
+            self.update_series_selection_dependent_ui
+        )
 
         # self.lineEditPatientName.setReadOnly(True)
         # self.lineEditCedula.setReadOnly(True)
@@ -172,6 +176,128 @@ class PatientDialog(QDialog):
     #         table.horizontalHeader().setStretchLastSection(True)
     #         table.horizontalHeader().setDefaultAlignment(
     #             Qt.AlignLeft | Qt.AlignVCenter)
+
+    # def generate_patient_summary(self, rows):
+    #     # Collect selected series info into a list of dicts
+    #     selected = []
+    #     for r in rows:
+    #         pac_id = self.tableWidgetSeries.item(r, 0).text().strip()
+    #         pcid = self.tableWidgetSeries.item(r, 1).text().strip()
+    #         pnum = self.tableWidgetSeries.item(r, 2).text(
+    #         ).strip() if self.tableWidgetSeries.item(r, 2) else ""
+    #         selected.append({
+    #             "paciente_id": pac_id,
+    #             "prueba_contador_id": pcid,
+    #             "paciente_prueba_numero": pnum
+    #         })
+
+    #     if not selected:
+    #         QMessageBox.warning(self, "Advertencia",
+    #                             "No se pudieron leer las series seleccionadas.")
+    #         return
+
+    #     # Output path
+    #     EXPORT_DIR = base_path('test_exports')
+    #     os.makedirs(EXPORT_DIR, exist_ok=True)
+    #     ts = QDateTime.currentDateTime().toString("yyyyMMdd_HHmmss")
+    #     output_path = os.path.join(
+    #         EXPORT_DIR, f"reporte_sumario_{len(selected)}series_{ts}.docx")
+
+    #     # Progress UI
+    #     self.progressBar.setValue(0)
+    #     self.progressBar.setVisible(True)
+    #     QApplication.processEvents()
+
+    #     # Worker for background execution
+    #     def task():
+    #         return ReportGenerator.generate_summary(
+    #             selected_series=selected,
+    #             output_path=output_path,
+    #             progress_callback=self.report_worker.signals.progress.emit
+    #         )
+
+    #     self.report_worker = Worker(task)
+    #     self.report_worker.signals.result.connect(self.on_report_finished)
+    #     self.report_worker.signals.error.connect(self.on_report_error)
+    #     self.report_worker.signals.progress.connect(self.progressBar.setValue)
+    #     self.threadpool.start(self.report_worker)
+
+    def generate_patient_summary(self, rows):
+        # Build the list of dicts to pass to ReportGenerator
+        selected = []
+        for r in rows:
+            pac_id = self.tableWidgetSeries.item(r, 0).text().strip()
+            pcid = self.tableWidgetSeries.item(r, 1).text().strip()
+            pnum = self.tableWidgetSeries.item(r, 2).text(
+            ).strip() if self.tableWidgetSeries.item(r, 2) else ""
+            selected.append({
+                "paciente_id": pac_id,
+                "prueba_contador_id": pcid,
+                "paciente_prueba_numero": pnum
+            })
+
+        if not selected:
+            QMessageBox.warning(self, "Advertencia",
+                                "No se pudieron leer las series seleccionadas.")
+            return
+
+        # (Optional) UI confirmation
+        QMessageBox.information(
+            self,
+            "Modo sumario (prueba)",
+            f"Se detectaron {len(selected)} series seleccionadas.\n"
+            "Consulta la consola para ver detalles."
+        )
+
+        EXPORT_DIR = base_path('test_exports')
+        os.makedirs(EXPORT_DIR, exist_ok=True)
+        ts = QDateTime.currentDateTime().toString("yyyyMMdd_HHmmss")
+        output_path = os.path.join(
+            EXPORT_DIR, f"reporte_sumario_{len(selected)}series_{ts}.docx")
+
+        self.progressBar.setValue(0)
+        self.progressBar.setVisible(True)
+        QApplication.processEvents()
+
+        # Background worker
+        def task():
+            return ReportGenerator.generate_summary(
+                selected_series=selected,
+                output_path=output_path,
+                progress_callback=self.report_worker.signals.progress.emit
+            )
+
+        self.report_worker = Worker(task)
+        self.report_worker.signals.result.connect(self.on_report_finished)
+        self.report_worker.signals.error.connect(self.on_report_error)
+        self.report_worker.signals.progress.connect(self.progressBar.setValue)
+        self.threadpool.start(self.report_worker)
+
+    def get_selected_series_rows(self):
+        """Return a list of selected row indexes for tableWidgetSeries.
+        Prefers the checkbox column (SeriesCheck) if present; falls back to actual row selection."""
+        rows = []
+
+        # If you’re using the parallel checkbox column (series_checkboxes) built in load_series(), use it.
+        if hasattr(self, "series_checkboxes") and self.series_checkboxes:
+            for i, cb in enumerate(self.series_checkboxes):
+                if cb.isChecked():
+                    rows.append(i)
+
+        # Fallback: ExtendedSelection on the main table
+        if not rows:
+            sel = self.tableWidgetSeries.selectionModel()
+            if sel:
+                rows = sorted({idx.row() for idx in sel.selectedRows()})
+
+        return rows
+
+    def update_series_selection_dependent_ui(self):
+        rows = self.get_selected_series_rows()
+        if len(rows) >= 2:
+            self.pushButtonGenerateReport.setText("Generar informe sumario")
+        else:
+            self.pushButtonGenerateReport.setText("Generar informe de sesión")
 
     def run_report_generation(self, paciente_id, output_path, prueba_contador_id, include_both_shoulders, hombro):
         ReportGenerator.generate(
@@ -982,6 +1108,8 @@ class PatientDialog(QDialog):
             header.sectionClicked.connect(self.tableWidgetSeries.sortItems)
         self.tableWidgetPatients.setSortingEnabled(True)
 
+        self.update_series_selection_dependent_ui()
+
     def on_patient_selected(self, row, column):
         paciente_id_item = self.tableWidgetPatients.item(row, 2)
         if paciente_id_item:
@@ -1196,13 +1324,33 @@ class PatientDialog(QDialog):
         self.load_series(paciente_id)
 
     def generate_patient_report(self):
-        patient_row = self.get_checked_row(self.tableWidgetPatientsCheck)
-        series_row = self.get_checked_row(self.tableWidgetSeriesCheck)
+        # Use the unified selector so it works with checkboxes OR direct row selection
+        rows = self.get_selected_series_rows()
 
-        if patient_row == -1 or series_row == -1:
+        if len(rows) == 0:
+            QMessageBox.warning(self, "Advertencia",
+                                "Selecciona al menos una serie.")
+            return
+
+        # === MULTI-SERIES PATH ===
+        if len(rows) >= 2:
+            try:
+                self.generate_patient_summary(rows)
+            except Exception as e:
+                QMessageBox.critical(
+                    self, "Error", f"Ocurrió un error en el informe sumario:\n\n{e}")
+            return
+
+        # === SINGLE-SERIES PATH (original logic preserved) ===
+        # Keep patient selection rule exactly as you had it
+        patient_row = self.get_checked_row(self.tableWidgetPatientsCheck)
+        if patient_row == -1:
             QMessageBox.warning(self, "Advertencia",
                                 "Selecciona un paciente y una serie.")
             return
+
+        # For the series, use the one row from our unified selection
+        series_row = rows[0]
 
         nombre = self.tableWidgetPatients.item(patient_row, 0).text()
         apellido = self.tableWidgetPatients.item(patient_row, 0).text()
@@ -1254,6 +1402,72 @@ class PatientDialog(QDialog):
             )
             return output_path
 
+        self.report_worker = Worker(task)
+        self.report_worker.signals.result.connect(self.on_report_finished)
+        self.report_worker.signals.error.connect(self.on_report_error)
+        self.report_worker.signals.progress.connect(self.progressBar.setValue)
+
+        self.threadpool.start(self.report_worker)
+
+    # def generate_patient_report(self):
+    #     patient_row = self.get_checked_row(self.tableWidgetPatientsCheck)
+    #     series_row = self.get_checked_row(self.tableWidgetSeriesCheck)
+
+    #     if patient_row == -1 or series_row == -1:
+    #         QMessageBox.warning(self, "Advertencia",
+    #                             "Selecciona un paciente y una serie.")
+    #         return
+
+    #     nombre = self.tableWidgetPatients.item(patient_row, 0).text()
+    #     apellido = self.tableWidgetPatients.item(patient_row, 0).text()
+    #     cedula = self.tableWidgetPatients.item(patient_row, 1).text()
+
+    #     pac_id = self.tableWidgetSeries.item(series_row, 0).text()
+    #     pac_cont_id = self.tableWidgetSeries.item(series_row, 1).text()
+    #     pac_prue_num = self.tableWidgetSeries.item(series_row, 2).text()
+
+    #     full_name = f"{nombre} {apellido}"
+
+    #     if self.prefs.get("General", "suppress_warning", fallback="False") != "True":
+    #         QMessageBox.information(
+    #             self,
+    #             "Confirmación de generación de informe",
+    #             f'Estás a punto de crear un <b>{self.pushButtonGenerateReport.text()[8:]}</b> con los siguientes datos:<br><br>'
+    #             f'Nombre:&nbsp;&nbsp;{full_name}<br>'
+    #             f'Cédula:&nbsp;&nbsp;{cedula}<br><br>'
+    #             f'Paciente ID:&nbsp;&nbsp;{pac_id}<br>'
+    #             f'Prueba contador id:&nbsp;&nbsp;{pac_cont_id}<br>'
+    #             f'Paciente prueba numero:&nbsp;&nbsp;{pac_prue_num}<br>'
+    #         )
+
+    #     simetria = self.tableWidgetSeries.item(
+    #         series_row, 5).text().strip().lower()
+    #     hombro = self.tableWidgetSeries.item(
+    #         series_row, 6).text().strip().lower()
+
+    #     include_both_shoulders = (
+    #         simetria == "simetría bilateral" and hombro == "hombro ambos"
+    #     )
+
+    #     EXPORT_DIR = base_path('test_exports')
+    #     output_path = os.path.join(
+    #         EXPORT_DIR, f"reporte_paciente_{pac_id}.docx")
+
+    #     self.progressBar.setValue(0)
+    #     self.progressBar.setVisible(True)
+    #     QApplication.processEvents()
+
+    #     def task():
+    #         ReportGenerator.generate(
+    #             paciente_id=pac_id,
+    #             output_path=output_path,
+    #             prueba_contador_id=pac_cont_id,
+    #             include_both_shoulders=include_both_shoulders,
+    #             hombro_afectado=hombro,
+    #             progress_callback=self.report_worker.signals.progress.emit  # ✅ pass emitter directly
+    #         )
+    #         return output_path
+
         # def task(progress_callback):
         #     ReportGenerator.generate(
         #         paciente_id=pac_id,
@@ -1265,13 +1479,13 @@ class PatientDialog(QDialog):
         #     )
         #     return output_path
 
+        # # self.report_worker = Worker(task)
         # self.report_worker = Worker(task)
-        self.report_worker = Worker(task)
-        self.report_worker.signals.result.connect(self.on_report_finished)
-        self.report_worker.signals.error.connect(self.on_report_error)
-        self.report_worker.signals.progress.connect(self.progressBar.setValue)
+        # self.report_worker.signals.result.connect(self.on_report_finished)
+        # self.report_worker.signals.error.connect(self.on_report_error)
+        # self.report_worker.signals.progress.connect(self.progressBar.setValue)
 
-        self.threadpool.start(self.report_worker)
+        # self.threadpool.start(self.report_worker)
 
     # def generate_patient_report(self):
     #     # current_row = self.tableWidgetPatients.currentRow()
@@ -1372,11 +1586,28 @@ class PatientDialog(QDialog):
         #                         & nbsp
         #                         {pac_id}')
 
+    # def on_report_finished(self, output_path):
+    #     self.progressBar.setValue(100)
+    #     QMessageBox.information(
+    #         self, "Informe generado", f"✅ El informe ha sido guardado en:\n{output_path}")
+    #     self.progressBar.setVisible(False)
+
     def on_report_finished(self, output_path):
         self.progressBar.setValue(100)
-        QMessageBox.information(
-            self, "Informe generado", f"✅ El informe ha sido guardado en:\n{output_path}")
         self.progressBar.setVisible(False)
+
+        msg = QMessageBox(self)
+        msg.setWindowTitle("Informe generado")
+        msg.setText(f"✅ El informe ha sido guardado en:\n{output_path}")
+        msg.setIcon(QMessageBox.Information)
+
+        ok_button = msg.addButton("OK", QMessageBox.AcceptRole)
+        show_button = msg.addButton("Mostrar informe", QMessageBox.ActionRole)
+
+        msg.exec_()
+
+        if msg.clickedButton() == show_button:
+            QDesktopServices.openUrl(QUrl.fromLocalFile(output_path))
 
     def on_report_error(self, exception):
         self.progressBar.setVisible(False)
@@ -1657,10 +1888,12 @@ class PatientDialog(QDialog):
             self.tableWidgetSeries.selectRow(row)
             self.tableWidgetSeriesCheck.selectRow(row)
 
-        if len(selected_rows) >= 2:
-            self.pushButtonGenerateReport.setText("Generar informe sumario")
-        else:
-            self.pushButtonGenerateReport.setText("Generar informe de sesión")
+        # if len(selected_rows) >= 2:
+        #     self.pushButtonGenerateReport.setText("Generar informe sumario")
+        # else:
+        #     self.pushButtonGenerateReport.setText("Generar informe de sesión")
+
+        self.update_series_selection_dependent_ui()
 
     def on_patient_row_clicked(self, row, column):
         self.tableWidgetPatients.selectRow(row)
