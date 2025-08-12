@@ -549,19 +549,19 @@
        </property>
       </widget>
      </item>
-     <item>
-      <widget class="QPushButton" name="pushButtonExit">
-       <property name="font">
-        <font>
-         <pointsize>12</pointsize>
-        </font>
-       </property>
-       <property name="text">
-        <string>Salir</string>
-       </property>
-      </widget>
-     </item>
     </layout>
+   </item>
+   <item>
+    <widget class="QPushButton" name="pushButtonExit">
+     <property name="font">
+      <font>
+       <pointsize>12</pointsize>
+      </font>
+     </property>
+     <property name="text">
+      <string>Salir</string>
+     </property>
+    </widget>
    </item>
    <item>
     <widget class="QProgressBar" name="progressBar">
@@ -594,8 +594,6 @@
   <tabstop>pushButtonNewSeries</tabstop>
   <tabstop>pushButtonEditSeries</tabstop>
   <tabstop>pushButtonDeleteSeries</tabstop>
-  <tabstop>pushButtonGenerateReport</tabstop>
-  <tabstop>pushButtonExit</tabstop>
   <tabstop>tableWidgetPatientsCheck</tabstop>
   <tabstop>tableWidgetPatients</tabstop>
   <tabstop>tableWidgetSeriesCheck</tabstop>

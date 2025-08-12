@@ -269,7 +269,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
             # Instantiate PlotController once
             self.plot_controller = PlotController(
                 parent=self,
-                container=self.form_btm_graph,
+                container=self.lbl_background,
                 main_window=self)
 
             # 3. Share plot_controller back into initializer + main_window
@@ -401,6 +401,9 @@ class ApplicationWindow(QtWidgets.QMainWindow):
             tab_index = self.tabWidgetRight.indexOf(self.tabWebcam)
             self.tabWidgetRight.setTabIcon(
                 tab_index, QIcon(webcam_deactivated_icon_path))
+
+            self.btn_one_button.clicked.connect(self.one_button_click)
+            self.btn_pmsystem.clicked.connect(self.btn_pmsystem_click)
 
         def btn_pmsystem_click(self):
             # self.one_click()
