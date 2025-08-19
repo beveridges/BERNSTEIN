@@ -14,6 +14,7 @@ from helpers.prueba_helpers import (
 from reports.plotters.joint_range_plotter import JointRangePlotter
 from reports.plotters.tiempo_de_permanencia_plotter import TiempoPermanenciaPlotter
 from reports.plotters.radar_plotter import RadarPlotter
+from reports.plotters.radar_plotter import plot_sessions_radar_overlay
 from reports.plotters.angle_velocity_plotter import AngleVelocityPlotter
 from reports.plotters.angle_acceleration_plotter import AngleAccelerationPlotter
 
@@ -21,6 +22,8 @@ from reports.doc_report_writer import replace_placeholders
 from utilities.path_utils import base_path
 
 TEMPLATE_PATH = base_path('reports/templates', "informe_plantilla.docx")
+TEMPLATE_SUMMARY_PATH = base_path(
+    'reports/templates', "informe_plantilla_summary.docx")
 
 
 class ReportGenerator:
@@ -436,22 +439,102 @@ class ReportGenerator:
 
     @staticmethod
     def generate_summary(selected_series, output_path, progress_callback=None):
-        print("=== MULTI-SERIES REPORT TEST ===")
-        print(f"Total selected series: {len(selected_series)}\n")
+        """
+        Build the multi-session Summary report using informe_plantilla_summary.docx.
+        Expects 'selected_series' to be a list[dict] that includes 'prueba_contador_id'.
+        """
+        # --- progress helper ---
+        def _emit(p):
+            if progress_callback:
+                try:
+                    progress_callback(int(p))
+                except Exception:
+                    pass
 
+        _emit(5)
+
+        # 1) Collect prueba_contador_id values
+        prueba_ids = []
         for s in selected_series:
-            print(
-                f"Paciente ID = {s['paciente_id']}, "
-                f"Prueba Contador ID = {s['prueba_contador_id']}, "
-                f"Paciente Prueba Num = {s['paciente_prueba_numero']}"
-            )
+            pid = s.get("prueba_contador_id")
+            if pid is None:
+                continue
+            try:
+                prueba_ids.append(int(pid))
+            except Exception:
+                pass
 
-        # TODO: replace this print with actual summary generation logic
-        # For now, just make an empty file so the path is valid
-        with open(output_path, "w", encoding="utf-8") as f:
-            f.write("Resumen de múltiples series (dummy)\n")
+        if len(prueba_ids) < 2:
+            raise ValueError(
+                "Se requieren dos o más series seleccionadas para el informe resumido.")
+
+        # 2) Replacements (text placeholders)
+        # IMPORTANT: keys are WITHOUT {{ }} because replace_placeholders() expects raw keys
+        replacements = {
+            "tipo_de_informe": "Informe resumido"
+        }
+
+        # 3) Build radar overlays (image placeholders)
+        # Your DOCX placeholders are: {{radar_overlay_ambos}}, {{radar_overlay_hi}}, {{radar_overlay_hd}}
+        # We'll fill image_map with matching keys (without braces).
+        image_map = {}
+
+        # AMBOS
+        overlays = plot_sessions_radar_overlay(
+            prueba_ids, hombro="ambos", debug=False)
+        if isinstance(overlays, dict) and overlays:
+            img = next(iter(overlays.values()), None)  # first BytesIO
+            if img is not None:
+                image_map["radar_overlay_ambos"] = img
+        _emit(35)
+
+        # HI (izquierdo)
+        overlays = plot_sessions_radar_overlay(
+            prueba_ids, hombro="hi", debug=False)
+        if isinstance(overlays, dict) and overlays:
+            img = next(iter(overlays.values()), None)
+            if img is not None:
+                image_map["radar_overlay_hi"] = img
+        _emit(60)
+
+        # HD (derecho)
+        overlays = plot_sessions_radar_overlay(
+            prueba_ids, hombro="hd", debug=False)
+        if isinstance(overlays, dict) and overlays:
+            img = next(iter(overlays.values()), None)
+            if img is not None:
+                image_map["radar_overlay_hd"] = img
+        _emit(80)
+
+        # 4) Ensure output folder exists
+        os.makedirs(os.path.dirname(output_path), exist_ok=True)
+
+        # 5) Render DOCX with your summary template
+        replace_placeholders(TEMPLATE_SUMMARY_PATH,
+                             output_path, replacements, image_map)
+        _emit(100)
 
         return output_path
+
+
+# @staticmethod
+    # def generate_summary(selected_series, output_path, progress_callback=None):
+    #     print("=== MULTI-SERIES REPORT TEST ===")
+    #     print(f"Total selected series: {len(selected_series)}\n")
+
+    #     for s in selected_series:
+    #         print(
+    #             f"Paciente ID = {s['paciente_id']}, "
+    #             f"Prueba Contador ID = {s['prueba_contador_id']}, "
+    #             f"Paciente Prueba Num = {s['paciente_prueba_numero']}"
+    #         )
+
+    #     # TODO: replace this print with actual summary generation logic
+    #     # For now, just make an empty file so the path is valid
+    #     with open(output_path, "w", encoding="utf-8") as f:
+    #         f.write("Resumen de múltiples series (dummy)\n")
+
+    #     return output_path
         # """
         # selected_series: list[dict] with keys:
         #     - paciente_id

@@ -1,0 +1,125 @@
+﻿ID,Área,Título,Precondiciones / Preparación,Pasos,Resultado Esperado,Prioridad,Estado (Pasa/Falla),Notas / Evidencia,,,,
+PM-001,Pacientes,Create paciente with minimum required fields,Aplicación launches; BD reachable.,"1. Abrir Gestor de Pacientes
+2. Click 'Nuevo'
+3. Fill only required fields
+4. Click 'Guardar'",New paciente aparece in tabla; fila inserted in BD; no errores de validación.,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+PM-002,Pacientes,Create paciente with all fields,Aplicación launches; BD reachable.,"1. Abrir Gestor de Pacientes
+2. Click 'Nuevo'
+3. Fill all fields including optional
+4. Click 'Guardar'",Patient saved; all values persisted; tabla columnas populate accordingly.,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+PM-003,Pacientes,Validation: missing required field,Aplicación launches; BD reachable.,"1. Abrir Gestor de Pacientes
+2. Click 'Nuevo'
+3. Dejar a required field blank (e.g., cédula)
+4. Click 'Guardar'",Guardar prevented; clear mensaje de validación mostrado; no fila inserted.,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+PM-004,Pacientes,Validation: duplicado cédula rejected,One existente paciente with cédula X.,"1. Create another paciente using the same cédula X
+2. Click 'Guardar'",Guardar prevented; duplicado error mostrado; BD unchanged.,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+PM-005,Pacientes,Edit paciente and save,Existing paciente P existe.,"1. Seleccionar paciente P
+2. Click 'Editar'
+3. Modificar name and DOB
+4. Click 'Guardar'",Changes persist; reselect paciente shows updated values; BD fila updated.,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+PM-006,Pacientes,Edit paciente then cancel,Existing paciente P existe.,"1. Seleccionar paciente P
+2. Click 'Editar'
+3. Modificar some fields
+4. Click 'Cancelar' or close dialog",No changes persist; values remain as before.,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+PM-007,Pacientes,Delete paciente and confirm,Existing paciente P existe.,"1. Seleccionar paciente P
+2. Click 'Borrar'
+3. Confirmar eliminación",Patient desaparece from tabla; BD fila removed; dependent data behaves as designed (cascade or blocked with mensaje).,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+PM-008,Pacientes,Delete paciente then close aplicación,Existing paciente P existe.,"1. Seleccionar paciente P
+2. Delete and confirm
+3. Cerrar la aplicación
+4. Reabrir la aplicación",Patient permanece deleted; no reappearance; BD consistent.,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+PM-009,Pacientes,Mass create 50 pacientes (rendimiento & estabilidad),None.,"1. Create 50 pacientes via UI (use quick data)
+2. Scroll, sort, filter",Sin bloqueos; UI permanece responsiva; all filas present after restart.,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+PM-010,Pacientes,Mass delete selected pacientes,At least 10 test pacientes exist.,"1. Multi-select 5–10 pacientes
+2. Click 'Borrar'
+3. Confirmar",All selected filas removed; no partial state; BD consistent.,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+SR-011,Búsqueda,Search by Patient ID (exact match),At least one paciente with known ID existe.,"1. Ingresar exact paciente ID
+2. Click 'Buscar'",Row(s) matching ID appear; others hidden.,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+SR-012,Búsqueda,Search by Cédula (exact match),Known cédula existe.,"1. Ingresar exact cédula
+2. Click 'Buscar'",Matches mostrado correctly.,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+SR-013,Búsqueda,Search by Fecha de Nacimiento (exact date),Known DOB existe.,"1. Ingresar DOB in expected format
+2. Click 'Buscar'",Matches mostrado correctly.,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+SR-014,Búsqueda,Wildcard * allowed only in ID field alone,None.,"1. Ingresar '*' in ID field only
+2. Dejar other fields blank
+3. Click 'Buscar'",All pacientes listed; no error.,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+SR-015,Búsqueda,Wildcard * invalid with other fields filled,None.,"1. Ingresar '*' in ID plus a value in Cédula or DOB
+2. Click 'Buscar'",Search treats as '*' only (lists all) per spec; sin bloqueo; no mixed logic.,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+SR-016,Búsqueda,Blank inputs trigger warning,None.,"1. Dejar all search inputs blank
+2. Click 'Buscar'",Advertencia mostrado; no query executed.,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+SR-017,Búsqueda,No match case,None.,"1. Ingresar a non-existent ID or cédula
+2. Click 'Buscar'",Empty result mensaje; no errors.,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+SR-018,Búsqueda,Reset/clear search,A filtered result is displayed.,"1. Click 'Limpiar' or Eliminar filters
+2. Click 'Buscar'",Full tabla restored.,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+SE-019,Sesiones,Create sesión folder with correct naming,Pick a paciente with id/cedula/DOB known.,"1. Start a nuevo sesión for the paciente
+2. Guardar sesión",Folder path matches: pacientes/{paciente_id}_{cedula}_{fecha_nacimiento}_{timestamp}/sesion_{paciente_prueba_numero}_pcid{prueba_contador_id}/,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+SE-020,Sesiones,Agregar .mot files on initial save,Session open.,"1. Agregar 3 .mot files for set 1
+2. Click 'Guardar'",.mot blobs inserted into BD; paths stored using full path (not reconstructed).,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+SE-021,Sesiones,Edit sesión: replace .mot set,Session with existente .mot files.,"1. Abrir Edición
+2. Eliminar one existente .mot
+3. Agregar a nuevo .mot
+4. Click 'Guardar'",BD filas updated: removed file filas deleted; nuevo file filas inserted; no duplicates.,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+SE-022,Sesiones,Eliminar .mot via UI → BD reflects deletion,Session with at least one .mot.,"1. Abrir Edición
+2. Eliminar a .mot
+3. Guardar",Corresponding BD fila removed; not reinserted on refresh.,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+SE-023,Sesiones,Avoid duplicado inserts on edit,Session with 3 .mot files.,"1. Abrir Edición
+2. Without changes, click 'Guardar'",BD fila count unchanged.,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+SE-024,Sesiones,Use stored full file paths (no reconstruction),Session with known paths stored.,1. Abrir Edición and Guardar without changes,Paths in BD remain identical; no recomputed basenames appended.,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+SE-025,Sesiones,Large .mot file handling,"Have a large .mot (e.g., >20MB).",1. Agregar and Guardar,UI responsiva; progress/feedback mostrado; sin bloqueo; BD insert succeeds.,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+SE-026,Sesiones,Invalid .mot file (wrong format),Have a text file renamed .mot.,"1. Attempt to add
+2. Guardar",Validation error; clear mensaje; nothing inserted.,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+PL-027,Gráficas,Load .mot and gráfica first columna,Valid .mot available.,"1. Load .mot
+2. Seleccionar Y axis columna
+3. Plot",Plot renders; ejes límites auto-populated; widgets enabled.,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+PL-028,Gráficas,Upper/Lower superposición toggles on/off,Plot visible.,"1. Toggle 'Arriba' on/off
+2. Toggle 'Abajo' on/off",Overlays appear/disappear correctly; leyenda/título unaffected.,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+PL-029,Gráficas,Adjust RdAa_min freely without jumping,Plot visible; superposición enabled.,"1. Set RdAa_min to a nuevo value
+2. Drag red limit line",RdAa_min does not jump up; permanece user-defined unless not changed by user yet.,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+PL-030,Gráficas,Red limit line changes do not overwrite manual RdAa_min,Plot visible; RdAa_min already manually set.,"1. Move red line
+2. Inspect RdAa_min spinbox",RdAa_min stays at user value (by policy).,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+PL-031,Gráficas,Reset axis buttons restore defaults,Plot visible.,"1. Zoom/pan
+2. Hacer clic en 'Restablecer X'
+3. Hacer clic en 'Restablecer Y'",Original límites restored; superposiciones re-render correctly.,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+PL-032,Gráficas,Múltiples gráficas sequentially,Two .mot files.,"1. Plot file A
+2. Plot file B",No artifacts; previous superposiciones cleared; widgets reflect file B.,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+EX-033,ExcelDialog,AVERAGE over slice formula,Load .mot with columna arm_flex_l.,"1. Abrir ExcelDialog
+2. Seleccionar arm_flex_l
+3. Ingresar =AVERAGE(arm_flex_l[-3:])
+4. Apply",Overlay line displayed; numeric result mostrado; sin bloqueo.,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+EX-034,ExcelDialog,Invalid formula returns útil error,Any .mot.,"1. Ingresar =FOOBAR(col)
+2. Apply",User-friendly mensaje de error; sin bloqueo.,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+EX-035,ExcelDialog,Overlay visibility toggle,A computed superposición existe.,1. Toggle superposición off/on,Overlay aparece/desaparece; main gráfica unchanged.,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+RG-036,Informes,Único selection uses informe_plantilla.docx,At least one sesión with data; exactly 1 paciente selected.,1. Click 'Generar informe',Report generated from plantilla; placeholders filled; images embedded.,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+RG-037,Informes,Múltiples selection uses multi-paciente plantilla,Seleccionar 2+ pacientes.,1. Click 'Generar informe',Alternate plantilla used; one section per paciente; sin bloqueo.,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+RG-038,Informes,"Placeholders filled for flex/abd/rot, sets 1–3, both shoulders",Session with valid mot_data,1. Generate informe,All stats present: max/min/promedio/range/frequency/duration; left/right suffix rules respected.,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+RG-039,Informes,Bad plantilla path shows clear error,Temporarily rename plantilla file.,1. Generate informe,Error manejado correctamente dialog; sin bloqueo; registros contain traceback.,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+PR-040,Preferencias,Cambiar frame rate preference and persist,Aplicación open; default freq known.,"1. Abrir Preferencias
+2. Cambiar frecuencia de imagen
+3. Guardar
+4. Restart aplicación","New value is applied, used by camera start.",Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+PR-041,Preferencias,Invalid preference value rejected,Aplicación open.,"1. Set frequency to non-numeric
+2. Guardar",Validation error; previous value preserved.,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+CM-042,Cámara,Start/stop camera and recording,Webcam connected.,"1. Hacer clic en el área de la cámara para iniciar
+2. Hacer clic en 'Grabar'
+3. Wait 3s
+4. Hacer clic en 'Detener'",Elapsed timer increments; file saved; UI states toggle correctly.,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+CM-043,Cámara,Switch camera device while running,Two cameras if possible.,"1. Iniciar la cámara A
+2. Switch to camera B",A stops cleanly (writer/capture released); B starts and displays frames.,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+CM-044,Cámara,Desactivar la cámara and verify external apps can use it,Windows Camera aplicación available.,"1. Iniciar la cámara in aplicación
+2. Desactivar la cámara
+3. Close aplicación
+4. Abrir la aplicación Cámara de Windows",Camera available; no device busy error.,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+CM-045,Cámara,Start/stop repeatedly (10x),Webcam connected.,1. Loop: start → record 2s → stop → deactivate (x10),No leaks/crashes; device always released; registros clean.,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+FS-046,Sistema de archivos,Session folder created only in timestamped path,Observe filesystem.,1. Create sesión,Exactly one folder (timestamped) includes 'sesion_*' subdir; no stray non-timestamped folder.,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+FS-047,Sistema de archivos,"Delete sesión removes in-BD .mot filas, preserves or removes files as designed",Have sesión with files.,1. Delete sesión (if supported),BD filas updated; file retention behavior matches spec; no orphan filas.,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+FS-048,Sistema de archivos,Permissions error handling,Mark sesión directory read-only.,1. Try to save nuevo sesión,Clear error; no partial save; aplicación recovers.,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+RB-049,Robustez,BD temporarily unreachable,Stop BD or point to wrong path.,"1. Open aplicación
+2. Abrir Gestor de Pacientes",Error manejado correctamente; retry or guidance; sin bloqueo.,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+RB-050,Robustez,Operate dialogs while recording,Iniciar la grabación.,"1. Abrir Gestor de Pacientes
+2. Edit and save a paciente
+3. Detener la grabación",No deadlocks; both operations succeed; UI responsiva.,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+RB-051,Robustez,Unexpected .mot columnas handled,Craft a .mot with extra or missing columnas.,1. Load and gráfica,UI offers available columnas; missing ones ignored; sin bloqueo.,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+RB-052,Robustez,Apagado correcto leaves no locks,Aplicación open; camera inactive or active (run twice).,1. Close aplicación (X),Process exits; camera free; no lingering python.exe; registros show clean shutdown.,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+UX-053,Usabilidad,All dialogs have titles and texto de ayuda,None.,"1. Abrir cada diálogo (Patients, Excel, IK, Preferencias, Acerca de, Ayuda)",Consistent localized titles; tooltips/help present.,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+UX-054,Usabilidad,Navegación por teclado & orden de enfoque,None.,"1. Tab through fields in Patient dialog
+2. Activate botones predeterminados via Ingresar/Esc",Reasonable focus chain; Esc cancels edit; Ingresar saves when appropriate.,Alta,,"Screenshot, BD fila count, registro excerpt",,,,
+UX-055,Usabilidad,Icons load correctly,None.,1. Scan UI visually,No missing icons; high-DPI crispness OK.,Alta,,"Screenshot, BD fila count, registro excerpt",,,,

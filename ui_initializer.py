@@ -46,6 +46,8 @@ class UIInitializer:
         # Tools Menu
         mw.tools_menu.imuPlacer_action = QAction("&IMU Posicionamiento")
         mw.tools_menu.imuIK_action = QAction("&IMU Cinemática inversa")
+        mw.tools_menu.scanDOT_action = QAction(QIcon(
+            base_path('resources/icons', 'icn_experimental.png')), "&Scan Movella DOT")
         mw.tools_menu.preferences_action = QAction("&Preferencias")
 
         mw.tools_menu.EXCEL_expression_action = QAction(QIcon(
@@ -54,11 +56,12 @@ class UIInitializer:
         # QIcon(base_path('resources/icons', 'icn_b.png')))
 
         mw.tools_menu.addActions(
-            [mw.tools_menu.imuPlacer_action, mw.tools_menu.imuIK_action, mw.tools_menu.addSeparator(), mw.tools_menu.EXCEL_expression_action, mw.tools_menu.addSeparator(), mw.tools_menu.preferences_action])
+            [mw.tools_menu.imuPlacer_action, mw.tools_menu.imuIK_action, mw.tools_menu.addSeparator(), mw.tools_menu.EXCEL_expression_action, mw.tools_menu.addSeparator(), mw.tools_menu.scanDOT_action, mw.tools_menu.addSeparator(), mw.tools_menu.preferences_action])
 
         mw.tools_menu.imuPlacer_action.triggered.connect(
             mw.open_imu_positioning_dialog)
         mw.tools_menu.imuIK_action.triggered.connect(mw.show_ik_dialog)
+        mw.tools_menu.imuIK_action.triggered.connect(mw.show_scanDOT_dialog)
         mw.tools_menu.EXCEL_expression_action.triggered.connect(
             mw.show_excel_dialog)
         mw.tools_menu.preferences_action.triggered.connect(

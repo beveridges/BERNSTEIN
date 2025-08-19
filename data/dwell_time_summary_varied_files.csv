@@ -1,0 +1,55 @@
+Filename,Set,Motion Type,Channel,Zone,Dwell Time (s)
+VARIED_MN_SB_HA_xxxx_1_1.mot,1,flexion_extension,arm_flex_r,Neutro (0–45°),16.92
+VARIED_MN_SB_HA_xxxx_1_1.mot,1,flexion_extension,arm_flex_r,Medio (46–90°),12.12
+VARIED_MN_SB_HA_xxxx_1_1.mot,1,flexion_extension,arm_flex_r,Extremo (>90°),25.15
+VARIED_MN_SB_HA_xxxx_1_1.mot,1,flexion_extension,arm_flex_l,Neutro (0–45°),19.93
+VARIED_MN_SB_HA_xxxx_1_1.mot,1,flexion_extension,arm_flex_l,Medio (46–90°),14.5
+VARIED_MN_SB_HA_xxxx_1_1.mot,1,flexion_extension,arm_flex_l,Extremo (>90°),42.32
+VARIED_MN_SB_HA_xxxx_1_2.mot,1,abduccion_aduccion,arm_add_r,Aducción (<45°),33.3
+VARIED_MN_SB_HA_xxxx_1_2.mot,1,abduccion_aduccion,arm_add_r,Abducción (46–90°),27.27
+VARIED_MN_SB_HA_xxxx_1_2.mot,1,abduccion_aduccion,arm_add_r,Abducción Extrema (>90°),29.43
+VARIED_MN_SB_HA_xxxx_1_2.mot,1,abduccion_aduccion,arm_add_l,Aducción (<45°),32.03
+VARIED_MN_SB_HA_xxxx_1_2.mot,1,abduccion_aduccion,arm_add_l,Abducción (46–90°),27.2
+VARIED_MN_SB_HA_xxxx_1_2.mot,1,abduccion_aduccion,arm_add_l,Abducción Extrema (>90°),30.77
+VARIED_MN_SB_HA_xxxx_1_3.mot,1,rotacion_interna_externa,arm_rot_r,Rot. Interna,4.27
+VARIED_MN_SB_HA_xxxx_1_3.mot,1,rotacion_interna_externa,arm_rot_r,Rot. Externa,4.37
+VARIED_MN_SB_HA_xxxx_1_3.mot,1,rotacion_interna_externa,arm_rot_r,Rot. Extrema (>30°),22.92
+VARIED_MN_SB_HA_xxxx_1_3.mot,1,rotacion_interna_externa,arm_rot_l,Rot. Interna,5.57
+VARIED_MN_SB_HA_xxxx_1_3.mot,1,rotacion_interna_externa,arm_rot_l,Rot. Externa,5.9
+VARIED_MN_SB_HA_xxxx_1_3.mot,1,rotacion_interna_externa,arm_rot_l,Rot. Extrema (>30°),31.8
+VARIED_MN_SB_HA_xxxx_2_1.mot,2,flexion_extension,arm_flex_r,Neutro (0–45°),16.02
+VARIED_MN_SB_HA_xxxx_2_1.mot,2,flexion_extension,arm_flex_r,Medio (46–90°),11.45
+VARIED_MN_SB_HA_xxxx_2_1.mot,2,flexion_extension,arm_flex_r,Extremo (>90°),22.63
+VARIED_MN_SB_HA_xxxx_2_1.mot,2,flexion_extension,arm_flex_l,Neutro (0–45°),21.48
+VARIED_MN_SB_HA_xxxx_2_1.mot,2,flexion_extension,arm_flex_l,Medio (46–90°),15.85
+VARIED_MN_SB_HA_xxxx_2_1.mot,2,flexion_extension,arm_flex_l,Extremo (>90°),39.42
+VARIED_MN_SB_HA_xxxx_2_2.mot,2,abduccion_aduccion,arm_add_r,Aducción (<45°),36.47
+VARIED_MN_SB_HA_xxxx_2_2.mot,2,abduccion_aduccion,arm_add_r,Abducción (46–90°),34.17
+VARIED_MN_SB_HA_xxxx_2_2.mot,2,abduccion_aduccion,arm_add_r,Abducción Extrema (>90°),19.37
+VARIED_MN_SB_HA_xxxx_2_2.mot,2,abduccion_aduccion,arm_add_l,Aducción (<45°),40.63
+VARIED_MN_SB_HA_xxxx_2_2.mot,2,abduccion_aduccion,arm_add_l,Abducción (46–90°),49.37
+VARIED_MN_SB_HA_xxxx_2_2.mot,2,abduccion_aduccion,arm_add_l,Abducción Extrema (>90°),0.0
+VARIED_MN_SB_HA_xxxx_2_3.mot,2,rotacion_interna_externa,arm_rot_r,Rot. Interna,4.88
+VARIED_MN_SB_HA_xxxx_2_3.mot,2,rotacion_interna_externa,arm_rot_r,Rot. Externa,5.05
+VARIED_MN_SB_HA_xxxx_2_3.mot,2,rotacion_interna_externa,arm_rot_r,Rot. Extrema (>30°),35.07
+VARIED_MN_SB_HA_xxxx_2_3.mot,2,rotacion_interna_externa,arm_rot_l,Rot. Interna,5.07
+VARIED_MN_SB_HA_xxxx_2_3.mot,2,rotacion_interna_externa,arm_rot_l,Rot. Externa,5.32
+VARIED_MN_SB_HA_xxxx_2_3.mot,2,rotacion_interna_externa,arm_rot_l,Rot. Extrema (>30°),32.88
+VARIED_MN_SB_HA_xxxx_3_1.mot,3,flexion_extension,arm_flex_r,Neutro (0–45°),24.95
+VARIED_MN_SB_HA_xxxx_3_1.mot,3,flexion_extension,arm_flex_r,Medio (46–90°),19.4
+VARIED_MN_SB_HA_xxxx_3_1.mot,3,flexion_extension,arm_flex_r,Extremo (>90°),32.4
+VARIED_MN_SB_HA_xxxx_3_1.mot,3,flexion_extension,arm_flex_l,Neutro (0–45°),16.35
+VARIED_MN_SB_HA_xxxx_3_1.mot,3,flexion_extension,arm_flex_l,Medio (46–90°),11.7
+VARIED_MN_SB_HA_xxxx_3_1.mot,3,flexion_extension,arm_flex_l,Extremo (>90°),23.5
+VARIED_MN_SB_HA_xxxx_3_2.mot,3,abduccion_aduccion,arm_add_r,Aducción (<45°),50.2
+VARIED_MN_SB_HA_xxxx_3_2.mot,3,abduccion_aduccion,arm_add_r,Abducción (46–90°),39.8
+VARIED_MN_SB_HA_xxxx_3_2.mot,3,abduccion_aduccion,arm_add_r,Abducción Extrema (>90°),0.0
+VARIED_MN_SB_HA_xxxx_3_2.mot,3,abduccion_aduccion,arm_add_l,Aducción (<45°),43.57
+VARIED_MN_SB_HA_xxxx_3_2.mot,3,abduccion_aduccion,arm_add_l,Abducción (46–90°),46.43
+VARIED_MN_SB_HA_xxxx_3_2.mot,3,abduccion_aduccion,arm_add_l,Abducción Extrema (>90°),0.0
+VARIED_MN_SB_HA_xxxx_3_3.mot,3,rotacion_interna_externa,arm_rot_r,Rot. Interna,7.73
+VARIED_MN_SB_HA_xxxx_3_3.mot,3,rotacion_interna_externa,arm_rot_r,Rot. Externa,8.4
+VARIED_MN_SB_HA_xxxx_3_3.mot,3,rotacion_interna_externa,arm_rot_r,Rot. Extrema (>30°),28.87
+VARIED_MN_SB_HA_xxxx_3_3.mot,3,rotacion_interna_externa,arm_rot_l,Rot. Interna,6.63
+VARIED_MN_SB_HA_xxxx_3_3.mot,3,rotacion_interna_externa,arm_rot_l,Rot. Externa,7.13
+VARIED_MN_SB_HA_xxxx_3_3.mot,3,rotacion_interna_externa,arm_rot_l,Rot. Extrema (>30°),29.5

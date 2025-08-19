@@ -62,6 +62,7 @@ class CsvConvertDialog(QDialog):
             df_info = pd.read_csv(
                 filepath, nrows=9, skiprows=1, on_bad_lines='skip')
             name = df_info.columns[1].replace(" ", "_").lower()
+            print(name)
         except Exception:
             return "__error__"
 

@@ -64,7 +64,9 @@ def add_page_x_of_y(paragraph, current_datetime):
     run2._r.append(fldChar2)
     run2._r.append(fldChar3)
 
-    paragraph.add_run(f" — Generado el {current_datetime}")
+    # paragraph.add_run(f" — Generado el {current_datetime}")
+    if "Generado el" not in paragraph.text:
+        paragraph.add_run(f" — Generado el {current_datetime}")
 
 
 def replace_placeholders(template_file, output_file, replacements, image_map=None):

@@ -1,0 +1,125 @@
+﻿ID,Area,Title,Preconditions / Setup,Steps,Expected Result,Priority,Status (Pass/Fail),Notes / Evidence,
+PM-001,Patients,Create patient with minimum required fields,App launches; DB reachable.,"1. Open Patient Manager
+2. Click 'Nuevo'
+3. Fill only required fields
+4. Click 'Guardar'",New patient appears in table; row inserted in DB; no validation errors.,High,,"Screenshot, DB row count, log excerpt",
+PM-002,Patients,Create patient with all fields,App launches; DB reachable.,"1. Open Patient Manager
+2. Click 'Nuevo'
+3. Fill all fields including optional
+4. Click 'Guardar'",Patient saved; all values persisted; table columns populate accordingly.,High,,"Screenshot, DB row count, log excerpt",
+PM-003,Patients,Validation: missing required field,App launches; DB reachable.,"1. Open Patient Manager
+2. Click 'Nuevo'
+3. Leave a required field blank (e.g., cédula)
+4. Click 'Guardar'",Save prevented; clear validation message shown; no row inserted.,High,,"Screenshot, DB row count, log excerpt",
+PM-004,Patients,Validation: duplicate cédula rejected,One existing patient with cédula X.,"1. Create another patient using the same cédula X
+2. Click 'Guardar'",Save prevented; duplicate error shown; DB unchanged.,High,,"Screenshot, DB row count, log excerpt",
+PM-005,Patients,Edit patient and save,Existing patient P exists.,"1. Select patient P
+2. Click 'Editar'
+3. Modify name and DOB
+4. Click 'Guardar'",Changes persist; reselect patient shows updated values; DB row updated.,High,,"Screenshot, DB row count, log excerpt",
+PM-006,Patients,Edit patient then cancel,Existing patient P exists.,"1. Select patient P
+2. Click 'Editar'
+3. Modify some fields
+4. Click 'Cancelar' or close dialog",No changes persist; values remain as before.,High,,"Screenshot, DB row count, log excerpt",
+PM-007,Patients,Delete patient and confirm,Existing patient P exists.,"1. Select patient P
+2. Click 'Borrar'
+3. Confirm deletion",Patient disappears from table; DB row removed; dependent data behaves as designed (cascade or blocked with message).,High,,"Screenshot, DB row count, log excerpt",
+PM-008,Patients,Delete patient then close app,Existing patient P exists.,"1. Select patient P
+2. Delete and confirm
+3. Close application
+4. Reopen application",Patient remains deleted; no reappearance; DB consistent.,High,,"Screenshot, DB row count, log excerpt",
+PM-009,Patients,Mass create 50 patients (performance & stability),None.,"1. Create 50 patients via UI (use quick data)
+2. Scroll, sort, filter",No crashes; UI remains responsive; all rows present after restart.,High,,"Screenshot, DB row count, log excerpt",
+PM-010,Patients,Mass delete selected patients,At least 10 test patients exist.,"1. Multi-select 5–10 patients
+2. Click 'Borrar'
+3. Confirm",All selected rows removed; no partial state; DB consistent.,High,,"Screenshot, DB row count, log excerpt",
+SR-011,Search,Search by Patient ID (exact match),At least one patient with known ID exists.,"1. Enter exact patient ID
+2. Click 'Buscar'",Row(s) matching ID appear; others hidden.,High,,"Screenshot, DB row count, log excerpt",
+SR-012,Search,Search by Cédula (exact match),Known cédula exists.,"1. Enter exact cédula
+2. Click 'Buscar'",Matches shown correctly.,High,,"Screenshot, DB row count, log excerpt",
+SR-013,Search,Search by Fecha de Nacimiento (exact date),Known DOB exists.,"1. Enter DOB in expected format
+2. Click 'Buscar'",Matches shown correctly.,High,,"Screenshot, DB row count, log excerpt",
+SR-014,Search,Wildcard * allowed only in ID field alone,None.,"1. Enter '*' in ID field only
+2. Leave other fields blank
+3. Click 'Buscar'",All patients listed; no error.,High,,"Screenshot, DB row count, log excerpt",
+SR-015,Search,Wildcard * invalid with other fields filled,None.,"1. Enter '*' in ID plus a value in Cédula or DOB
+2. Click 'Buscar'",Search treats as '*' only (lists all) per spec; no crash; no mixed logic.,High,,"Screenshot, DB row count, log excerpt",
+SR-016,Search,Blank inputs trigger warning,None.,"1. Leave all search inputs blank
+2. Click 'Buscar'",Warning shown; no query executed.,High,,"Screenshot, DB row count, log excerpt",
+SR-017,Search,No match case,None.,"1. Enter a non-existent ID or cédula
+2. Click 'Buscar'",Empty result message; no errors.,High,,"Screenshot, DB row count, log excerpt",
+SR-018,Search,Reset/clear search,A filtered result is displayed.,"1. Click 'Limpiar' or Remove filters
+2. Click 'Buscar'",Full table restored.,High,,"Screenshot, DB row count, log excerpt",
+SE-019,Sessions,Create session folder with correct naming,Pick a patient with id/cedula/DOB known.,"1. Start a new session for the patient
+2. Save session",Folder path matches: pacientes/{paciente_id}_{cedula}_{fecha_nacimiento}_{timestamp}/sesion_{paciente_prueba_numero}_pcid{prueba_contador_id}/,High,,"Screenshot, DB row count, log excerpt",
+SE-020,Sessions,Add .mot files on initial save,Session open.,"1. Add 3 .mot files for set 1
+2. Click 'Guardar'",.mot blobs inserted into DB; paths stored using full path (not reconstructed).,High,,"Screenshot, DB row count, log excerpt",
+SE-021,Sessions,Edit session: replace .mot set,Session with existing .mot files.,"1. Open Edit
+2. Remove one existing .mot
+3. Add a new .mot
+4. Click 'Guardar'",DB rows updated: removed file rows deleted; new file rows inserted; no duplicates.,High,,"Screenshot, DB row count, log excerpt",
+SE-022,Sessions,Remove .mot via UI → DB reflects deletion,Session with at least one .mot.,"1. Open Edit
+2. Remove a .mot
+3. Save",Corresponding DB row removed; not reinserted on refresh.,High,,"Screenshot, DB row count, log excerpt",
+SE-023,Sessions,Avoid duplicate inserts on edit,Session with 3 .mot files.,"1. Open Edit
+2. Without changes, click 'Guardar'",DB row count unchanged.,High,,"Screenshot, DB row count, log excerpt",
+SE-024,Sessions,Use stored full file paths (no reconstruction),Session with known paths stored.,1. Open Edit and Save without changes,Paths in DB remain identical; no recomputed basenames appended.,High,,"Screenshot, DB row count, log excerpt",
+SE-025,Sessions,Large .mot file handling,"Have a large .mot (e.g., >20MB).",1. Add and Save,UI responsive; progress/feedback shown; no crash; DB insert succeeds.,High,,"Screenshot, DB row count, log excerpt",
+SE-026,Sessions,Invalid .mot file (wrong format),Have a text file renamed .mot.,"1. Attempt to add
+2. Save",Validation error; clear message; nothing inserted.,High,,"Screenshot, DB row count, log excerpt",
+PL-027,Plotting,Load .mot and plot first column,Valid .mot available.,"1. Load .mot
+2. Select Y axis column
+3. Plot",Plot renders; axes limits auto-populated; widgets enabled.,High,,"Screenshot, DB row count, log excerpt",
+PL-028,Plotting,Upper/Lower overlay toggles on/off,Plot visible.,"1. Toggle 'Arriba' on/off
+2. Toggle 'Abajo' on/off",Overlays appear/disappear correctly; legend/title unaffected.,High,,"Screenshot, DB row count, log excerpt",
+PL-029,Plotting,Adjust RdAa_min freely without jumping,Plot visible; overlay enabled.,"1. Set RdAa_min to a new value
+2. Drag red limit line",RdAa_min does not jump up; remains user-defined unless not changed by user yet.,High,,"Screenshot, DB row count, log excerpt",
+PL-030,Plotting,Red limit line changes do not overwrite manual RdAa_min,Plot visible; RdAa_min already manually set.,"1. Move red line
+2. Inspect RdAa_min spinbox",RdAa_min stays at user value (by policy).,High,,"Screenshot, DB row count, log excerpt",
+PL-031,Plotting,Reset axis buttons restore defaults,Plot visible.,"1. Zoom/pan
+2. Click reset X
+3. Click reset Y",Original limits restored; overlays re-render correctly.,High,,"Screenshot, DB row count, log excerpt",
+PL-032,Plotting,Multiple plots sequentially,Two .mot files.,"1. Plot file A
+2. Plot file B",No artifacts; previous overlays cleared; widgets reflect file B.,High,,"Screenshot, DB row count, log excerpt",
+EX-033,ExcelDialog,AVERAGE over slice formula,Load .mot with column arm_flex_l.,"1. Open ExcelDialog
+2. Select arm_flex_l
+3. Enter =AVERAGE(arm_flex_l[-3:])
+4. Apply",Overlay line displayed; numeric result shown; no crash.,High,,"Screenshot, DB row count, log excerpt",
+EX-034,ExcelDialog,Invalid formula returns helpful error,Any .mot.,"1. Enter =FOOBAR(col)
+2. Apply",User-friendly error message; no crash.,High,,"Screenshot, DB row count, log excerpt",
+EX-035,ExcelDialog,Overlay visibility toggle,A computed overlay exists.,1. Toggle overlay off/on,Overlay appears/disappears; main plot unchanged.,High,,"Screenshot, DB row count, log excerpt",
+RG-036,Reporting,Single selection uses informe_plantilla.docx,At least one session with data; exactly 1 patient selected.,1. Click 'Generar informe',Report generated from plantilla; placeholders filled; images embedded.,High,,"Screenshot, DB row count, log excerpt",
+RG-037,Reporting,Multiple selection uses multi-patient template,Select 2+ patients.,1. Click 'Generar informe',Alternate template used; one section per patient; no crash.,High,,"Screenshot, DB row count, log excerpt",
+RG-038,Reporting,"Placeholders filled for flex/abd/rot, sets 1–3, both shoulders",Session with valid mot_data,1. Generate report,All stats present: max/min/promedio/range/frequency/duration; left/right suffix rules respected.,High,,"Screenshot, DB row count, log excerpt",
+RG-039,Reporting,Bad template path shows clear error,Temporarily rename plantilla file.,1. Generate report,Graceful error dialog; no crash; logs contain traceback.,High,,"Screenshot, DB row count, log excerpt",
+PR-040,Preferences,Change frame rate preference and persist,App open; default freq known.,"1. Open Preferences
+2. Change frecuencia de imagen
+3. Save
+4. Restart app","New value is applied, used by camera start.",High,,"Screenshot, DB row count, log excerpt",
+PR-041,Preferences,Invalid preference value rejected,App open.,"1. Set frequency to non-numeric
+2. Save",Validation error; previous value preserved.,High,,"Screenshot, DB row count, log excerpt",
+CM-042,Camera,Start/stop camera and recording,Webcam connected.,"1. Click camera area to start
+2. Click Record
+3. Wait 3s
+4. Click Stop",Elapsed timer increments; file saved; UI states toggle correctly.,High,,"Screenshot, DB row count, log excerpt",
+CM-043,Camera,Switch camera device while running,Two cameras if possible.,"1. Start camera A
+2. Switch to camera B",A stops cleanly (writer/capture released); B starts and displays frames.,High,,"Screenshot, DB row count, log excerpt",
+CM-044,Camera,Deactivate camera and verify external apps can use it,Windows Camera app available.,"1. Start camera in app
+2. Deactivate camera
+3. Close app
+4. Open Windows Camera",Camera available; no device busy error.,High,,"Screenshot, DB row count, log excerpt",
+CM-045,Camera,Start/stop repeatedly (10x),Webcam connected.,1. Loop: start → record 2s → stop → deactivate (x10),No leaks/crashes; device always released; logs clean.,High,,"Screenshot, DB row count, log excerpt",
+FS-046,Filesystem,Session folder created only in timestamped path,Observe filesystem.,1. Create session,Exactly one folder (timestamped) includes 'sesion_*' subdir; no stray non-timestamped folder.,High,,"Screenshot, DB row count, log excerpt",
+FS-047,Filesystem,"Delete session removes in-DB .mot rows, preserves or removes files as designed",Have session with files.,1. Delete session (if supported),DB rows updated; file retention behavior matches spec; no orphan rows.,High,,"Screenshot, DB row count, log excerpt",
+FS-048,Filesystem,Permissions error handling,Mark session directory read-only.,1. Try to save new session,Clear error; no partial save; app recovers.,High,,"Screenshot, DB row count, log excerpt",
+RB-049,Robustness,DB temporarily unreachable,Stop DB or point to wrong path.,"1. Open app
+2. Open Patient Manager",Graceful error; retry or guidance; no crash.,High,,"Screenshot, DB row count, log excerpt",
+RB-050,Robustness,Operate dialogs while recording,Start recording.,"1. Open Patient Manager
+2. Edit and save a patient
+3. Stop recording",No deadlocks; both operations succeed; UI responsive.,High,,"Screenshot, DB row count, log excerpt",
+RB-051,Robustness,Unexpected .mot columns handled,Craft a .mot with extra or missing columns.,1. Load and plot,UI offers available columns; missing ones ignored; no crash.,High,,"Screenshot, DB row count, log excerpt",
+RB-052,Robustness,Graceful shutdown leaves no locks,App open; camera inactive or active (run twice).,1. Close app (X),Process exits; camera free; no lingering python.exe; logs show clean shutdown.,High,,"Screenshot, DB row count, log excerpt",
+UX-053,Usability,All dialogs have titles and help text,None.,"1. Open each dialog (Patients, Excel, IK, Preferences, About, Help)",Consistent localized titles; tooltips/help present.,High,,"Screenshot, DB row count, log excerpt",
+UX-054,Usability,Keyboard navigation & focus order,None.,"1. Tab through fields in Patient dialog
+2. Activate default buttons via Enter/Esc",Reasonable focus chain; Esc cancels edit; Enter saves when appropriate.,High,,"Screenshot, DB row count, log excerpt",
+UX-055,Usability,Icons load correctly,None.,1. Scan UI visually,No missing icons; high-DPI crispness OK.,High,,"Screenshot, DB row count, log excerpt",

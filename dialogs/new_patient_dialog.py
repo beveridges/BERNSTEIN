@@ -9,6 +9,7 @@ from PyQt5.QtWidgets import QDialog, QMessageBox
 # from random import choice, randint
 import sqlite3
 
+from database.db import get_connection
 
 from utilities.new_patient_dropdown_info import GENERO_OPCIONES, BARRIO_OPCIONES, COMUNA_OPCIONES
 from utilities.path_utils import resource_path
@@ -68,16 +69,26 @@ class NewPatientDialog(QDialog):
         self.simulate_data()
         self.save_patient()  # now handles both insert and update
 
+    # def get_selected_connection(self):
+    #     if self.selected_db == "MySQL":
+    #         from database.db import get_connection
+    #         return get_connection(), "mysql"
+    #     else:
+    #         db_path = os.path.join(os.path.dirname(
+    #             __file__), ".././sqlite/bmcdatabase.db")
+    #         conn = sqlite3.connect(db_path)
+    #         conn.row_factory = sqlite3.Row
+    #         return conn, "sqlite"
+
     def get_selected_connection(self):
-        if self.selected_db == "MySQL":
-            from database.db import get_connection
-            return get_connection(), "mysql"
-        else:
-            db_path = os.path.join(os.path.dirname(
-                __file__), ".././sqlite/bmcdatabase.db")
-            conn = sqlite3.connect(db_path)
+        # Always use the app's central connector
+        from database.db import get_connection
+        conn = get_connection()
+        try:
             conn.row_factory = sqlite3.Row
-            return conn, "sqlite"
+        except Exception:
+            pass
+        return conn, "sqlite"
 
     # def insert_patient(self):
 
@@ -432,7 +443,9 @@ class NewPatientDialog(QDialog):
 
         conn = None
         try:
-            conn, db_type = self.get_selected_connection()
+            # conn, db_type = self.get_selected_connection()
+            # cursor = conn.cursor()
+            conn = get_connection()
             cursor = conn.cursor()
 
             now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -516,7 +529,7 @@ class NewPatientDialog(QDialog):
                         f"✅ Paciente guardado con ID: {self.paciente_id}\n📁 Carpeta creada:\n{self.patient_folder_path}"
                     )
 
-                conn.commit()
+            conn.commit()
             self.accept()
 
         except Exception as e:

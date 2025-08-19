@@ -7,6 +7,17 @@ import numpy as np
 
 
 def _plot_radar_set(mot_data, hombro, debug=False, summary=None):
+    """
+    Overlaid radar chart for multiple sessions (averaged sets).
+    mot_data: list of dicts with 'session', 'ejercicio', 'data'
+    hombro: 'HI' or 'HD'
+    """
+
+    import matplotlib.pyplot as plt
+    import numpy as np
+    from io import BytesIO
+
+    # Map exercise -> column names for each shoulder
     motion_map = {
         "HI": {"flex": "arm_flex_l", "abd": "arm_add_l", "rot": "arm_rot_l"},
         "HD": {"flex": "arm_flex_r", "abd": "arm_add_r", "rot": "arm_rot_r"},
@@ -18,87 +29,60 @@ def _plot_radar_set(mot_data, hombro, debug=False, summary=None):
     ]
     num_vars = len(labels)
     angles = np.linspace(0, 2 * np.pi, num_vars, endpoint=False).tolist()
-    angles += angles[:1]
+    angles += angles[:1]  # close loop
 
-    color_palettes = {
-        "HI": ["#ff9999", "#cc0000", "#990000"],
-        "HD": ["#99ccff", "#3366cc", "#003366"]
-    }
+    # Distinct colors per session
+    session_colors = ["#ff9999", "#99ccff", "#99ff99", "#ffcc99", "#cc99ff"]
 
-    sets = {}
+    # Organize data by session
+    sessions_dict = {}
     for entry in mot_data:
         if entry["ejercicio"] not in ["flex", "abd", "rot"]:
             continue
+        if "session" not in entry:
+            entry["session"] = "Session 1"  # fallback
+        if entry["session"] not in sessions_dict:
+            sessions_dict[entry["session"]] = {}
         df = entry["data"]
-        column = motion_map[hombro][entry["ejercicio"]]
-        set_number = entry.get("set", 1)
-        if column in df.columns:
-            sets.setdefault(set_number, {})
-            sets[set_number][f"{entry['ejercicio']}_max"] = df[column].max()
-            sets[set_number][f"{entry['ejercicio']}_min"] = df[column].min()
+        col = motion_map[hombro][entry["ejercicio"]]
+        if col in df.columns:
+            sessions_dict[entry["session"]
+                          ][f"{entry['ejercicio']}_max"] = df[col].max()
+            sessions_dict[entry["session"]
+                          ][f"{entry['ejercicio']}_min"] = df[col].min()
 
-    fig = plt.figure(figsize=(10, 12))
-    positions = [
-        [0.05, 0.70, 0.35, 0.23], [0.55, 0.70, 0.35, 0.23],
-        [0.05, 0.39, 0.35, 0.23], [0.55, 0.39, 0.35, 0.23],
-        [0.05, 0.08, 0.35, 0.23], [0.55, 0.08, 0.35, 0.23],
-    ]
+    # === Plot ===
+    fig, ax = plt.subplots(figsize=(8, 8), subplot_kw=dict(polar=True))
+    ax.set_theta_offset(np.pi / 2)
+    ax.set_theta_direction(-1)
+    ax.set_rlabel_position(0)
+    ax.set_xticks([])
+    ax.set_yticklabels([])
 
-    for i, set_number in enumerate(sorted(sets.keys())):
-        s = sets[set_number]
+    push_labels = {"Abducción", "Aducción"}
+    for angle, label in zip(angles[:-1], labels):
+        radius = 1.35 if label in push_labels else (
+            1.15 if label in {"Flexión", "Extensión"} else 1.4)
+        ax.text(angle, radius, label, size=10, weight='bold',
+                ha='center', va='center', transform=ax.get_xaxis_transform())
+
+    # Plot each session
+    for idx, (session_name, s) in enumerate(sessions_dict.items()):
         if len(s) < 6:
             continue
-
-        ax = fig.add_axes(positions[i * 2], polar=True)
-        table_ax = fig.add_axes(positions[i * 2 + 1])
-        table_ax.axis("off")
-
-        ax.set_theta_offset(np.pi / 2)
-        ax.set_theta_direction(-1)
-        ax.set_rlabel_position(0)
-        ax.set_xticks([])
-
         values = [
             s.get("flex_max", 0), s.get("abd_max", 0), s.get("rot_max", 0),
             s.get("flex_min", 0), s.get("abd_min", 0), s.get("rot_min", 0)
         ]
         values += values[:1]
-
-        color = color_palettes[hombro][i]
-        ax.plot(angles, values, color=color, linewidth=2)
+        color = session_colors[idx % len(session_colors)]
+        ax.plot(angles, values, color=color, linewidth=2, label=session_name)
         ax.fill(angles, values, color=color, alpha=0.25)
 
-        push_labels = {"Abducción", "Aducción"}
-        for angle, label in zip(angles[:-1], labels):
-            radius = 1.35 if label in push_labels else (
-                1.15 if label in {"Flexión", "Extensión"} else 1.4)
-            ax.text(angle, radius, label, size=10, weight='bold',
-                    ha='center', va='center', transform=ax.get_xaxis_transform())
+    ax.legend(loc="upper right", bbox_to_anchor=(1.3, 1.1))
+    ax.set_title(f"{hombro} — Radar Overlay", fontsize=14, weight='bold')
 
-        table = table_ax.table(
-            cellText=[
-                [f"{s.get('flex_max', 0):.1f}", f"{s.get('flex_min', 0):.1f}"],
-                [f"{s.get('abd_max', 0):.1f}", f"{s.get('abd_min', 0):.1f}"],
-                [f"{s.get('rot_max', 0):.1f}", f"{s.get('rot_min', 0):.1f}"]
-            ],
-            rowLabels=["Flexión", "Abducción", "Rotación"],
-            colLabels=["Max", "Min"],
-            loc='center',
-            cellLoc='center'
-        )
-
-        for (row, col), cell in table.get_celld().items():
-            text = cell.get_text().get_text().strip().lower()
-            if text in ["max", "min"]:
-                cell.set_facecolor(color)
-                cell.set_text_props(color='white', weight='bold')
-            else:
-                cell.set_facecolor("white")
-
-        fig.text(0.5, 0.93 - (i * 0.305), f"{hombro} - Set {set_number}",
-                 ha='center', va='bottom', fontsize=14, weight='bold')
-
-    plt.tight_layout(rect=[0, 0, 1, 0.96])
+    plt.tight_layout()
 
     if debug:
         plt.show()
@@ -109,6 +93,111 @@ def _plot_radar_set(mot_data, hombro, debug=False, summary=None):
     plt.close(fig)
     buf.seek(0)
     return buf
+
+
+# def _plot_radar_set(mot_data, hombro, debug=False, summary=None):
+#     motion_map = {
+#         "HI": {"flex": "arm_flex_l", "abd": "arm_add_l", "rot": "arm_rot_l"},
+#         "HD": {"flex": "arm_flex_r", "abd": "arm_add_r", "rot": "arm_rot_r"},
+#     }
+
+#     labels = [
+#         "Flexión", "Abducción", "Rotación Ext.",
+#         "Extensión", "Aducción", "Rotación Int."
+#     ]
+#     num_vars = len(labels)
+#     angles = np.linspace(0, 2 * np.pi, num_vars, endpoint=False).tolist()
+#     angles += angles[:1]
+
+#     color_palettes = {
+#         "HI": ["#ff9999", "#cc0000", "#990000"],
+#         "HD": ["#99ccff", "#3366cc", "#003366"]
+#     }
+
+#     sets = {}
+#     for entry in mot_data:
+#         if entry["ejercicio"] not in ["flex", "abd", "rot"]:
+#             continue
+#         df = entry["data"]
+#         column = motion_map[hombro][entry["ejercicio"]]
+#         set_number = entry.get("set", 1)
+#         if column in df.columns:
+#             sets.setdefault(set_number, {})
+#             sets[set_number][f"{entry['ejercicio']}_max"] = df[column].max()
+#             sets[set_number][f"{entry['ejercicio']}_min"] = df[column].min()
+
+#     fig = plt.figure(figsize=(10, 12))
+#     positions = [
+#         [0.05, 0.70, 0.35, 0.23], [0.55, 0.70, 0.35, 0.23],
+#         [0.05, 0.39, 0.35, 0.23], [0.55, 0.39, 0.35, 0.23],
+#         [0.05, 0.08, 0.35, 0.23], [0.55, 0.08, 0.35, 0.23],
+#     ]
+
+#     for i, set_number in enumerate(sorted(sets.keys())):
+#         s = sets[set_number]
+#         if len(s) < 6:
+#             continue
+
+#         ax = fig.add_axes(positions[i * 2], polar=True)
+#         table_ax = fig.add_axes(positions[i * 2 + 1])
+#         table_ax.axis("off")
+
+#         ax.set_theta_offset(np.pi / 2)
+#         ax.set_theta_direction(-1)
+#         ax.set_rlabel_position(0)
+#         ax.set_xticks([])
+
+#         values = [
+#             s.get("flex_max", 0), s.get("abd_max", 0), s.get("rot_max", 0),
+#             s.get("flex_min", 0), s.get("abd_min", 0), s.get("rot_min", 0)
+#         ]
+#         values += values[:1]
+
+#         color = color_palettes[hombro][i]
+#         ax.plot(angles, values, color=color, linewidth=2)
+#         ax.fill(angles, values, color=color, alpha=0.25)
+
+#         push_labels = {"Abducción", "Aducción"}
+#         for angle, label in zip(angles[:-1], labels):
+#             radius = 1.35 if label in push_labels else (
+#                 1.15 if label in {"Flexión", "Extensión"} else 1.4)
+#             ax.text(angle, radius, label, size=10, weight='bold',
+#                     ha='center', va='center', transform=ax.get_xaxis_transform())
+
+#         table = table_ax.table(
+#             cellText=[
+#                 [f"{s.get('flex_max', 0):.1f}", f"{s.get('flex_min', 0):.1f}"],
+#                 [f"{s.get('abd_max', 0):.1f}", f"{s.get('abd_min', 0):.1f}"],
+#                 [f"{s.get('rot_max', 0):.1f}", f"{s.get('rot_min', 0):.1f}"]
+#             ],
+#             rowLabels=["Flexión", "Abducción", "Rotación"],
+#             colLabels=["Max", "Min"],
+#             loc='center',
+#             cellLoc='center'
+#         )
+
+#         for (row, col), cell in table.get_celld().items():
+#             text = cell.get_text().get_text().strip().lower()
+#             if text in ["max", "min"]:
+#                 cell.set_facecolor(color)
+#                 cell.set_text_props(color='white', weight='bold')
+#             else:
+#                 cell.set_facecolor("white")
+
+#         fig.text(0.5, 0.93 - (i * 0.305), f"{hombro} - Set {set_number}",
+#                  ha='center', va='bottom', fontsize=14, weight='bold')
+
+#     plt.tight_layout(rect=[0, 0, 1, 0.96])
+
+#     if debug:
+#         plt.show()
+#         return None
+
+#     buf = BytesIO()
+#     fig.savefig(buf, format="png", dpi=300, bbox_inches="tight")
+#     plt.close(fig)
+#     buf.seek(0)
+#     return buf
 
 
 # from io import BytesIO

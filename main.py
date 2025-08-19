@@ -323,7 +323,7 @@ class ApplicationWindow(QtWidgets.QMainWindow):
             self.setWindowIcon(
                 QIcon(base_path('resources/icons', 'icn_b.png')))
 
-            # self.showMaximized()
+            self.showMaximized()
 
             self.prefs = Preferences()
             # self.load_preferences()
@@ -678,6 +678,10 @@ class ApplicationWindow(QtWidgets.QMainWindow):
 
         def show_ik_dialog(self):
             self.dialog = IkDialog(self)
+            self.dialog.show()  # or dialog.show() for non-blocking
+
+        def show_scanDOT_dialog(self):
+            self.dialog = scanDOTDialog(self)
             self.dialog.show()  # or dialog.show() for non-blocking
 
         def show_about_dialog(self):
@@ -1362,14 +1366,22 @@ class ApplicationWindow(QtWidgets.QMainWindow):
         def closeEvent(self, event):
             print("[INFO] Window is closing...")
 
-            try:
-                if hasattr(self, "camera"):
-                    self.camera.stop()
-                    self.update_camera_toggle_button_text()
-                    logging.info("Camera stopped via closeEvent.")
-            except Exception as e:
-                print("Error stopping camera:", e)
-                logging.warning("Error during camera stop.", exc_info=True)
+            if hasattr(self, "camera") and self.camera:
+                try:
+                    self.camera.image_data.disconnect(self.update_video_frame)
+                except TypeError:
+                    pass
+                self.camera.stop()
+                self.camera = None
+
+            # try:
+            #     if hasattr(self, "camera"):
+            #         self.camera.stop()
+            #         self.update_camera_toggle_button_text()
+            #         logging.info("Camera stopped via closeEvent.")
+            # except Exception as e:
+            #     print("Error stopping camera:", e)
+            #     logging.warning("Error during camera stop.", exc_info=True)
 
             try:
                 self.cleanUp()

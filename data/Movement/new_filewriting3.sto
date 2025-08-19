@@ -1,0 +1,6 @@
+DataRate=60.00
+DataType=Quaternion
+version=3
+OpenSimVersion=4.5
+endheader
+time	radius_r_imu	humerus_r_imu	torso_imu

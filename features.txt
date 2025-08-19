@@ -1,0 +1,25 @@
+csv_convert_dialog.py
+==============================
+- Corrected base_path, resource_path
+- Hover over UI full path
+- Added relative base path for files
+- Icons correct
+- #/ / /
+
+help_topic_dialog.py
+==============================
+- New dialog for help topics
+- TODO: Logo 
+- TODO: Create videos
+- TODO: Subcategories
+- TODO: Create the videos!!!
+
+
+set_up_gui.py
+==============================
+- To be removed in favour of ui_initializer.py
+
+
+
+
+
